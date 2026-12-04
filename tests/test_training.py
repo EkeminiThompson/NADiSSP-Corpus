@@ -156,3 +156,41 @@ def test_variant_whose_datasets_are_absent_is_not_applicable(cfg, bundle, meta, 
     m = {**meta, "datasets": {"w3": meta["datasets"]["w3"]}}
     rec = run_one(c, bundle, m, "no_3w_espset", 0)
     assert rec["status"] == "not_applicable" and "not" not in rec.get("error", "")
+
+
+def test_training_only_run_never_evaluates_test_split(cfg, bundle, meta, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import src.pipeline as pipeline
+
+    c = dict(cfg)
+    c["_root"] = str(tmp_path)
+    c["paths"] = {
+        **cfg["paths"],
+        "results_dir": str(tmp_path / "results"),
+        "checkpoint_dir": str(tmp_path / "checkpoints"),
+    }
+    monkeypatch.setattr(
+        pipeline,
+        "train_variant",
+        lambda *args, **kwargs: SimpleNamespace(info={}, history={}),
+    )
+    monkeypatch.setattr(pipeline, "validation_threshold", lambda *args, **kwargs: 0.5)
+    evaluated_splits = []
+
+    def fake_evaluate(trained, bundle, split, **kwargs):
+        evaluated_splits.append(split)
+        assert split == "val", "training-only mode must never touch the held-out test split"
+        return {"overall": {"auprc": 0.4, "f1": 0.3, "rul_rmse": 25.0}}
+
+    monkeypatch.setattr(pipeline, "evaluate", fake_evaluate)
+    rec = pipeline.run_one(
+        c, bundle, meta, "source_only_transformer", 42, evaluate_test=False,
+        log=lambda *args: None,
+    )
+
+    assert rec["status"] == "ok"
+    assert rec["evaluation_mode"] == "training_only"
+    assert "test" not in rec and "test_target_calibrated" not in rec
+    assert rec["val"]["overall"]["auprc"] == 0.4
+    assert evaluated_splits == ["val"]
+    assert (tmp_path / "results" / "training_only" / "source_only_transformer" / "seed42.json").exists()
