@@ -1,0 +1,31 @@
+# CPU-only plumbing profile for a real-corpus end-to-end training smoke test.
+# This is NOT the dissertation training protocol and its metrics must never be reported.
+seed: 42
+n_seeds: 1
+
+model:
+  d_model: 32
+  nhead: 4
+  num_layers: 2
+  dim_feedforward: 64
+  head_hidden: 16
+  discriminator_layers: 2
+  projector_layers: 2
+
+training:
+  batch_size: 8
+  stage2_simclr:
+    epochs: 1
+    rows_per_epoch: 512
+  stage3_joint:
+    epochs: 1
+    early_stop_patience: 1
+  stage4_weibull:
+    epochs: 1
+  stage5_xgboost:
+    n_estimators: 10
+    max_depth: 3
+    early_stopping_rounds: 3
+
+evaluation:
+  max_samples: 200
