@@ -124,7 +124,7 @@ def _req(bundle, asset="A1", offline=False, nan=False):
 def test_service_health_predict_and_validation(client):
     c, bundle = client
     h = c.get("/health").json()
-    assert h["status"] == "ok" and h["window"] == bundle.T
+    assert h["status"] == "ok" and h["window"] == bundle.T and h["rul_datasets"] == ["cmapss"]
     r = c.post("/predict", json=_req(bundle, nan=True))
     assert r.status_code == 200
     j = r.json()
