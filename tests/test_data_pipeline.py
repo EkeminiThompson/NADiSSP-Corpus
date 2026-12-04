@@ -1,7 +1,7 @@
 import numpy as np
 
 from src.data.preprocess import Normalizer, cap_rul, survival_event_from_rul
-from src.data.sampling import assign_splits, sample_w3, stratified_sample
+from src.data.sampling import assign_group_stratified_splits, assign_splits, sample_w3, stratified_sample
 from src.data.schema import DATASET_ID, DATASETS, N_CHANNELS, STRESSORS
 
 
@@ -36,6 +36,22 @@ def test_group_splits_never_share_a_group():
         assert len(set(split[groups == g])) == 1
     assert {0, 1, 2} <= set(split)
     assert 0.1 < (split == 2).mean() < 0.35
+
+
+def test_group_stratified_split_covers_rare_events_without_group_leakage():
+    groups = np.repeat(np.array([f"g{i}" for i in range(30)], dtype=object), 5)
+    strata = np.zeros(len(groups), dtype=np.int16)
+    for group_idx in range(6):
+        strata[groups == f"g{group_idx}"] = 7
+    for group_idx in range(6, 13):
+        strata[groups == f"g{group_idx}"] = 4
+    split = assign_group_stratified_splits(
+        groups, strata, np.random.default_rng(42), val_frac=0.10, test_frac=0.20
+    )
+    for group in np.unique(groups):
+        assert len(np.unique(split[groups == group])) == 1
+    for event in (4, 7):
+        assert set(np.unique(split[strata == event])) == {0, 1, 2}
 
 
 def test_too_few_groups_stay_in_train():
