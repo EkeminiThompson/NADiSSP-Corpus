@@ -18,6 +18,12 @@ training:
     enabled: true
     epochs: 1
     rows_per_epoch: 512
+    mask_channel_frac: 0.10
+    time_warp_gamma: 0.5
+    jitter_sigma: 0.01
+    mask_ratio: 0.30
+    mask_channel_ratio: 0.10
+    reconstruction_weight: 1.0
   stage2_simclr:
     epochs: 1
     rows_per_epoch: 512
