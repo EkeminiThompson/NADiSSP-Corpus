@@ -141,6 +141,58 @@ def _disc_accuracy(logits: torch.Tensor, labels: torch.Tensor) -> float:
     return float(((logits > 0).float() == labels).float().mean().item())
 
 
+# ----------------------------------------------------------------------------- stage 1: industrial self-supervised pretraining
+def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
+                               rows_source: np.ndarray, seed: int) -> List[Dict]:
+    """Self-supervised contrastive pretraining on source-domain TRAIN windows only.
+
+    No labels, validation rows, target-domain rows or held-out test rows enter this stage.
+    """
+    c = cfg["training"].get("stage1_industrial_pretrain", {})
+    if not c.get("enabled", False):
+        return []
+    if len(rows_source) < 4:
+        raise ValueError("industrial pretraining requires at least four source-training windows")
+    rng = np.random.default_rng(seed)
+    opt = torch.optim.Adam(
+        list(model.backbone.parameters()) + list(model.projector.parameters()),
+        lr=float(c["lr"]),
+    )
+    batch_size = int(cfg["training"]["batch_size"])
+    rows_per_epoch = min(len(rows_source), int(c.get("rows_per_epoch", 4096)))
+    history = []
+    for epoch in range(int(c["epochs"])):
+        model.train()
+        sampled = rng.choice(rows_source, size=rows_per_epoch, replace=len(rows_source) < rows_per_epoch)
+        order = rng.permutation(len(sampled))
+        losses = []
+        for start in range(0, len(order), batch_size):
+            selected = order[start:start + batch_size]
+            if len(selected) < 4:
+                continue
+            row_ids = sampled[selected]
+            x = bundle.X[torch.from_numpy(row_ids)]
+            dataset_ids = bundle.dataset[row_ids]
+            view_a = standard_augment(x, c, dataset_ids).to(DEVICE)
+            view_b = standard_augment(x, c, dataset_ids).to(DEVICE)
+            z_a = model(view_a)["proj"]
+            z_b = model(view_b)["proj"]
+            loss = nt_xent_loss(z_a, z_b, float(c["temperature"]))
+            opt.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_(list(model.backbone.parameters()) + list(model.projector.parameters()), 5.0)
+            opt.step()
+            losses.append(float(loss.item()))
+        if not losses:
+            raise RuntimeError("industrial pretraining produced no valid contrastive batches; increase rows_per_epoch or reduce batch_size")
+        history.append({
+            "epoch": epoch + 1,
+            "nt_xent": float(np.mean(losses)),
+            "n_source_train_windows": int(rows_per_epoch),
+        })
+    return history
+
+
 # ---------------------------------------------------------------------------- stage 2
 def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t: np.ndarray, seed: int) -> List[Dict]:
     c = cfg["training"]["stage2_simclr"]
@@ -186,7 +238,10 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
     total = c["epochs"] * steps_per_epoch
     step, best, best_state, bad, hist = 0, float("inf"), None, 0, []
     use_target = variant.uses_target and len(rows_t) > 0
-    pre = cfg["model"].get("pretrained_init") and variant.use_pretrained
+    pre = variant.use_pretrained and (
+        bool(cfg["model"].get("pretrained_init"))
+        or bool(cfg["training"].get("stage1_industrial_pretrain", {}).get("enabled", False))
+    )
     for ep in range(c["epochs"]):
         lr = c["lr_end"] + 0.5 * (c["lr_start"] - c["lr_end"]) * (1 + math.cos(math.pi * ep / max(c["epochs"] - 1, 1)))
         for o in (opt, opt_d):
@@ -368,6 +423,7 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
     model = build_model(cfg, bundle.C)
     t = Trained(variant, seed, model=model)
     ds = list(variant.datasets) if variant.datasets else None
+    rows_pretrain = bundle.idx("train", 0, ds)
     rows_s = bundle.idx("train", 0, ds)
     rows_val = bundle.idx("val", 0, ds)
     rows_t = bundle.idx("train", 1, ds) if variant.uses_target else np.empty(0, dtype=int)
@@ -375,7 +431,8 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
     if cfg["data"].get("target_label_in_task_loss") and len(rows_t):
         # optional: the 30% of target windows whose labels were retained join the supervised loss (default: off, §3.10.1)
         rows_s = np.concatenate([rows_s, rows_t[bundle.label_avail[rows_t]]])
-    t.info = {"n_source_train": n_source_only, "n_supervised_train": int(len(rows_s)), "n_target_train": int(len(rows_t)), "n_source_val": int(len(rows_val)),
+    t.info = {"n_source_train": n_source_only, "n_supervised_train": int(len(rows_s)), "n_target_train": int(len(rows_t)),
+              "n_source_val": int(len(rows_val)), "n_pretrain_source_train": int(len(rows_pretrain)),
               "pretrained": False}
     if len(rows_s) == 0:
         raise RuntimeError(f"{variant.name}: no labelled source training rows")
@@ -415,6 +472,18 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
         log(f"[{variant.name}|seed {seed}] {name}: done in {time.time() - t0:.1f}s")
         if p is not None:
             torch.save({"model_state": model.state_dict(), "history": t.history[name]}, p)
+
+    pre_cfg = cfg["training"].get("stage1_industrial_pretrain", {})
+    if variant.use_pretrained and pre_cfg.get("enabled", False):
+        run("stage1_industrial_pretrain",
+            lambda: stage1_industrial_pretrain(model, bundle, cfg, rows_pretrain, seed))
+        t.info["pretrained"] = True
+        t.info["pretraining"] = {
+            "method": "source_domain_self_supervised_nt_xent",
+            "data_scope": "source_train_only",
+            "n_windows": int(len(rows_pretrain)),
+            "epochs": int(pre_cfg["epochs"]),
+        }
 
     if variant.use_simclr and len(rows_t):
         run("stage2_simclr", lambda: stage2_simclr(model, bundle, vm, cfg, rows_t, seed))
