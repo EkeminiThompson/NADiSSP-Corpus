@@ -146,3 +146,16 @@ def test_cnn_per_spectrum_normalisation_is_invariant_to_overall_amplitude():
     (c, d), _ = _cnn(X[:30], y[:30], X[30:40], y[30:40], [te, 3.0 * te], 2, cfg, 0, norm="bin")
     assert not np.allclose(c, d, atol=1e-3)                  # per-bin standardisation is NOT invariant (the point of comparing both)
     assert len(hist["train_loss"]) >= 1 and hist["best_epoch"] >= 0
+
+
+def test_cached_folds_are_not_reused_after_a_config_change(esp_root, tmp_path):
+    cfg = _tiny_cfg()
+    out = tmp_path / "out"
+    r1 = run(cfg, esp_root, out, log=lambda *a: None, protocol="lopo")["result"]
+    cfg2 = _tiny_cfg(); cfg2["espset"]["exclude_labels"] = ["Faulty sensor"]
+    logs: list = []
+    r2 = run(cfg2, esp_root, out, log=logs.append, protocol="lopo")["result"]
+    assert r2["n"] < r1["n"] and any("different config" in str(x) for x in logs)
+    logs.clear()
+    run(cfg2, esp_root, out, log=logs.append, protocol="lopo")                  # unchanged config: reuse
+    assert not any("different config" in str(x) for x in logs)

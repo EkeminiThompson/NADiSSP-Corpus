@@ -20,6 +20,7 @@ running this.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 import zlib
@@ -342,7 +343,9 @@ def lopo_markdown(res: Dict, meta: Dict) -> str:
          f"{meta['n_spectra']} spectra, {meta['n_pumps']} pumps (each held out once; validation pumps only choose the "
          "threshold / early-stop the CNNs). Pooled over all held-out spectra. Frequency-domain result, not a time series; "
          "do not compare it with the time-series results as if it were the same test.", "",
-         f"Class counts: {meta['class_counts']}. Fault prevalence (AUPRC of a no-skill model): {res['prevalence']:.3f}.",
+         f"Class counts: {meta['class_counts']}. Fault prevalence (AUPRC of a no-skill model): {res['prevalence']:.3f}. "
+         f"Accuracy of always predicting the commonest class: {max(meta['class_counts'].values()) / meta['n_spectra']:.3f}. "
+         f"Excluded labels: {meta.get('excluded_labels') or 'none'}.",
          f"Pumps containing each fault class: {meta.get('pumps_per_class')}.", "",
          f"| Model | AUPRC [95% cluster-bootstrap CI over pumps] | F1 (fault vs normal) | Accuracy | Macro-F1 |", "|---|---|---|---|---|"]
     for m in MODELS:
@@ -361,6 +364,12 @@ def lopo_markdown(res: Dict, meta: Dict) -> str:
         ci = v["pooled_auprc_diff_ci95_cluster_bootstrap"]
         L.append(f"* {k}: mean_diff={v.get('mean_diff', float('nan')):.4f}, t={v.get('t', float('nan')):.3f}, "
                  f"p={v.get('p', float('nan')):.4g}, d_z={v.get('cohens_dz', float('nan')):.2f}; pooled diff 95% CI [{ci[0]:.3f}, {ci[1]:.3f}]")
+    cls = res["classes"]
+    L += ["", "Spectra per pump and class (a class held by few pumps is judged on those pumps only):", "",
+          "| Pump | " + " | ".join(cls) + " |", "|---|" + "---|" * len(cls)]
+    for g in res["pumps"]:
+        row = meta.get("pump_by_class", {}).get(g, {})
+        L.append(f"| {g} | " + " | ".join(str(row.get(c, 0)) for c in cls) + " |")
     L += ["", "Predicted-class share on held-out data (a model that predicts almost one class is not learning):", ""]
     for m in MODELS:
         L.append(f"* {m}: " + ", ".join(f"{c} {v:.2f}" for c, v in res["models"][m]["predicted_class_share"].items()))
@@ -377,7 +386,9 @@ def _prepare(cfg: Dict, raw_dir: Path):
     pool_x = band_pool(spectra, int(ecfg.get("xgb_pool_bins", 242)))[0]
     groups = feats["esp_id"].astype(str)
     pumps_per_class = {c: int(groups[lab["y"] == i].nunique()) for i, c in enumerate(lab["classes"])}
-    meta = {"n_spectra": int(len(spectra)), "n_bins": int(spectra.shape[1]), "n_pumps": int(feats["esp_id"].nunique()),
+    ct = pd.crosstab(groups, pd.Series(np.array(lab["classes"], dtype=object)[lab["y"]], index=groups.index))
+    meta = {"pump_by_class": {str(g): {str(c): int(v) for c, v in row.items()} for g, row in ct.iterrows()},
+            "n_spectra": int(len(spectra)), "n_bins": int(spectra.shape[1]), "n_pumps": int(feats["esp_id"].nunique()),
             "classes": lab["classes"], "class_counts": {c: int((lab["y"] == i).sum()) for i, c in enumerate(lab["classes"])},
             "pumps_per_class": pumps_per_class, "fail_prevalence": float(lab["fail"].mean()),
             "excluded_labels": list(cfg["espset"].get("exclude_labels") or []),
@@ -385,16 +396,29 @@ def _prepare(cfg: Dict, raw_dir: Path):
     return ecfg, feats, lab, pool_x, pool_c, meta
 
 
+def _fingerprint(cfg: Dict, ecfg: Dict, meta: Dict) -> str:
+    """Identifies everything that changes a fold's result, so cached folds are never reused after a config change."""
+    blob = json.dumps({"exclude": cfg["espset"].get("exclude_labels") or [], "normal": cfg["espset"].get("normal_labels"),
+                       "e": {k: ecfg.get(k) for k in ("split", "pool_bins", "xgb_pool_bins", "xgb", "cnn")},
+                       "counts": meta["class_counts"], "n": meta["n_spectra"]}, sort_keys=True, default=str)
+    return hashlib.sha1(blob.encode()).hexdigest()[:12]
+
+
 def run_repeated(cfg: Dict, raw_dir: Path, out_dir: Path, seeds: Optional[int] = None, log: Callable = print) -> Dict:
     ecfg, feats, lab, pool_x, pool_c, meta = _prepare(cfg, raw_dir)
+    fp = _fingerprint(cfg, ecfg, meta)
     log(f"ESPset: {meta['n_spectra']} spectra x {meta['n_bins']} bins, {meta['n_pumps']} pumps, classes {meta['class_counts']}")
     out_dir.mkdir(parents=True, exist_ok=True)
     runs: List[Dict] = []
     for s in range(int(seeds or ecfg["n_seeds"])):
         p = out_dir / f"seed{s}.json"
         if p.exists():
-            runs.append(json.load(open(p))); continue
+            old = json.load(open(p))
+            if old.get("fingerprint") == fp:
+                runs.append(old); continue
+            log(f"[espset seed {42 + s}] cached result is from a different config: recomputing")
         r = run_seed(feats, lab, pool_x, pool_c, 42 + s, ecfg)
+        r["fingerprint"] = fp
         json.dump(r, open(p, "w"), indent=1)
         runs.append(r)
         log(f"[espset seed {42 + s}] " + "  ".join(f"{m}: AUPRC {r['models'][m]['auprc']:.3f}" for m in MODELS))
@@ -406,6 +430,7 @@ def run_repeated(cfg: Dict, raw_dir: Path, out_dir: Path, seeds: Optional[int] =
 
 def run_lopo(cfg: Dict, raw_dir: Path, out_dir: Path, log: Callable = print) -> Dict:
     ecfg, feats, lab, pool_x, pool_c, meta = _prepare(cfg, raw_dir)
+    fp = _fingerprint(cfg, ecfg, meta)
     log(f"ESPset LOPO: {meta['n_spectra']} spectra, {meta['n_pumps']} pumps, classes {meta['class_counts']}, "
         f"pumps per class {meta['pumps_per_class']}")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -414,8 +439,11 @@ def run_lopo(cfg: Dict, raw_dir: Path, out_dir: Path, log: Callable = print) -> 
     for pump in pumps:
         jp, npz = out_dir / f"fold_pump{pump}.json", out_dir / f"fold_pump{pump}.npz"
         if jp.exists() and npz.exists():
-            folds[pump] = dict(np.load(npz)); continue
+            if json.load(open(jp)).get("fingerprint") == fp:
+                folds[pump] = dict(np.load(npz)); continue
+            log(f"[pump {pump}] cached fold is from a different config: recomputing")
         rec, arrays = run_lopo_fold(pump, feats, lab, pool_x, pool_c, ecfg)
+        rec["fingerprint"] = fp
         np.savez(npz, **arrays); json.dump(rec, open(jp, "w"), indent=1)
         folds[pump] = arrays
         log(f"[pump {pump} held out, n={rec['n_test']}] " + "  ".join(
