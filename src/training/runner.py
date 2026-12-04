@@ -1,7 +1,7 @@
 """Staged training (§3.10.3) for one (variant, seed).
 
-  Stage 1  backbone initialisation: random, or compatible pretrained weights if model.pretrained_init is set
-  Stage 2  SimCLR on unlabelled Nigerian-adapted target windows           (use_simclr)
+  Stage 1  self-supervised pretraining on source-domain TRAIN windows    (use_pretrained)
+  Stage 2  SimCLR on unlabelled target-domain TRAIN windows              (use_simclr)
   Stage 3  joint adversarial + supervised (+ contrastive + survival)     (always; GRL only if use_grl)
   Stage 4  Weibull-PH head fine-tuning, encoder frozen                    (use_weibull)
   Stage 5  XGBoost on frozen embeddings + interpretable features          (use_xgb)
