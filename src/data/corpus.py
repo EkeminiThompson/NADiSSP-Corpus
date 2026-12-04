@@ -258,6 +258,22 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         for g, s in zip(blk["group"], split_src):
             group_to_split[str(g)] = int(s)
 
+        split_group_counts = {
+            label: int(len({str(g) for g, split_id in zip(blk["group"], split_src) if int(split_id) == split_value}))
+            for split_value, label in ((0, "train"), (1, "validation"), (2, "test"))
+        }
+        split_event_group_counts = {}
+        if name == "w3":
+            group_events = {}
+            for g, event_id in zip(blk["group"], blk["event"]):
+                group_events.setdefault(str(g), set()).add(int(event_id))
+            for split_value, label in ((0, "train"), (1, "validation"), (2, "test")):
+                selected_groups = [g for g, split_id in group_to_split.items() if split_id == split_value]
+                split_event_group_counts[label] = {
+                    str(event_id): int(sum(event_id in group_events[g] for g in selected_groups))
+                    for event_id in sorted({e for events in group_events.values() for e in events})
+                }
+
         n = len(X_src)
 
         has_rul0 = np.where(
@@ -411,6 +427,8 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "requested_target": requested_target,
             "input_axis": "frequency" if frequency_domain else "time_or_record",
             "split_strategy": "group_multilabel_repair" if name == "w3" else "random_group",
+            "split_group_counts": split_group_counts,
+            "split_event_group_counts": split_event_group_counts,
             "target_domain_policy": (
                 "disabled_no_time_axis" if frequency_domain else "augmented"
             ),
