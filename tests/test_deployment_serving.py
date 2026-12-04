@@ -12,7 +12,7 @@ from src.evaluation.features import window_features
 from src.evaluation.metrics import best_f1_threshold, evaluate
 
 
-def test_drop_and_impute_ffill_and_cache():
+def test_drop_and_impute_ffill_and_zero_fill():
     X = np.arange(2 * 10 * 3, dtype=np.float32).reshape(2, 10, 3)
     rng = np.random.default_rng(0)
     out = dp.drop_and_impute(X, 0.5, "ffill", rng)
@@ -21,7 +21,7 @@ def test_drop_and_impute_ffill_and_cache():
         for t in range(10):
             assert any(np.array_equal(out[i, t], X[i, s]) for s in range(10))
     assert np.array_equal(dp.drop_and_impute(X, 0.0, "ffill", rng), X)
-    z = dp.drop_and_impute(X, 1.0, "edge_cache", rng)
+    z = dp.drop_and_impute(X, 1.0, "zero_fill", rng)
     assert (z == 0).all()
 
 
@@ -31,7 +31,7 @@ def test_packet_loss_curve_shape_and_baseline(full_model, bundle):
     thr = 0.5
     res = dp.packet_loss_curve(t, bundle, rows, thr, [0.0, 0.2, 0.5], seed=1)
     assert [r["packet_loss"] for r in res] == [0.0, 0.2, 0.5]
-    assert res[0]["imputation"] == "none" and res[1]["imputation"] == "ffill" and res[2]["imputation"] == "edge_cache"
+    assert res[0]["imputation"] == "none" and res[1]["imputation"] == "ffill" and res[2]["imputation"] == "zero_fill"
     assert res[0]["auprc_drop_pct"] == 0.0
 
 
