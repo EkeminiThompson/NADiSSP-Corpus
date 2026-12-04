@@ -240,6 +240,8 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         X_src = np.nan_to_num(
             to_unified(blk["X"], name),
             nan=0.0,
+            posinf=0.0,
+            neginf=0.0,
         ).astype(np.float32)
 
         split_args = {
@@ -336,6 +338,8 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                     np.nan_to_num(
                         x_aug,
                         nan=0.0,
+                        posinf=0.0,
+                        neginf=0.0,
                     ).astype(np.float32),
                     name,
                 )
