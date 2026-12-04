@@ -82,15 +82,18 @@ class TimeSeriesTransformer(nn.Module):
         """Alias for tests / Table 3.15b checks (encoder stack)."""
         return self.encoder.layers
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def encode_tokens(self, x: torch.Tensor) -> torch.Tensor:
+        """Return contextualised per-time-step representations (B,T,D)."""
         h = self.input(x)
         T = h.size(1)
         if self.pe is not None:
             h = h + self.pe[:, :T]
         else:
             h = h + self.pos_emb[:, :T]
-        h = self.encoder(h)
-        return self.norm(h.mean(dim=1))
+        return self.norm(self.encoder(h))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.encode_tokens(x).mean(dim=1)
 
     def set_frozen_lower(self, fraction: float, frozen: bool) -> None:
         n = max(1, int(self.num_layers * fraction))
@@ -196,6 +199,7 @@ class NADIP(nn.Module):
         self.fail_head = mlp(d, hh, 1, 2)
         self.domain_disc = mlp(d, hh, 1, int(mcfg.get("discriminator_layers", 3)))
         self.projector = mlp(d, d, 64, int(mcfg.get("projector_layers", 3)))
+        self.reconstruction_head = nn.Linear(d, n_channels)
         self.grl = GradientReversal(1.0)
         self.weibull = WeibullPHHead(d, eta_init=rul_scale * 0.75)
         self.rul_scale = rul_scale
@@ -205,6 +209,10 @@ class NADIP(nn.Module):
 
     def encode(self, x: torch.Tensor) -> torch.Tensor:
         return self.backbone(x)
+
+    def reconstruct(self, x: torch.Tensor) -> torch.Tensor:
+        """Reconstruct sensor values at each time step for masked modelling."""
+        return self.reconstruction_head(self.backbone.encode_tokens(x))
 
     def forward(self, x: torch.Tensor) -> Dict[str, torch.Tensor]:
         z = self.backbone(x)
