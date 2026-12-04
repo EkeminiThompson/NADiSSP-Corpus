@@ -84,6 +84,21 @@ def test_cox_partial_likelihood_matches_manual():
     assert abs(h.cox_partial_nll(t, ev, z).item() - manual / ev.sum().item()) < 1e-5
 
 
+def test_cox_partial_likelihood_uses_breslow_denominator_for_tied_events():
+    h = WeibullPHHead(1)
+    with torch.no_grad():
+        h.w.weight.fill_(1.0)
+    z = torch.tensor([[0.0], [1.0], [2.0], [3.0]])
+    t = torch.tensor([5.0, 5.0, 3.0, 2.0])
+    event = torch.tensor([1.0, 1.0, 0.0, 1.0])
+    risk = z[:, 0]
+    ll_tied = risk[:2].sum() - 2.0 * torch.logsumexp(risk[:2], dim=0)
+    ll_last = risk[3] - torch.logsumexp(risk, dim=0)
+    expected = -(ll_tied + ll_last) / 3.0
+    actual = h.cox_partial_nll(t, event, z)
+    assert torch.allclose(actual, expected, atol=1e-6)
+
+
 def test_nt_xent_prefers_matching_views():
     torch.manual_seed(0)
     z = torch.randn(16, 8)
