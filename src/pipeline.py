@@ -17,11 +17,12 @@ from .evaluation.stats import paired_comparison, summarise
 from .training.data import Bundle
 from .training.runner import Trained, train_variant
 from .training.variants import ABLATIONS, TABLE_4_3, VARIANTS
+from .protocol import PROTOCOL_VERSION
 
 
 def config_fingerprint(cfg: Dict, meta: Optional[Dict] = None) -> str:
     """Stable identifier so changed configs or corpus metadata cannot silently reuse old results."""
-    payload = json.dumps({"protocol_version": "nadip-objective-audit-v1", "config": cfg, "corpus_meta": meta},
+    payload = json.dumps({"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
                           sort_keys=True, separators=(",", ":"), default=str)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
