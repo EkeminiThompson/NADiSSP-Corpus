@@ -60,10 +60,11 @@ def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int,
             return cached
         log(f"[{variant_name}|seed {seed}] cached result has a different config fingerprint; recomputing")
     v = VARIANTS[variant_name]
-    if variant_name == "no_pretrain" and not cfg["model"].get("pretrained_init"):
+    stage1_enabled = cfg["training"].get("stage1_industrial_pretrain", {}).get("enabled", False)
+    if variant_name == "no_pretrain" and not cfg["model"].get("pretrained_init") and not stage1_enabled:
         rec = {"variant": variant_name, "seed": seed, "status": "not_applicable", "config_fingerprint": fingerprint,
-               "reason": "model.pretrained_init is not set, so the full model is already randomly initialised; "
-                         "this ablation would be identical to full_nadip."}
+               "reason": "Neither a compatible external checkpoint nor industrial self-supervised pretraining is configured; "
+                         "the no_pretrain ablation would be identical to full_nadip."}
         dump(rec, path)
         return rec
     if v.datasets is not None:
