@@ -32,7 +32,7 @@ def drop_and_impute(X: np.ndarray, rate: float, mode: str, rng: np.random.Genera
     n, T, C = X.shape
     lost = rng.random((n, T)) < rate
     out = X.copy()
-    if mode == "edge_cache":
+    if mode == "zero_fill":
         out[lost] = 0.0
         return out
     idx = np.where(~lost, np.arange(T)[None, :], -1)
@@ -43,14 +43,14 @@ def drop_and_impute(X: np.ndarray, rate: float, mode: str, rng: np.random.Genera
 
 
 def packet_loss_curve(trained, bundle: Bundle, rows: np.ndarray, thr: float, rates: List[float], seed: int = 42,
-                      edge_cache_above: float = 0.30) -> List[Dict]:
+                      zero_fill_above: float = 0.30) -> List[Dict]:
     X = bundle.X[torch.from_numpy(rows)].numpy()
     y, has, rul = bundle.fail[rows].numpy(), bundle.has_rul[rows].numpy(), bundle.rul[rows].numpy()
     res, base = [], None
     for p in rates:
         rng = np.random.default_rng(seed)
-        mode = "none" if p == 0 else ("edge_cache" if p > edge_cache_above else "ffill")
-        Xp = X if p == 0 else drop_and_impute(X, p, "edge_cache" if mode == "edge_cache" else "ffill", rng)
+        mode = "none" if p == 0 else ("zero_fill" if p > zero_fill_above else "ffill")
+        Xp = X if p == 0 else drop_and_impute(X, p, mode, rng)
         out = trained.predict(torch.from_numpy(Xp), bundle.dataset[rows])
         a = auprc(y, out["fail_prob"])
         base = a if p == 0 else base
