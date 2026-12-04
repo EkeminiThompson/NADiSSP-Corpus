@@ -47,9 +47,11 @@ def seeds_for(cfg: Dict, n: Optional[int] = None) -> List[int]:
     return [int(cfg["seed"]) + i for i in range(int(n or cfg["n_seeds"]))]
 
 
-def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int, force: bool = False, log=print) -> Dict:
-    """Train + evaluate one (variant, seed). Result JSON is cached under results/runs/."""
-    res_dir = resolve_path(cfg, "results_dir") / "runs" / variant_name
+def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int, force: bool = False, log=print,
+            evaluate_test: bool = True) -> Dict:
+    """Train one variant; test evaluation is optional and uses a separate result cache."""
+    cache_name = "runs" if evaluate_test else "training_only"
+    res_dir = resolve_path(cfg, "results_dir") / cache_name / variant_name
     path = res_dir / f"seed{seed}.json"
     fingerprint = config_fingerprint(cfg, meta)
     if path.exists() and not force:
@@ -78,6 +80,7 @@ def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int,
     target_threshold = validation_threshold(t, bundle, source_only=False, target_only=True)
     rec = {
         "variant": variant_name, "seed": seed, "status": "ok", "config_fingerprint": fingerprint,
+        "evaluation_mode": "test" if evaluate_test else "training_only",
         "train_seconds": time.time() - t0, "info": t.info,
         "thresholds": {
             "primary_source_validation": float(source_threshold),
@@ -86,11 +89,13 @@ def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int,
             "n_source_validation_labels": int(len(validation_rows(bundle, source_only=True))),
             "n_target_validation_labels": int(len(validation_rows(bundle, target_only=True))),
         },
-        "test": evaluate(t, bundle, "test", threshold=source_threshold),
-        "test_target_calibrated": evaluate(t, bundle, "test", threshold=target_threshold),
-        "val": evaluate(t, bundle, "val", threshold=source_threshold)["overall"],
+        "val": (evaluate(t, bundle, "val", threshold=source_threshold, bootstrap_reps=0)
+                if not evaluate_test else evaluate(t, bundle, "val", threshold=source_threshold)["overall"]),
         "history_tail": {k: (h[-1] if h else None) for k, h in t.history.items()},
     }
+    if evaluate_test:
+        rec["test"] = evaluate(t, bundle, "test", threshold=source_threshold)
+        rec["test_target_calibrated"] = evaluate(t, bundle, "test", threshold=target_threshold)
     dump(rec, path)
     return rec
 
