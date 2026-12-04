@@ -19,7 +19,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 |---|---|---|
 | Input-space shift by dataset | src/evaluation/diagnostics.py::input_space_report; results/evaluation.json | Report MMD, Sinkhorn W1 and per-channel W1 for each dataset; record sample counts |
 | External static benchmark | src/ai4i_experiment.py; results/ai4i_tabular.json | Report AI4I classification separately; do not combine it with temporal domain-shift or RUL claims |
-| Shift by channel and stressor | Persisted corpus.npz["flags"]; controlled single-stressor counterfactuals; observed co-occurrence counts | Each stressor effect is isolated by applying it alone to the same clean source windows; mixed-target co-occurrence is reported separately |
+| Shift by channel and stressor | Persisted corpus.npz["flags"]; controlled single-stressor counterfactuals; observed co-occurrence counts | Each of the five configured temporal stressors is isolated by applying it alone to the same clean source windows; mixed-target co-occurrence is reported separately. The AI4I-only sabotage stressor is excluded until a separate static-row protocol is specified |
 | Representation shift before/after adaptation | domain_report; embedding_shift in results/evaluation.json | Compare source-only and adapted embeddings on the same held-out rows; report MMD/W1 reductions and a fresh domain-classifier score |
 | Reproducibility | Configuration fingerprint, fixed seeds, corpus metadata | Preserve exact config, seed list and corpus metadata with outputs |
 
@@ -71,14 +71,15 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 Run from the repository root with the project virtual environment active:
 
 1. Verify raw-data inventory and checksums; do not add raw datasets or credentials to Git.
-2. python scripts/prepare_corpus.py
-3. python scripts/run_ablation.py --seeds 10
-4. python scripts/evaluate.py — evaluates all configured seeds unless --seed is supplied.
-5. python scripts/run_economics.py
-6. python scripts/deployment_sim.py
-7. python scripts/espset_experiment.py — separate pump-level LOPO spectral experiment.
-8. python scripts/make_figures.py
-9. python -m pytest -q
+2. python scripts/prepare_corpus.py — build CMAPSS + 3W temporal corpus.
+3. python scripts/ai4i_experiment.py — separate static-tabular benchmark, when AI4I is present.
+4. python scripts/run_ablation.py --seeds 10
+5. python scripts/evaluate.py — evaluates all configured seeds unless --seed is supplied.
+6. python scripts/run_economics.py
+7. python scripts/deployment_sim.py
+8. python scripts/espset_experiment.py — separate pump-level LOPO spectral experiment, when ESPset is present.
+9. python scripts/make_figures.py
+10. python -m pytest -q
 
 configs/smoke.yaml is for plumbing checks only; its metrics must never be reported as dissertation results.
 
