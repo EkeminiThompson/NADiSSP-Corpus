@@ -522,6 +522,9 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
     for d in DATASETS:
         o = OFFSETS[d]
         nch = len(CHANNELS[d])
+        rows_all = np.flatnonzero(corpus["dataset"] == DATASET_ID[d])
+        if len(rows_all) == 0:
+            continue
 
         rows_fit = np.flatnonzero(
             src_train
@@ -541,10 +544,6 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         ).fit(sub)
 
         normalizers[d] = nrm.to_dict()
-
-        rows_all = np.flatnonzero(
-            corpus["dataset"] == DATASET_ID[d]
-        )
 
         clipped = nrm.clip(
             X[rows_all][:, :, o:o + nch]
