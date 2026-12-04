@@ -29,6 +29,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from ..data.schema import DATASETS, DATASET_ID
+from ..protocol import PROTOCOL_VERSION
 from ..evaluation.features import window_features
 from ..models.nadip import NADIP, ganin_lambda, load_compatible, masked_bce, masked_mse, nt_xent_loss
 from .data import Bundle
@@ -283,7 +284,7 @@ def stage4_weibull(model: NADIP, bundle: Bundle, cfg: Dict, rows_s: np.ndarray, 
             with torch.no_grad():
                 tv = bundle.rul[torch.from_numpy(va)].to(DEVICE).clamp(min=1.0)
                 ev = bundle.survival_event[torch.from_numpy(va)].to(DEVICE).float()
-                rec["val_nll"] = float(model.weibull.nll(tv, ev, torch.from_numpy(z_va).to(DEVICE)).item())
+                rec["val_nll"] = float(loss_fn(tv, ev, torch.from_numpy(z_va).to(DEVICE)).item())
         hist.append(rec)
     return hist
 
@@ -341,7 +342,7 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
         return train_baseline(cfg, bundle, variant, seed, log=log)
 
     seed_everything(seed)
-    cfg_payload = json.dumps({"protocol_version": "nadip-objective-audit-v1", "config": cfg, "corpus_meta": meta},
+    cfg_payload = json.dumps({"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
                              sort_keys=True, separators=(",", ":"), default=str)
     cfg_id = hashlib.sha256(cfg_payload.encode("utf-8")).hexdigest()[:16]
     root = (ckpt_root / variant.name / f"seed{seed}" / cfg_id) if ckpt_root else None
