@@ -292,7 +292,7 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
         if variant.use_simclr and use_target:
             sub = rng.choice(rows_t, size=min(len(rows_t), steps_per_epoch * bs), replace=False)
             vb_cache = (sub, vm.view_b(sub))
-        agg = {"task_rul": 0.0, "task_cls": 0.0, "domain": 0.0, "contrastive": 0.0, "survival": 0.0, "disc_acc": 0.0}
+        agg = {"task_rul": 0.0, "task_cls": 0.0, "domain": 0.0, "dataset_domain": 0.0, "contrastive": 0.0, "survival": 0.0, "disc_acc": 0.0}
         nb = 0
         for b_s in _batches(rows_s, bs, rng):
             lam = ganin_lambda(step / max(total, 1), c["lambda_d_max"]) if variant.use_grl else 0.0
@@ -313,8 +313,13 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
             if use_target and variant.use_grl:
                 dl = torch.cat([torch.zeros(n_s), torch.ones(len(x) - n_s)]).to(DEVICE)
                 l_dom = F.binary_cross_entropy_with_logits(out["domain_logit"], dl)
-                loss = loss + l_dom
+                dataset_ids = np.concatenate([bundle.dataset[b_s], bundle.dataset[b_t]])
+                dataset_targets = torch.as_tensor(dataset_ids, dtype=torch.long, device=DEVICE)
+                l_dataset = F.cross_entropy(out["dataset_domain_logit"], dataset_targets)
+                loss = loss + l_dom + float(c.get("lambda_heterogeneous", 0.1)) * l_dataset
                 acc = _disc_accuracy(out["domain_logit"].detach(), dl)
+            else:
+                l_dataset = torch.zeros((), device=DEVICE)
             if use_target and variant.use_simclr and vb_cache is not None:
                 sel = rng.choice(len(vb_cache[0]), size=min(len(b_s), len(vb_cache[0])), replace=False)
                 sc = cfg["training"]["stage2_simclr"]
@@ -328,7 +333,8 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
             nn.utils.clip_grad_norm_(model.parameters(), 5.0)
             opt.step(); opt_d.step()
             step += 1; nb += 1
-            for k, v in (("task_rul", l_rul), ("task_cls", l_cls), ("domain", l_dom), ("contrastive", l_con),
+            for k, v in (("task_rul", l_rul), ("task_cls", l_cls), ("domain", l_dom),
+                         ("dataset_domain", l_dataset), ("contrastive", l_con),
                          ("survival", l_surv)):
                 agg[k] += float(v.item())
             agg["disc_acc"] += acc
