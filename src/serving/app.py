@@ -83,10 +83,10 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
 
     app = FastAPI(title="NADIP inference service", version="1.0")
 
-    def tier(rul: float, p: float) -> str:
-        if p >= thr or rul <= critical_rul:
+    def tier(rul: Optional[float], p: float) -> str:
+        if p >= thr or (rul is not None and rul <= critical_rul):
             return "red"
-        if p >= thr / 2 or rul <= early_rul:
+        if p >= thr / 2 or (rul is not None and rul <= early_rul):
             return "amber"
         return "green"
 
@@ -102,7 +102,8 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
     @app.get("/health")
     def health():
         return {"status": "ok", "model": Path(model_path).name, "window": window, "n_channels": N_CHANNELS,
-                "cache_entries": len(cache), "cache_limit_hours": cache_hours, "datasets": sorted(norms)}
+                "cache_entries": len(cache), "cache_limit_hours": cache_hours, "datasets": sorted(norms),
+                "rul_datasets": sorted(k for k, v in meta.get("datasets", {}).items() if v.get("has_rul", False))}
 
     @app.post("/predict")
     def predict(req: PredictRequest):
@@ -122,8 +123,11 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
             z = norm.transform(norm.clip(_ffill(raw)))
             x = to_unified(req.dataset, z[None]).astype(np.float32)
             rul, p = sess.run(None, {"window": x})
-            pred = {"rul_cycles": float(rul[0]), "fault_probability": float(p[0]), "alert": tier(float(rul[0]), float(p[0])),
-                    "source": "cloud", "missing_fraction": float(np.isnan(raw).mean())}
+            rul_available = bool(meta.get("datasets", {}).get(req.dataset, {}).get("has_rul", False))
+            rul_value = float(rul[0]) if rul_available else None
+            pred = {"rul_cycles": rul_value, "rul_available": rul_available,
+                    "fault_probability": float(p[0]), "alert": tier(rul_value, float(p[0])),
+                    "source": "cloud", "missing_fraction": float((~np.isfinite(raw)).mean())}
         except HTTPException:
             raise
         except Exception as e:                                   # inference failure -> edge-cache fallback
