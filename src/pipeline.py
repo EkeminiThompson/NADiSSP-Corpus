@@ -259,7 +259,7 @@ def validation_markdown_table(agg: Dict, names: List[str], title: str) -> str:
             f"| {name} | {fmt(overall.get('auprc'))} | {fmt(overall.get('rul_rmse'))} | "
             f"{fmt(overall.get('f1'))} | {item.get('n_seeds', 0)} |"
         )
-    return "\\n".join(lines) + "\\n"
+    return "\n".join(lines) + "\n"
 
 
 def run_ablation(cfg: Dict, variants: Optional[List[str]] = None, n_seeds: Optional[int] = None,
