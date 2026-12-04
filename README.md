@@ -13,7 +13,7 @@ section/table to the code that implements it and lists where the document disagr
 | Unified 41-slot channel vector, per-dataset blocks | `src/data/schema.py` | §3.4 |
 | Stratified sampling (min cell 30; 3W >= 70% real), group-wise splits (3W uses multi-label whole-group coverage repair for event classes and real/simulated provenance represented by at least three independent groups) | `src/data/sampling.py`, `corpus.py` | Tables 3.8, 3.13 |
 | Five time-series stressors (humidity, dropout, corrosion, sampling, wave), applied by sensor role | `src/data/augmentation.py` | §3.4.3 |
-| Stage 2 SimCLR (NT-Xent, tau 0.5, physics-informed views) | `src/training/runner.py` | §3.10 |
+| Stage 2 target-domain SimCLR (NT-Xent, tau 0.5, physics-informed views) | `src/training/runner.py` | §3.10 |
 | Stage 3 joint GRL domain adaptation (Ganin lambda ramp) | `src/training/runner.py` | §3.10 |
 | Stage 4 Weibull-modulated proportional-hazards head | `src/models/nadip.py` | eq. 6 |
 | Stage 5 XGBoost ensemble on frozen embeddings + interpretable features | `src/training/runner.py` | §3.10 |
