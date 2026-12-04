@@ -5,7 +5,7 @@
 
 Endpoints
   GET  /health    liveness + model/caches state (used by the Docker healthcheck)
-  POST /predict   raw sensor window of one asset -> RUL (cycles), fault probability, three-tier alert.
+  POST /predict   raw sensor window -> fault probability and three-tier alert; RUL is returned only for datasets with RUL labels.
                   The window is preprocessed exactly as in training: forward-fill, source-fitted IQR clip, z-score.
                   With "offline": true (simulated link loss) or if inference fails, the last cached prediction for
                   the asset is returned with source="edge_cache" while it is younger than the cache limit (72 h).
