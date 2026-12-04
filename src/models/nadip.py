@@ -198,6 +198,7 @@ class NADIP(nn.Module):
         self.rul_head = mlp(d, hh, 1, 2)
         self.fail_head = mlp(d, hh, 1, 2)
         self.domain_disc = mlp(d, hh, 1, int(mcfg.get("discriminator_layers", 3)))
+        self.dataset_disc = mlp(d, hh, int(mcfg.get("n_dataset_domains", 4)), int(mcfg.get("discriminator_layers", 3)))
         self.projector = mlp(d, d, 64, int(mcfg.get("projector_layers", 3)))
         self.reconstruction_head = nn.Linear(d, n_channels)
         self.grl = GradientReversal(1.0)
@@ -221,11 +222,12 @@ class NADIP(nn.Module):
             "rul": self.rul_head(z).squeeze(-1) * self.rul_scale,
             "fail_logit": self.fail_head(z).squeeze(-1),
             "domain_logit": self.domain_disc(self.grl(z)).squeeze(-1),
+            "dataset_domain_logit": self.dataset_disc(self.grl(z)),
             "proj": self.projector(z),
         }
 
     def param_groups(self) -> Tuple[List[nn.Parameter], List[nn.Parameter]]:
-        disc = list(self.domain_disc.parameters())
+        disc = list(self.domain_disc.parameters()) + list(self.dataset_disc.parameters())
         ids = {id(p) for p in disc}
         return [p for p in self.parameters() if id(p) not in ids], disc
 
