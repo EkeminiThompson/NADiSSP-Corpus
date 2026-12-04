@@ -36,5 +36,6 @@ jobs:
           python scripts/run_economics.py --help
           python scripts/deployment_sim.py --help
           python scripts/espset_experiment.py --help
+          python scripts/ai4i_experiment.py --help
       - name: Run complete test suite
         run: python -m pytest -q
