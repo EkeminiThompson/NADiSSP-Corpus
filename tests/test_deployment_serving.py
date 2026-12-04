@@ -129,10 +129,21 @@ def test_service_health_predict_and_validation(client):
     assert r.status_code == 200
     j = r.json()
     assert j["source"] == "cloud" and 0 <= j["fault_probability"] <= 1 and j["alert"] in ("green", "amber", "red")
+    assert j["rul_cycles"] is None and j["rul_available"] is False
     assert j["missing_fraction"] > 0
     bad = _req(bundle); bad["window"] = bad["window"][:10]
     assert c.post("/predict", json=bad).status_code == 422
     assert c.post("/predict", json={**_req(bundle), "dataset": "nope"}).status_code == 422
+
+
+def test_service_only_reports_rul_for_cmapss(client):
+    c, bundle = client
+    n = len(CHANNELS["cmapss"])
+    w = np.random.default_rng(4).normal(100, 5, size=(bundle.T, n))
+    req = {"asset_id": "CMAPSS-1", "dataset": "cmapss", "window": w.tolist()}
+    result = c.post("/predict", json=req).json()
+    assert result["rul_available"] is True
+    assert isinstance(result["rul_cycles"], float)
 
 
 def test_service_edge_cache_fallback(client):
