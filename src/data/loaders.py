@@ -140,7 +140,7 @@ def _w3_provenance(path: Path) -> str:
 def _safe_float32_column(values) -> np.ndarray:
     """Convert numeric sensor values without overflowing float32 during pandas casting."""
     numeric = pd.to_numeric(values, errors="coerce")
-    arr = numeric.to_numpy(dtype=np.float64, na_value=np.nan)
+    arr = numeric.to_numpy(dtype=np.float64, na_value=np.nan).copy()
     invalid = (~np.isfinite(arr)) | (np.abs(arr) > np.finfo(np.float32).max)
     arr[invalid] = np.nan
     return arr.astype(np.float32)
