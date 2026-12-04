@@ -51,6 +51,8 @@ labels Normal 4,801 / Unbalance 576 / Faulty sensor 295 / Rubbing 290 / Misalign
 with **no header** (reading it with defaults silently drops the first spectrum and gives 6,031 rows). Row *i* of one
 file is taken to describe row *i* of the other (`id` equals the row index); the loader checks the row counts match.
 Row order within a pump is **not** a timeline, so no RUL or time-to-failure is derived from ESPset.
+This rule also applies to legacy ESPset-like CSVs: fault labels are classification targets only and
+`has_rul` remains false for every ESPset unit.
 Decisions for you: "Faulty sensor" is a measurement fault, not a pump fault; drop it with
 `espset.exclude_labels: ["Faulty sensor"]` if you want pump faults only (it is kept by default and reported as a class).
 With only 11 pumps, group-wise splits have wide variance: read the spread across the repeated splits, not one number.
@@ -71,9 +73,12 @@ Two opt-in uses, which the paper must describe as what they are:
    per-class numbers rest on two pumps and must be reported with that caveat.
 2. **Unified-model frequency sweep** (`data.datasets: [cmapss, ai4i, w3, espset]` and `espset.mode: bands`). Each
    spectrum becomes 50 frequency bands (mean and max log-amplitude in two vibration channels). The steps are
-   frequency bands, not time, so no time-domain stressor is applied, there is no Nigerian-augmented target for it
-   (set `data.target_counts.espset: 0`, and `augmentation.matrix.espset: []`), and it has no RUL. Describe it as a
-   "frequency-sweep input", never as a time series.
+   frequency bands, not time. The corpus builder detects this modality and forces the actual ESPset target count
+   to zero, even if a positive target count is requested; it also records `input_axis=frequency` and applies no
+   time-domain stressors. ESPset therefore contributes source-domain fault-classification windows only in this
+   opt-in path; it does **not** provide an ESPset target domain for GRL/SimCLR adaptation, and it has no RUL.
+   Describe it as a "frequency-sweep input", never as a time series or as evidence of cross-domain adaptation
+   into ESPset. A dedicated spectral adaptation pathway remains future work.
 
 The `no_3w_espset` ablation removes 3W (and ESPset when present) from training; state which datasets were present.
 
