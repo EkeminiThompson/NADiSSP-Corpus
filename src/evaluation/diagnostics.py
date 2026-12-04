@@ -197,16 +197,18 @@ def reduction(pre: float, post: float) -> float:
     return float("nan") if (pre is None or np.isnan(pre) or pre == 0) else float((pre - post) / pre)
 
 
-def domain_report(pre_trained, post_trained, bundle, cfg: Dict, split: str = "test") -> Dict:
-    """Pre-adaptation (source-only model) vs post-adaptation (adapted model) embedding shift, plus the model's own
-    discriminator accuracy. Targets are echoed from the config for comparison -- not asserted."""
+def domain_report(pre_trained, post_trained, bundle, cfg: Dict, split: str = "test",
+                  seed: int = 42, tsne: bool = True) -> Dict:
+    """Pre/post embedding shift for one seed. t-SNE is optional; the held-out split is never used for fitting."""
     rows = bundle.idx(split)
     dom = bundle.domain[rows]
-    rep: Dict = {"split": split, "n_rows": int(len(rows)), "targets": cfg["evaluation"]["targets"]}
+    rep: Dict = {"split": split, "seed": int(seed), "n_rows": int(len(rows)),
+                 "targets": cfg["evaluation"]["targets"]}
     for label, t in (("pre_source_only", pre_trained), ("post_adapted", post_trained)):
         out = t.predict(bundle.X[rows], bundle.dataset[rows])
-        rep[label] = embedding_shift(out["z"], dom, cfg)
-        if t.model is not None:
+        rep[label] = embedding_shift(out["z"], dom, cfg, seed=seed, tsne=tsne)
+        # The model's own domain head is meaningful only when trained with GRL.
+        if t.model is not None and t.variant.use_grl:
             with torch.no_grad():
                 zt = torch.from_numpy(out["z"]).to(next(t.model.parameters()).device)
                 logit = t.model.domain_disc(zt).squeeze(-1).cpu()
