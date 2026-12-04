@@ -28,7 +28,7 @@ def test_validation_rows_exclude_hidden_target_labels(bundle):
 def test_primary_threshold_is_source_only_and_target_calibration_is_secondary(bundle):
     class Dummy:
         def predict(self, X, dataset_ids):
-            return {"fail_prob": np.linspace(0.05, 0.95, len(X))}
+            return {"rul": np.zeros(len(X)), "fail_prob": np.linspace(0.05, 0.95, len(X))}
 
     trained = Dummy()
     source_rows = validation_rows(bundle, source_only=True)
