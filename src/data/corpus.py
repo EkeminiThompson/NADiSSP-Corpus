@@ -650,6 +650,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         "survival_event_policy": "1=known residual failure time at or below RUL cap; 0=right-censored at cap or no RUL",
         "n_channels": N_CHANNELS,
         "seed": seed,
+        "target_label_fraction": float(dcfg.get("target_label_fraction", 0.0)),
         "datasets": meta_ds,
         "missing": missing,
         "missing_datasets": missing,
