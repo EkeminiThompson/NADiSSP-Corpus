@@ -5,7 +5,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 ## Scope and interpretation rules
 
 - The Nigerian target domain is a **simulated benchmark-derived domain** produced by configured perturbations. It is not live Nigerian operational telemetry.
-- CMAPSS is the current valid run-to-failure RUL source. AI4I is a tabular snapshot grouped into marked pseudo-sequences for classification; tool-wear values and machine-failure labels are not converted into RUL. 3W and ESPset are event/fault-classification datasets.
+- CMAPSS is the temporal corpus's valid run-to-failure RUL source; 3W provides event classification. AI4I is a static tabular product-instance benchmark evaluated separately with XGBoost, not pseudo-sequences or a NADiP adaptation domain. ESPset is a separate frequency-domain fault-classification experiment.
 - ESPset is frequency-domain vibration spectra. It is evaluated separately for fault classification. It is not given a fabricated time axis, time-domain stressors, or RUL labels.
 - Kinetics-400 initialisation is not claimed unless a compatible checkpoint is actually supplied and the load report confirms compatible tensors.
 - Economic outputs are scenario projections using explicit assumptions, not operator-calibrated financial forecasts.
@@ -18,6 +18,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 | Evidence | Implementation / output | Completion condition |
 |---|---|---|
 | Input-space shift by dataset | src/evaluation/diagnostics.py::input_space_report; results/evaluation.json | Report MMD, Sinkhorn W1 and per-channel W1 for each dataset; record sample counts |
+| External static benchmark | src/ai4i_experiment.py; results/ai4i_tabular.json | Report AI4I classification separately; do not combine it with temporal domain-shift or RUL claims |
 | Shift by channel and stressor | Persisted corpus.npz["flags"]; controlled single-stressor counterfactuals; observed co-occurrence counts | Each stressor effect is isolated by applying it alone to the same clean source windows; mixed-target co-occurrence is reported separately |
 | Representation shift before/after adaptation | domain_report; embedding_shift in results/evaluation.json | Compare source-only and adapted embeddings on the same held-out rows; report MMD/W1 reductions and a fresh domain-classifier score |
 | Reproducibility | Configuration fingerprint, fixed seeds, corpus metadata | Preserve exact config, seed list and corpus metadata with outputs |
