@@ -3,7 +3,7 @@ import pytest
 
 from src.evaluation.diagnostics import mmd, mmd_permutation_p, sinkhorn_w1, w1_per_dim
 from src.evaluation.economic import incident_reduction, lognormal_params, run_monte_carlo, sensitivity
-from src.evaluation.metrics import auprc, best_f1_threshold, f1_at, rul_rmse
+from src.evaluation.metrics import auprc, best_f1_threshold, f1_at, rul_rmse, validation_rows
 from src.evaluation.stats import paired_comparison, summarise
 
 
@@ -16,6 +16,14 @@ def test_metrics_basic():
     t = best_f1_threshold(y, p)
     assert f1_at(y, p, t) >= f1_at(y, p, 0.9)
 
+
+def test_validation_rows_exclude_hidden_target_labels(bundle):
+    rows = validation_rows(bundle)
+    assert len(rows) > 0
+    assert (bundle.split[rows] == 1).all()
+    assert bundle.label_avail[rows].all()
+    hidden_target = bundle.idx("val", domain=1, labelled=False)
+    assert not np.intersect1d(rows, hidden_target).size
 
 def test_mmd_and_w1_detect_shift_and_not_noise():
     rng = np.random.default_rng(0)
