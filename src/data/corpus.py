@@ -12,7 +12,7 @@ import numpy as np
 from .augmentation import NigerianAugmentor
 from .loaders import Series, load_all
 from .preprocess import Normalizer, cap_rul, survival_event_from_rul
-from .sampling import assign_group_stratified_splits, assign_splits, sample_w3, stratified_sample
+from .sampling import assign_group_balanced_splits, assign_splits, sample_w3, stratified_sample
 from .schema import (
     CHANNELS,
     DATASET_ID,
@@ -253,8 +253,13 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             group_strata = np.empty((len(blk["event"]), 2), dtype=object)
             group_strata[:, 0] = blk["event"].astype(str)
             group_strata[:, 1] = blk["provenance"].astype(str)
-            split_src = assign_group_stratified_splits(
-                blk["group"], group_strata, rng, **split_args
+            split_src = assign_group_balanced_splits(
+                blk["group"],
+                group_strata,
+                blk["fail"],
+                blk["provenance"],
+                rng,
+                **split_args,
             )
         else:
             split_src = assign_splits(blk["group"], rng, **split_args)
@@ -443,7 +448,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                 ("with_replacement" if n_tgt > n else "without_replacement")
             ),
             "input_axis": "frequency" if frequency_domain else "time_or_record",
-            "split_strategy": "group_multilabel_repair" if name == "w3" else "random_group",
+            "split_strategy": "group_balanced_multilabel_v1" if name == "w3" else "random_group",
             "split_group_counts": split_group_counts,
             "split_event_group_counts": split_event_group_counts,
             "split_provenance_group_counts": (
