@@ -44,7 +44,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 
 | Evidence | Implementation / output | Completion condition |
 |---|---|---|
-| Fault prediction | AUPRC, F1 and threshold selected using only available validation labels | Report target-domain and per-dataset results, with seed-level uncertainty |
+| Fault prediction | AUPRC; primary F1 threshold selected on source validation only; secondary target-only threshold uses the retained 30% target-validation labels | Report both threshold protocols separately, with target-domain/per-dataset results and seed-level uncertainty |
 | RUL prediction | RUL RMSE using has_rul masks | State valid RUL sample count; current valid RUL evidence is CMAPSS-only |
 | Statistical comparisons | Paired comparisons across matched seeds | Compare NADiP with source-only and ablations on target test metrics; report CIs, p-values and effect sizes cautiously |
 | Explainability | TreeSHAP output in results/evaluation.json | Interpret feature and embedding contributions without claiming deep-model SHAP if not implemented |
