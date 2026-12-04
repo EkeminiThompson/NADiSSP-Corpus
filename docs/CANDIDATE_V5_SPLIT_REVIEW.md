@@ -60,3 +60,23 @@ v5 offers a substantially more balanced source failure prevalence than v3 and av
 ## 5. Release status
 
 The corpus integrity audit passed. This is not a model-performance result and does not complete any research objective. Full training, multi-seed ablations, final test evaluation, group-clustered uncertainty, deployment experiments and thesis-table reconciliation remain outstanding. Full-scale training should run on suitable compute; the user's 8 GB Intel Mac is reserved for data preparation and lightweight audits.
+
+
+## 6. CPU-only training plan
+
+The full reference configuration (12 Transformer layers, width 192, 100 SimCLR epochs, 50 joint epochs, 20 survival-head epochs, 10 seeds and multiple ablations) is not a realistic workload for an 8 GB Intel laptop CPU. Do not silently shrink that configuration and call it the same experiment.
+
+Use `configs/cpu_smoke.yaml` for one end-to-end plumbing run against the real v5 corpus. It uses a small 2-layer, width-32 model and one epoch per stage. Its purpose is to verify data loading, forward/backward passes, checkpointing, XGBoost integration, evaluation and artifact writing—not to estimate research performance.
+
+From the repository root, with the project virtual environment active:
+
+```bash
+python scripts/train.py --config configs/cpu_smoke.yaml --variant full_nadip --seeds 1 \
+  --set paths.processed_dir=data/processed_candidate_v5 \
+       paths.results_dir=results/cpu_smoke \
+       paths.checkpoint_dir=checkpoints/cpu_smoke
+```
+
+Keep the output separate from the reference results. If the smoke run succeeds, run the same CPU profile for the source-only Transformer and XGBoost baselines, then inspect memory use and wall time before considering a larger CPU-only experiment. Any reduced-width or reduced-epoch experiment must be labelled exploratory and cannot be substituted for the reference 10-seed protocol.
+
+The reference protocol remains the stated 12-layer, width-192 model and full epoch schedule. Completing it requires substantially more compute than this laptop can provide; a successful CPU smoke test is not evidence that the reference protocol has been completed.
