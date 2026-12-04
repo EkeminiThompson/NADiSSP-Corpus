@@ -420,6 +420,25 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                 c
                 for c, _ in CHANNELS[name]
             ],
+            "raw_missing_fraction_by_channel": (
+                {
+                    channel: float(np.average(
+                        [ser.meta.get("missing_fraction_by_channel", {}).get(channel, 0.0)
+                         for ser in series_list],
+                        weights=[len(ser.X) for ser in series_list],
+                    ))
+                    for channel, _ in CHANNELS[name]
+                } if name == "w3" else {}
+            ),
+            "all_missing_file_count_by_channel": (
+                {
+                    channel: int(sum(
+                        channel in ser.meta.get("all_missing_channels", [])
+                        for ser in series_list
+                    ))
+                    for channel, _ in CHANNELS[name]
+                } if name == "w3" else {}
+            ),
         }
 
     if not blocks:
