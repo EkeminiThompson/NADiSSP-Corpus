@@ -127,6 +127,8 @@ def test_baselines_run(cfg, bundle, meta):
         rows = bundle.idx("test")
         o = t.predict(bundle.X[rows], bundle.dataset[rows])
         assert o["rul"].shape == (len(rows),) and np.isfinite(o["fail_prob"]).all()
+        if n == "source_only_lstm":
+            assert all(torch.isfinite(p).all() for p in t.baseline.net.parameters())
 
 
 def test_variant_whose_datasets_are_absent_is_not_applicable(cfg, bundle, meta, tmp_path):
