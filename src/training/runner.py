@@ -160,10 +160,15 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
     )
     batch_size = int(cfg["training"]["batch_size"])
     rows_per_epoch = min(len(rows_source), int(c.get("rows_per_epoch", 4096)))
+    weights = np.ones(len(rows_source), dtype=np.float64)
+    for name, weight in (c.get("sampling_weight") or {}).items():
+        weights[bundle.dataset[rows_source] == DATASET_ID[name]] = float(weight)
+    weights /= weights.sum()
     history = []
     for epoch in range(int(c["epochs"])):
         model.train()
-        sampled = rng.choice(rows_source, size=rows_per_epoch, replace=len(rows_source) < rows_per_epoch)
+        sampled = rng.choice(rows_source, size=rows_per_epoch,
+                             replace=len(rows_source) < rows_per_epoch, p=weights)
         order = rng.permutation(len(sampled))
         losses = []
         for start in range(0, len(order), batch_size):
@@ -456,8 +461,8 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
         t.info["pretrained_report"] = rep
         log(f"[{variant.name}] stage 1: loaded {rep['loaded']} tensors from {pre} ({rep['shape_mismatch']} shape mismatches)")
     elif variant.use_pretrained:
-        log(f"[{variant.name}] stage 1: model.pretrained_init is not set -> random initialisation "
-            f"(no Kinetics-400 weights are used)")
+        log(f"[{variant.name}] stage 1: no external checkpoint; "
+            f"initialising randomly before configured self-supervised pretraining")
     vm = ViewMaker(bundle, meta, cfg["augmentation"], seed) if variant.use_simclr and len(rows_t) else None
 
     def run(name, fn):
