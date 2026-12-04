@@ -185,7 +185,7 @@ def aggregate(runs: Dict[str, List[Dict]]) -> Dict:
     return out
 
 
-def markdown_table(agg: Dict, names: List[str], title: str, scope: str = "overall", protocol: str = "primary") -> str
+def markdown_table(agg: Dict, names: List[str], title: str, scope: str = "overall", protocol: str = "primary") -> str:
     def fmt(s):
         if not s or s.get("n", 0) == 0 or np.isnan(s.get("mean", np.nan)):
             return "n/a"
