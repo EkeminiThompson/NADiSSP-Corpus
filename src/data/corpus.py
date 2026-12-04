@@ -313,7 +313,9 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
 
         # Target-domain block.
         blocks.append({
-            "X": np.stack(X_t_list).astype(np.float32),
+            # n_tgt == 0 is legal (e.g. frequency-domain ESPset has no valid time-domain augmentation)
+            "X": (np.stack(X_t_list).astype(np.float32) if X_t_list
+                  else np.zeros((0,) + X_src.shape[1:], dtype=np.float32)),
             "rul": cap_rul(
                 blk["rul"][tgt_idx],
                 rul_cap,

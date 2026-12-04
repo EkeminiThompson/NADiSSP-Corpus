@@ -45,6 +45,16 @@ data/raw/3W/dataset/<class>/{WELL-*,SIMULATED_*,DRAWN_*}.parquet     # petrobras
 axis and no pressure/current/temperature channel, so it is **not** part of the default time-series corpus
 (`data.datasets` omits it). Put both files in `data/raw/ESPset/`. Label names are not assumed: set
 `espset.normal_labels` to the label(s) meaning "no fault"; loading stops and lists the labels if none match.
+What the real files look like (checked against a user's copy): `features.csv` is `;`-separated with columns
+`id;esp_id;label;median(8,13);rms(98,102);median(98,102);peak1x;peak2x;a;b` (6,032 rows, 11 pumps `esp_id` 0-10,
+labels Normal 4,801 / Unbalance 576 / Faulty sensor 295 / Rubbing 290 / Misalignment 70); `spectrum.csv` is `;`-separated
+with **no header** (reading it with defaults silently drops the first spectrum and gives 6,031 rows). Row *i* of one
+file is taken to describe row *i* of the other (`id` equals the row index); the loader checks the row counts match.
+Row order within a pump is **not** a timeline, so no RUL or time-to-failure is derived from ESPset.
+Decisions for you: "Faulty sensor" is a measurement fault, not a pump fault; drop it with
+`espset.exclude_labels: ["Faulty sensor"]` if you want pump faults only (it is kept by default and reported as a class).
+With only 11 pumps, group-wise splits have wide variance: read the spread across the repeated splits, not one number.
+
 Two opt-in uses, which the paper must describe as what they are:
 
 1. **Separate spectral experiment** (`python scripts/espset_experiment.py`, also run by `run_all.py` when the files

@@ -102,23 +102,30 @@ def make_all(root: Path, seed: int = 0) -> Path:
     return root
 
 
-def make_espset_spectra(root: Path, rng: np.random.Generator, n_pumps: int = 18, per_pump: int = 8,
-                        labels=("normal", "unbalance", "misalignment")) -> None:
-    """Published ESPset layout: ESPset/spectrum.csv (';', no header, 12103 cols, 1X at col 3003) + features.csv."""
+def make_espset_spectra(root: Path, rng: np.random.Generator, n_pumps: int = 12, per_pump: int = 10,
+                        labels=("Normal", "Unbalance", "Misalignment", "Faulty sensor")) -> None:
+    """Published ESPset layout: ESPset/spectrum.csv (';', NO header, 12103 cols, 1X at col 3003) and
+    features.csv (';'-separated, columns id;esp_id;label;median(8,13);rms(98,102);median(98,102);peak1x;peak2x;a;b)."""
     d = root / "ESPset"; d.mkdir(parents=True, exist_ok=True)
     F, one_x = 12103, 3003
     freq = (np.arange(F) + 1) / one_x
     rows, feats = [], []
     for p in range(n_pumps):
-        pump_label = labels[p % len(labels)]
-        for _ in range(per_pump):
+        pump_label = "Normal" if p % 4 == 0 else labels[p % 4]        # Unbalance / Misalignment / Faulty sensor pumps
+        for k in range(per_pump):
+            lab = pump_label if (pump_label == "Normal" or k % 4) else "Normal"      # pumps mix normal and faulty records
             s = 0.05 * np.exp(-freq) + 0.01 * rng.random(F)
-            s[one_x - 1] += 0.5 + (0.6 if pump_label == "unbalance" else 0.0) + 0.05 * rng.random()
-            s[2 * one_x - 1] += 0.1 + (0.5 if pump_label == "misalignment" else 0.0) + 0.05 * rng.random()
+            s[one_x - 1] += 0.5 + (0.6 if lab == "Unbalance" else 0.0) + 0.05 * rng.random()
+            s[2 * one_x - 1] += 0.1 + (0.5 if lab == "Misalignment" else 0.0) + 0.05 * rng.random()
+            if lab == "Faulty sensor":
+                s[240:390] += 0.2 + 0.1 * rng.random()                              # broadband low-frequency offset
             rows.append(s.astype(np.float32))
-            feats.append({"esp_id": 100 + p, "label": pump_label, "median(8,13)": float(s[240:390].mean()),
-                          "median(98,102)": float(s[2940:3060].mean()), "a": -1.0 + 0.1 * rng.random(), "b": rng.random(),
+            feats.append({"esp_id": p, "label": lab, "median(8,13)": float(s[240:390].mean()),
+                          "rms(98,102)": float(np.sqrt((s[2940:3060] ** 2).mean())),
+                          "median(98,102)": float(s[2940:3060].mean()),
                           "peak1x": float(s[one_x - 1]), "peak2x": float(s[2 * one_x - 1]),
-                          "rms(98,102)": float(np.sqrt((s[2940:3060] ** 2).mean()))})
-    np.savetxt(d / "spectrum.csv", np.stack(rows), delimiter=";", fmt="%.5f")
-    pd.DataFrame(feats).to_csv(d / "features.csv", index=False)
+                          "a": -1.0 + 0.1 * rng.random(), "b": -6.0 * rng.random()})
+    order = rng.permutation(len(rows))                      # esp_id is not sorted in the real file; id = row index
+    np.savetxt(d / "spectrum.csv", np.stack([rows[i] for i in order]), delimiter=";", fmt="%.5f")
+    df = pd.DataFrame([feats[i] for i in order]); df.insert(0, "id", np.arange(len(df)))
+    df.to_csv(d / "features.csv", index=False, sep=";")

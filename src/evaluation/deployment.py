@@ -160,10 +160,12 @@ def export_onnx(trained, path: Path, window: int, n_channels: int, opset: int = 
     path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
     m = _Export(copy.deepcopy(trained.model).cpu().eval(), trained.variant.use_weibull).eval()
     x = torch.randn(2, window, n_channels)
-    # dynamo= only exists on newer torch; omit for 2.2.x compatibility
+    import inspect
+    # torch >= 2.5 defaults to the dynamo exporter (needs onnxscript); torch 2.2 has no `dynamo` kwarg at all
+    extra = {"dynamo": False} if "dynamo" in inspect.signature(torch.onnx.export).parameters else {}
     torch.onnx.export(m, (x,), str(path), input_names=["window"], output_names=["rul", "fail_prob"],
                       dynamic_axes={"window": {0: "batch"}, "rul": {0: "batch"}, "fail_prob": {0: "batch"}},
-                      opset_version=opset)
+                      opset_version=opset, **extra)
     return path
 
 

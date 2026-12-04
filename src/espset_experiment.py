@@ -24,13 +24,28 @@ import torch
 import torch.nn as nn
 from sklearn.metrics import accuracy_score, f1_score
 
-from .data.espset_spectral import band_pool, fault_labels, read_spectra
-from .data.sampling import assign_splits
+from .data.espset_spectral import band_pool, drop_labels, fault_labels, read_spectra
 from .evaluation.metrics import auprc, best_f1_threshold, f1_at
 from .evaluation.stats import paired_comparison, summarise
 
 MODELS = ["features_xgb", "spectrum_xgb", "spectrum_cnn"]
-FEATURE_EXCLUDE = {"esp_id", "label"}
+FEATURE_EXCLUDE = {"id", "esp_id", "label"}
+
+
+def assign_splits(groups: np.ndarray, rng: np.random.Generator, test: float, val: float) -> np.ndarray:
+    """0 train / 1 val / 2 test per row; whole groups (pumps) are assigned together, greedily to the row fractions."""
+    split = np.zeros(len(groups), dtype=np.int8)
+    uniq, inv, counts = np.unique(groups, return_inverse=True, return_counts=True)
+    if len(uniq) < 3:
+        return split
+    n, got = len(groups), {1: 0, 2: 0}
+    for g in rng.permutation(len(uniq)):
+        for k, frac in ((2, test), (1, val)):
+            if got[k] < frac * n:
+                split[inv == g] = k
+                got[k] += int(counts[g])
+                break
+    return split
 
 
 def _split(groups: np.ndarray, y_fail: np.ndarray, seed: int, val: float, test: float, tries: int = 100) -> np.ndarray:
@@ -185,11 +200,12 @@ def markdown(summary: Dict, meta: Dict) -> str:
 def run(cfg: Dict, raw_dir: Path, out_dir: Path, seeds: Optional[int] = None, log: Callable = print) -> Dict:
     ecfg = cfg["espset"]["experiment"]
     spectra, feats = read_spectra(raw_dir)
+    spectra, feats = drop_labels(spectra, feats, cfg["espset"].get("exclude_labels"))
     lab = fault_labels(feats, cfg["espset"].get("normal_labels"))
     pooled = band_pool(spectra, int(ecfg["pool_bins"]))[0]
     meta = {"n_spectra": int(len(spectra)), "n_bins": int(spectra.shape[1]), "n_pumps": int(feats["esp_id"].nunique()),
             "classes": lab["classes"], "class_counts": {c: int((lab["y"] == i).sum()) for i, c in enumerate(lab["classes"])},
-            "fail_prevalence": float(lab["fail"].mean()), "feature_columns": [c for c in feats.columns if c not in FEATURE_EXCLUDE]}
+            "fail_prevalence": float(lab["fail"].mean()), "excluded_labels": list(cfg["espset"].get("exclude_labels") or []), "feature_columns": [c for c in feats.columns if c not in FEATURE_EXCLUDE]}
     log(f"ESPset: {meta['n_spectra']} spectra x {meta['n_bins']} bins, {meta['n_pumps']} pumps, classes {meta['class_counts']}")
     out_dir.mkdir(parents=True, exist_ok=True)
     runs: List[Dict] = []

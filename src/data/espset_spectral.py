@@ -49,17 +49,35 @@ def read_spectra(raw_dir: Path) -> Tuple[np.ndarray, pd.DataFrame]:
     s_path, f_path = find_files(raw_dir)
     if s_path is None or f_path is None:
         raise DatasetNotFound(f"spectrum.csv and features.csv not both found under {Path(raw_dir) / 'ESPset'}.")
-    feats = pd.read_csv(f_path)
+    # the published features.csv is ';'-separated (other copies use ','), may carry a UTF-8 BOM
+    with open(f_path, encoding="utf-8-sig") as fh:
+        head = fh.readline()
+    # NB: header names such as "median(8,13)" contain commas, so a generic sniffer picks the wrong separator
+    feats = pd.read_csv(f_path, sep=";" if head.count(";") >= head.count(",") and ";" in head else ",",
+                        encoding="utf-8-sig")
     for need in ("esp_id", "label"):
         if need not in feats.columns:
             raise DatasetNotFound(f"{f_path.name} has no '{need}' column (found {list(feats.columns)}).")
-    spectra = pd.read_csv(s_path, sep=";", header=None, dtype=np.float32, engine="c").to_numpy(dtype=np.float32)
+    # header=None matters: the file has NO header, so a default read swallows the first spectrum as column names
+    spectra = pd.read_csv(s_path, sep=";", header=None, dtype=np.float32, engine="c",
+                          encoding="utf-8-sig").to_numpy(dtype=np.float32)
+    if "id" in feats.columns and feats["id"].is_unique and set(feats["id"]) == set(range(len(feats))):
+        feats = feats.sort_values("id").reset_index(drop=True)        # row i of features.csv <-> row i of spectrum.csv
     if len(spectra) != len(feats):
         raise DatasetNotFound(f"spectrum.csv has {len(spectra)} rows but features.csv has {len(feats)}; "
                               "row i of one must describe row i of the other.")
     if not np.isfinite(spectra).all():
         spectra = np.nan_to_num(spectra, nan=0.0, posinf=0.0, neginf=0.0)
     return spectra, feats
+
+
+def drop_labels(spectra: np.ndarray, feats: pd.DataFrame, exclude: Optional[Sequence[str]]):
+    """Drop rows whose label is in `exclude` (case-insensitive), e.g. ["Faulty sensor"] when a sensor fault is not
+    a pump fault. Nothing is excluded by default."""
+    if not exclude:
+        return spectra, feats
+    keep = ~feats["label"].astype(str).str.strip().str.lower().isin({str(x).strip().lower() for x in exclude}).to_numpy()
+    return spectra[keep], feats[keep].reset_index(drop=True)
 
 
 def fault_labels(feats: pd.DataFrame, normal_labels: Optional[Sequence[str]] = None) -> Dict[str, object]:
@@ -100,6 +118,7 @@ def load_espset_bands(raw_dir: Path, espcfg: Optional[Dict] = None, window: int 
     if n_bands < window:
         raise ValueError(f"espset.n_bands ({n_bands}) must be >= data.window ({window}).")
     spectra, feats = read_spectra(raw_dir)
+    spectra, feats = drop_labels(spectra, feats, espcfg.get("exclude_labels"))
     lab = fault_labels(feats, espcfg.get("normal_labels"))
     mean, mx = band_pool(spectra, n_bands)
     names = channel_names("espset")

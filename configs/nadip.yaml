@@ -166,6 +166,7 @@ espset:                          # frequency-domain ESPset (NINFA-UFES); only us
   mode: "off"                    # off | bands  (bands: spectra -> n_bands frequency steps for the unified model)
   n_bands: 50                    # must be >= data.window; steps are FREQUENCY bands, not time
   normal_labels: [normal, healthy, ok, good, none, "0"]   # case-insensitive; set to the label(s) meaning "no fault"
+  exclude_labels: []             # rows with these labels are dropped, e.g. ["Faulty sensor"] if a sensor fault is not a pump fault
   experiment:                    # scripts/espset_experiment.py
     n_seeds: 10                  # repeated group-wise splits by esp_id (no pump in two splits)
     split: {val: 0.15, test: 0.15}
