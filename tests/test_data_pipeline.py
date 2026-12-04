@@ -109,7 +109,6 @@ def test_corpus_invariants(bundle, meta, cfg):
 def test_only_matrix_stressors_fired_per_dataset(meta):
     rates = {d: v["stressor_rates_target"] for d, v in meta["datasets"].items()}
     assert rates["cmapss"]["sabotage"] == 0 and rates["cmapss"]["wave"] == 0
-    assert rates["ai4i"]["corrosion"] == 0 and rates["ai4i"]["wave"] == 0
     assert rates["w3"]["sabotage"] == 0 and rates["w3"]["corrosion"] == 0 and rates["w3"]["sampling"] == 0
     assert rates["espset"]["sabotage"] == 0 and rates["espset"]["wave"] == 0 and rates["espset"]["sampling"] == 0
 
@@ -131,14 +130,23 @@ def test_corpus_persists_stressor_flags_for_domain_diagnostics(bundle, meta):
             assert np.all(expected == 0)
 
 
-def test_loaders_skip_drawn_3w_and_flag_pseudo_sequences(raw_dir):
-    from src.data.loaders import load_ai4i, load_w3
+def test_loaders_skip_drawn_3w_and_keep_ai4i_out_of_temporal_corpus(raw_dir):
+    import pytest
+    from src.data.loaders import DatasetNotFound, load_ai4i, load_w3
     series = load_w3(raw_dir, 60, 50)
     assert {s.meta["provenance"] for s in series} == {"real", "simulated"}
     assert all("DRAWN" not in s.meta["source_file"].upper() for s in series)
     assert all(s.unit.startswith(("real:", "simulated:")) for s in series)
-    ai = load_ai4i(raw_dir)
-    assert all(s.meta["pseudo_sequence"] and not s.has_rul for s in ai)
+    with pytest.raises(DatasetNotFound, match="static product-instance"):
+        load_ai4i(raw_dir)
+    from src.ai4i_experiment import load_ai4i_table, stratified_ai4i_split
+    X, y, meta = load_ai4i_table(raw_dir)
+    assert X.shape[0] == len(y) == meta["n_rows"]
+    assert "UDI" not in meta["feature_names"] and "Product ID" not in meta["feature_names"]
+    assert not any(name in meta["feature_names"] for name in ("TWF", "HDF", "PWF", "OSF", "RNF"))
+    split = stratified_ai4i_split(y, seed=17)
+    assert sum(len(v) for v in split.values()) == len(y)
+    assert not (set(split["train"]) & set(split["val"]) or set(split["train"]) & set(split["test"]) or set(split["val"]) & set(split["test"]))
 
 
 def test_missing_dataset_is_reported_not_fabricated(cfg, tmp_path):
