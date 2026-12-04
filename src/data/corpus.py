@@ -12,7 +12,7 @@ import numpy as np
 from .augmentation import NigerianAugmentor
 from .loaders import Series, load_all
 from .preprocess import Normalizer, cap_rul, survival_event_from_rul
-from .sampling import assign_splits, sample_w3, stratified_sample
+from .sampling import assign_group_stratified_splits, assign_splits, sample_w3, stratified_sample
 from .schema import (
     CHANNELS,
     DATASET_ID,
@@ -242,16 +242,16 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             nan=0.0,
         ).astype(np.float32)
 
-        split_src = assign_splits(
-            blk["group"],
-            rng,
-            val_frac=float(
-                dcfg.get("split", {}).get("val", 0.10)
-            ),
-            test_frac=float(
-                dcfg.get("split", {}).get("test", 0.20)
-            ),
-        )
+        split_args = {
+            "val_frac": float(dcfg.get("split", {}).get("val", 0.10)),
+            "test_frac": float(dcfg.get("split", {}).get("test", 0.20)),
+        }
+        if name == "w3":
+            split_src = assign_group_stratified_splits(
+                blk["group"], blk["event"], rng, **split_args
+            )
+        else:
+            split_src = assign_splits(blk["group"], rng, **split_args)
 
         group_to_split = {}
 
@@ -410,6 +410,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "requested_source": requested_source,
             "requested_target": requested_target,
             "input_axis": "frequency" if frequency_domain else "time_or_record",
+            "split_strategy": "group_multilabel_repair" if name == "w3" else "random_group",
             "target_domain_policy": (
                 "disabled_no_time_axis" if frequency_domain else "augmented"
             ),
