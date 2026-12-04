@@ -46,7 +46,8 @@ augmentation:                    # Tables 3.9a / 3.9b
     cmapss: [humidity, dropout, corrosion, sampling]
     w3:     [humidity, dropout, wave]
     espset: []                  # frequency-domain ESPset has no time-domain stressor/target view
-  apply_prob: {humidity: 1.0, dropout: 0.8, sabotage: 1.0, corrosion: 1.0, sampling: 0.3, wave: 1.0}
+  # The sabotage row in the dissertation's matrix is assigned only to static AI4I; it is not part of this temporal protocol.
+  apply_prob: {humidity: 1.0, dropout: 0.8, corrosion: 1.0, sampling: 0.3, wave: 1.0}
   humidity:
     sigma_range: [0.05, 0.12]    # x (RH/100)
     rh_range: [80, 95]
@@ -57,9 +58,6 @@ augmentation:                    # Tables 3.9a / 3.9b
     fraction_range:              # 25-40% missing; AI4I highest, 3W lowest (§3.3.4.1)
       cmapss: [0.30, 0.35]
       w3:     [0.25, 0.30]
-  sabotage:
-    prob: 0.03                   # per time step
-    amp_range: [3.0, 8.0]        # x channel std (§3.4.3(c))
   corrosion:
     lambda_range: [0.01, 0.03]   # per 100 cycles (Table 3.9a)
     hf_attenuation: [0.10, 0.20]
