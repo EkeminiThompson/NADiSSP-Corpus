@@ -71,15 +71,15 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 Run from the repository root with the project virtual environment active:
 
 1. Verify raw-data inventory and checksums; do not add raw datasets or credentials to Git.
-2. python scripts/prepare_corpus.py — build CMAPSS + 3W temporal corpus.
-3. python scripts/ai4i_experiment.py — separate static-tabular benchmark, when AI4I is present.
-4. python scripts/run_ablation.py --seeds 10
-5. python scripts/evaluate.py — evaluates all configured seeds unless --seed is supplied.
-6. python scripts/run_economics.py
-7. python scripts/deployment_sim.py
-8. python scripts/espset_experiment.py — separate pump-level LOPO spectral experiment, when ESPset is present.
-9. python scripts/make_figures.py
-10. python -m pytest -q
+2. Build a candidate without overwriting the existing corpus: python scripts/prepare_corpus.py --set paths.processed_dir=data/processed_candidate.
+3. Audit it: python scripts/audit_corpus.py --processed-dir data/processed_candidate. Resolve every ERROR before training.
+4. Run the separate static-tabular AI4I benchmark when its CSV is present: python scripts/ai4i_experiment.py.
+5. Run temporal ablations against the candidate corpus: python scripts/run_ablation.py --seeds 10 --set paths.processed_dir=data/processed_candidate.
+6. Run final evaluation against the same corpus: python scripts/evaluate.py --set paths.processed_dir=data/processed_candidate.
+7. Run economic scenarios and deployment simulations from the newly generated results.
+8. Run the separate pump-level LOPO ESPset spectral experiment when ESPset is present: python scripts/espset_experiment.py.
+9. Regenerate figures from the new result artifacts: python scripts/make_figures.py.
+10. Run python -m pytest -q. Smoke-config metrics must never be reported as dissertation results.
 
 configs/smoke.yaml is for plumbing checks only; its metrics must never be reported as dissertation results.
 
