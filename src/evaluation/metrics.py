@@ -54,12 +54,24 @@ def score_rows(out: Dict[str, np.ndarray], bundle, rows: np.ndarray, thr: float,
     }
 
 
+def validation_rows(bundle) -> np.ndarray:
+    """Rows whose labels are legitimately available for validation-time threshold selection."""
+    return bundle.idx("val", labelled=True)
+
+
+def validation_threshold(trained, bundle) -> float:
+    """Choose the operating threshold using only retained validation labels."""
+    rows = validation_rows(bundle)
+    if len(rows) == 0:
+        return 0.5
+    out = trained.predict(bundle.X[rows], bundle.dataset[rows])
+    return best_f1_threshold(bundle.fail[rows].numpy(), out["fail_prob"])
+
+
 def evaluate(trained, bundle, split: str = "test", threshold: Optional[float] = None) -> Dict:
-    """Overall, per-domain and per-dataset scores on `split`. Threshold: best-F1 on validation."""
-    rows_val = bundle.idx("val")
+    """Overall, per-domain and per-dataset scores on split. Threshold uses available validation labels only."""
     if threshold is None:
-        ov = trained.predict(bundle.X[rows_val], bundle.dataset[rows_val]) if len(rows_val) else None
-        threshold = best_f1_threshold(bundle.fail[rows_val].numpy(), ov["fail_prob"]) if ov is not None else 0.5
+        threshold = validation_threshold(trained, bundle)
     rows = bundle.idx(split)
     out = trained.predict(bundle.X[rows], bundle.dataset[rows])
     res: Dict = {"split": split, "threshold": threshold, "overall": score_rows(out, bundle, rows, threshold),
