@@ -40,8 +40,9 @@ def load_ai4i_table(raw_dir: Path):
     if unknown_types:
         raise ValueError(f"AI4I Type contains unexpected categories: {unknown_types}")
     numeric_values = df[AI4I_NUMERIC].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=np.float64)
-    if not np.isfinite(numeric_values).all():
-        raise ValueError("AI4I numeric predictors contain non-finite values")
+    if (not np.isfinite(numeric_values).all()
+            or (np.abs(numeric_values) > np.finfo(np.float32).max).any()):
+        raise ValueError("AI4I numeric predictors contain non-finite or float32-out-of-range values")
 
     # Product IDs, UDI, and TWF/HDF/PWF/OSF/RNF are deliberately excluded:
     # the latter are failure-mode labels and would leak target information.
