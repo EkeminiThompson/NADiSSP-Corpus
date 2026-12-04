@@ -46,3 +46,7 @@ parameters in 4.9a are wrong; the dissertation needs one of them corrected.
 4. Edge cache: the service falls back to cached statistics above the configured packet-loss threshold (72 h cache limit).
 5. Feedback: `/feedback` appends to a buffer used for the EWC fine-tune after an outage; set deployment capex/opex in `economics.*`.
 6. Re-measure divergence on local telemetry; retrain if it crosses the 0.40 intervention threshold.
+
+
+## Objective (d) evidence (added)
+See `docs/OBJECTIVE_D.md`. `scripts/run_robustness.py` produces the severity sweep, the unseen-stressor test and the field-data check; `report.md` states the evidence level it can support. Real Nigerian operational data is still required for an independent-validation claim.

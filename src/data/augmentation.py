@@ -109,7 +109,7 @@ class NigerianAugmentor:
         shape = (np.exp(curv * t) - 1.0) / (np.exp(curv) - 1.0)
         for j in self._channels(dataset, "corrosion"):
             s, base = self._stats(X[:, j])
-            X[:, j] += self._u((0.03, 0.15)) * base * shape
+            X[:, j] += self._u(c.get("magnitude_range", (0.03, 0.15))) * base * shape
         vib = role_indices(dataset, ["vibration"])
         for j in vib:
             a = self._u(c["hf_attenuation"])

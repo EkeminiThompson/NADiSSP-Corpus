@@ -65,6 +65,7 @@ augmentation:                    # Tables 3.9a / 3.9b
   corrosion:
     lambda_range: [0.01, 0.03]   # per 100 cycles (Table 3.9a)
     hf_attenuation: [0.10, 0.20]
+    magnitude_range: [0.03, 0.15]   # end-of-window baseline change as a fraction of baseline (§3.4.3)
   sampling:
     factors: [2, 4, 5, 10]
     jitter: 0.10
@@ -160,6 +161,26 @@ deployment:
   cache_limit_hours: 72          # §3.9 edge layer: 72-hour cache
   drift_max_std: 0.8             # SIMULATION knob: sensor drift (std units) reached after a quarter-long outage
   zero_fill_above_loss: 0.30    # Fig. 3.2: offline cache path above 30% packet loss
+
+robustness:                      # objective (d); scripts/run_robustness.py
+  severities: [0.0, 0.5, 1.0, 2.0, 3.0]    # x the Table 3.9a magnitudes; 1.0 = nominal
+  stressors: [humidity, dropout, sabotage, corrosion, sampling, wave, all]
+  bootstrap: 200                 # cluster-bootstrap resamples (whole engines / wells / machines)
+  variants: [full_nadip, source_only_transformer]
+  loso_variants: [full_nadip]    # unseen-stressor protocol retrains one corpus per stressor (expensive)
+
+field_validation:                # independent field data, zero-shot. NOT shipped with the repo (see docs/OBJECTIVE_D.md)
+  path: null                     # e.g. data/raw/field/field.csv
+  analog_dataset: w3             # trained channel layout / normaliser the data is mapped onto
+  channel_map: {}                # {csv_column: analogue_channel_name}, e.g. {wellhead_pressure: P-TPT}
+  min_mapped_channels: 3
+  min_assets: 5                  # fewer assets than this cannot support a validation claim
+  stride: 10
+  provenance:                    # fill in honestly; `independent: true` means no asset was used to build/tune anything here
+    site: ""
+    operator: ""
+    period: ""
+    independent: false
 
 espset:                          # frequency-domain ESPset (NINFA-UFES); only used when opted in
   mode: "off"                    # off | bands  (bands: spectra -> n_bands frequency steps for the unified model)
