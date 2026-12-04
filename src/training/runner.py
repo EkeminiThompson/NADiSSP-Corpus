@@ -275,16 +275,32 @@ def stage4_weibull(model: NADIP, bundle: Bundle, cfg: Dict, rows_s: np.ndarray, 
     hist, rng, bs = [], np.random.default_rng(seed + 2), cfg["training"]["batch_size"]
     for ep in range(c["epochs"]):
         losses = []
-        for b in _batches(np.arange(len(tr)), bs, rng, drop_last=False):
-            l = loss_fn(t_tr[b].clamp(min=1.0), e_tr[b], z_tr[b])
-            opt.zero_grad(); l.backward(); opt.step(); losses.append(l.item())
-        rec = {"epoch": ep + 1, "nll": float(np.mean(losses)), "beta": float(model.weibull.beta.item()),
-               "eta": float(model.weibull.eta.item())}
+        if c["loss"] == "cox":
+            # Cox partial likelihood uses each observation's complete risk set;
+            # it is not a valid objective when computed on arbitrary mini-batches.
+            l = loss_fn(t_tr.clamp(min=1.0), e_tr, z_tr)
+            opt.zero_grad(); l.backward(); opt.step()
+            losses.append(float(l.item()))
+        else:
+            # The independent Weibull likelihood is additive and can be minibatched.
+            for b in _batches(np.arange(len(tr)), bs, rng, drop_last=False):
+                l = loss_fn(t_tr[b].clamp(min=1.0), e_tr[b], z_tr[b])
+                opt.zero_grad(); l.backward(); opt.step(); losses.append(float(l.item()))
+        mean_loss = float(np.mean(losses)) if losses else float("nan")
+        rec = {"epoch": ep + 1, "loss_name": c["loss"], "train_loss": mean_loss}
+        if c["loss"] == "weibull":
+            rec.update({"nll": mean_loss, "beta": float(model.weibull.beta.item()),
+                        "eta": float(model.weibull.eta.item())})
+        else:
+            rec["partial_nll"] = mean_loss
         if z_va is not None:
             with torch.no_grad():
                 tv = bundle.rul[torch.from_numpy(va)].to(DEVICE).clamp(min=1.0)
                 ev = bundle.survival_event[torch.from_numpy(va)].to(DEVICE).float()
-                rec["val_nll"] = float(loss_fn(tv, ev, torch.from_numpy(z_va).to(DEVICE)).item())
+                val_loss = float(loss_fn(tv, ev, torch.from_numpy(z_va).to(DEVICE)).item())
+                rec["val_loss"] = val_loss
+                if c["loss"] == "weibull":
+                    rec["val_nll"] = val_loss
         hist.append(rec)
     return hist
 
