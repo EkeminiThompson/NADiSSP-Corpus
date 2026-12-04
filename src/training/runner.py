@@ -156,10 +156,9 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
     if not np.all(bundle.split[rows_source] == 0) or not np.all(bundle.domain[rows_source] == 0):
         raise ValueError("industrial pretraining accepts source-domain TRAIN rows only")
     rng = np.random.default_rng(seed)
-    opt = torch.optim.Adam(
-        list(model.backbone.parameters()) + list(model.projector.parameters()),
-        lr=float(c["lr"]),
-    )
+    pretrain_params = (list(model.backbone.parameters()) + list(model.projector.parameters())
+                       + list(model.reconstruction_head.parameters()))
+    opt = torch.optim.Adam(pretrain_params, lr=float(c["lr"]))
     batch_size = int(cfg["training"]["batch_size"])
     rows_per_epoch = min(len(rows_source), int(c.get("rows_per_epoch", 4096)))
     # Inverse group-size weights stop long recordings / large wells dominating pretraining.
@@ -188,17 +187,45 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
             view_b = standard_augment(x, c, dataset_ids).to(DEVICE)
             z_a = model(view_a)["proj"]
             z_b = model(view_b)["proj"]
-            loss = nt_xent_loss(z_a, z_b, float(c["temperature"]))
+            contrastive_loss = nt_xent_loss(z_a, z_b, float(c["temperature"]))
+
+            # Mask complete time steps and sensor channels, then reconstruct only
+            # the deliberately hidden, finite source measurements.
+            mask_ratio = float(c.get("mask_ratio", 0.30))
+            channel_ratio = float(c.get("mask_channel_ratio", 0.10))
+            if not 0.0 < mask_ratio < 1.0 or not 0.0 <= channel_ratio < 1.0:
+                raise ValueError("masked pretraining ratios must satisfy 0<mask_ratio<1 and 0<=mask_channel_ratio<1")
+            time_mask = torch.rand(x.shape[0], x.shape[1], 1) < mask_ratio
+            channel_mask = torch.rand(x.shape[0], 1, x.shape[2]) < channel_ratio
+            mask = (time_mask | channel_mask).expand_as(x)
+            # Guarantee at least one reconstruction target per sample.
+            if not mask.any(dim=(1, 2)).all():
+                mask[:, 0, :] = True
+            finite = torch.isfinite(x)
+            reconstruction_mask = mask & finite
+            x_masked = x.masked_fill(mask, 0.0)
+            reconstruction = model.reconstruct(x_masked.to(DEVICE))
+            target = torch.nan_to_num(x.to(DEVICE), nan=0.0, posinf=0.0, neginf=0.0)
+            valid_mask = reconstruction_mask.to(DEVICE)
+            if valid_mask.any():
+                reconstruction_loss = ((reconstruction - target).pow(2)[valid_mask]).mean()
+            else:
+                reconstruction_loss = reconstruction.sum() * 0.0
+            reconstruction_weight = float(c.get("reconstruction_weight", 1.0))
+            loss = contrastive_loss + reconstruction_weight * reconstruction_loss
             opt.zero_grad()
             loss.backward()
-            nn.utils.clip_grad_norm_(list(model.backbone.parameters()) + list(model.projector.parameters()), 5.0)
+            nn.utils.clip_grad_norm_(pretrain_params, 5.0)
             opt.step()
-            losses.append(float(loss.item()))
+            losses.append((float(loss.item()), float(contrastive_loss.item()),
+                           float(reconstruction_loss.item())))
         if not losses:
             raise RuntimeError("industrial pretraining produced no valid contrastive batches; increase rows_per_epoch or reduce batch_size")
         history.append({
             "epoch": epoch + 1,
-            "nt_xent": float(np.mean(losses)),
+            "total_loss": float(np.mean([v[0] for v in losses])),
+            "nt_xent": float(np.mean([v[1] for v in losses])),
+            "masked_reconstruction_mse": float(np.mean([v[2] for v in losses])),
             "n_source_train_windows": int(rows_per_epoch),
         })
     return history
@@ -490,7 +517,7 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
             lambda: stage1_industrial_pretrain(model, bundle, cfg, rows_pretrain, seed))
         t.info["pretrained"] = True
         t.info["pretraining"] = {
-            "method": "source_domain_self_supervised_nt_xent",
+            "method": "source_domain_hybrid_masked_reconstruction_plus_nt_xent",
             "data_scope": "source_train_only",
             "n_windows": int(len(rows_pretrain)),
             "epochs": int(pre_cfg["epochs"]),
