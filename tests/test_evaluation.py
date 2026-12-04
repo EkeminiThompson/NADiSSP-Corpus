@@ -42,6 +42,8 @@ def test_input_space_report_can_compute_per_stressor_diagnostics(bundle, cfg):
     report = input_space_report(bundle, small_cfg, splits=("train",))
     assert "per_dataset" in report and "per_stressor" in report and "per_channel" in report
     assert all("dataset" in item and "stressor" in item for item in report["per_stressor"])
+    assert all(item["method"] == "single_stressor_counterfactual" for item in report["per_stressor"])
+    assert "stressor_cooccurrence" in report
 
 def test_mmd_and_w1_detect_shift_and_not_noise():
     rng = np.random.default_rng(0)
