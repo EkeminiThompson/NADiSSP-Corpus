@@ -10,7 +10,7 @@ section/table to the code that implements it and lists where the document disagr
 |---|---|---|
 | Load CMAPSS FD001-4 and 3W 2.0.0 into the temporal corpus (AI4I and ESPset are separate modality experiments) | `src/data/loaders.py` | §3.4, Table 3.6b |
 | Unified 41-slot channel vector, per-dataset blocks | `src/data/schema.py` | §3.4 |
-| Stratified sampling (min cell 30; 3W >= 70% real), group-wise splits (3W uses a multi-label group-level coverage repair for event classes represented by at least three independent groups) | `src/data/sampling.py`, `corpus.py` | Tables 3.8, 3.13 |
+| Stratified sampling (min cell 30; 3W >= 70% real), group-wise splits (3W uses multi-label whole-group coverage repair for event classes and real/simulated provenance represented by at least three independent groups) | `src/data/sampling.py`, `corpus.py` | Tables 3.8, 3.13 |
 | Five time-series stressors (humidity, dropout, corrosion, sampling, wave), applied by sensor role | `src/data/augmentation.py` | §3.4.3 |
 | Stage 2 SimCLR (NT-Xent, tau 0.5, physics-informed views) | `src/training/runner.py` | §3.10 |
 | Stage 3 joint GRL domain adaptation (Ganin lambda ramp) | `src/training/runner.py` | §3.10 |
@@ -91,10 +91,10 @@ The `no_3w_espset` ablation removes 3W (and ESPset when present) from training; 
 
 **3W notes (checked against the real v2.0.0 files).** Classes are 0 (normal), 1-9 (events) and 101-109
 (transients). Only the seven Table 3.6b sensors are used. Several are mostly absent in real wells
-(P-JUS-CKGL ~37% coverage, QGL ~28%); gaps are forward-filled and fully missing channels become 0. Some event
+(P-JUS-CKGL ~37% coverage, QGL ~28%); interior gaps are forward-filled, leading gaps are zero-initialised, and fully missing channels become 0. Some event
 types have almost no real series (e.g. class 5: 11 real vs 439 simulated), so the 70%-real floor cannot hold in
-every cell. The achieved fraction is written to `corpus_meta.json` (`real_fraction_source`, 0.698 in a full 3W-only build).
-Rows whose `class` is `<NA>` are treated as unlabelled and trimmed, never as normal.
+every cell. The achieved fraction is written to `corpus_meta.json` (`real_fraction_source`) and should be reported from each actual build.
+Rows whose `class` is `<NA>` are unlabelled: they break the sequence into contiguous labelled segments, and no window crosses an unlabelled interval.
 
 ## Running
 
