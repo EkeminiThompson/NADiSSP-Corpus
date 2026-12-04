@@ -7,7 +7,7 @@ import argparse
 import _boot  # noqa: F401
 from src.config import ROOT, add_common_args, load_config, resolve_path
 from src.evaluation import deployment as dp
-from src.evaluation.metrics import best_f1_threshold
+from src.evaluation.metrics import validation_threshold
 from src.pipeline import dump, get_bundle, seeds_for
 from src.training.runner import train_variant
 from src.training.variants import VARIANTS
@@ -22,9 +22,11 @@ if __name__ == "__main__":
     seed = a.seed if a.seed is not None else seeds_for(cfg)[0]
     t = train_variant(cfg, bundle, meta, VARIANTS["full_nadip"], seed, ckpt_root=resolve_path(cfg, "checkpoint_dir"))
     dep = cfg["deployment"]
-    val = bundle.idx("val")
-    thr = best_f1_threshold(bundle.fail[val].numpy(), t.predict(bundle.X[val], bundle.dataset[val])["fail_prob"])
-    rows = bundle.idx("test")
+    thr = validation_threshold(t, bundle)
+    # Robustness is evaluated on the held-out target domain, not mixed source + target rows.
+    rows = bundle.idx("test", 1)
+    if len(rows) == 0:
+        raise RuntimeError("No held-out target-domain test rows are available for deployment evaluation.")
     res = {"seed": seed, "threshold_from_validation": thr}
     res["packet_loss"] = dp.packet_loss_curve(t, bundle, rows, thr, dep["packet_loss_rates"], cfg["seed"], dep["edge_cache_above_loss"])
     res["outage_recovery"] = {k: dp.simulate_outage(t, bundle, h, cfg, cfg["seed"]) for k, h in dep["outage_windows"].items()}
