@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -16,6 +17,12 @@ from .evaluation.stats import paired_comparison, summarise
 from .training.data import Bundle
 from .training.runner import Trained, train_variant
 from .training.variants import ABLATIONS, TABLE_4_3, VARIANTS
+
+
+def config_fingerprint(cfg: Dict) -> str:
+    """Stable identifier so changed configs cannot silently reuse old results."""
+    payload = json.dumps(cfg, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
 def dump(obj, path: Path) -> None:
@@ -42,11 +49,15 @@ def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int,
     """Train + evaluate one (variant, seed). Result JSON is cached under results/runs/."""
     res_dir = resolve_path(cfg, "results_dir") / "runs" / variant_name
     path = res_dir / f"seed{seed}.json"
+    fingerprint = config_fingerprint(cfg)
     if path.exists() and not force:
-        return json.load(open(path))
+        cached = json.load(open(path))
+        if cached.get("config_fingerprint") == fingerprint:
+            return cached
+        log(f"[{variant_name}|seed {seed}] cached result has a different config fingerprint; recomputing")
     v = VARIANTS[variant_name]
     if variant_name == "no_pretrain" and not cfg["model"].get("pretrained_init"):
-        rec = {"variant": variant_name, "seed": seed, "status": "not_applicable",
+        rec = {"variant": variant_name, "seed": seed, "status": "not_applicable", "config_fingerprint": fingerprint,
                "reason": "model.pretrained_init is not set, so the full model is already randomly initialised; "
                          "this ablation would be identical to full_nadip."}
         dump(rec, path)
@@ -54,14 +65,15 @@ def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int,
     if v.datasets is not None:
         present = {n for n, m in meta.get("datasets", {}).items() if m.get("n_source", 0) > 0}
         if not (present & set(v.datasets)):
-            rec = {"variant": variant_name, "seed": seed, "status": "not_applicable",
+            rec = {"variant": variant_name, "seed": seed, "status": "not_applicable", "config_fingerprint": fingerprint,
                    "reason": f"none of this variant's datasets {list(v.datasets)} is present in the corpus "
                              f"(present: {sorted(present)})."}
             dump(rec, path)
             return rec
     t0 = time.time()
     t = train_variant(cfg, bundle, meta, v, seed, ckpt_root=resolve_path(cfg, "checkpoint_dir"), force=force, log=log)
-    rec = {"variant": variant_name, "seed": seed, "status": "ok", "train_seconds": time.time() - t0, "info": t.info,
+    rec = {"variant": variant_name, "seed": seed, "status": "ok", "config_fingerprint": fingerprint,
+           "train_seconds": time.time() - t0, "info": t.info,
            "test": evaluate(t, bundle, "test"), "val": evaluate(t, bundle, "val")["overall"],
            "history_tail": {k: (h[-1] if h else None) for k, h in t.history.items()}}
     dump(rec, path)
