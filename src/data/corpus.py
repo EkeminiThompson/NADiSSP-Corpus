@@ -312,7 +312,10 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
 
         # Frequency bins are not time samples. Until frequency-domain views and
         # stressors are implemented and validated, do not fabricate a target domain.
-        n_tgt = 0 if frequency_domain else min(requested_target, n)
+        # Target-domain views are augmented observations and may outnumber
+        # source parents. Sampling with replacement preserves the requested
+        # Table 3.11 quota; every view still inherits its parent's group/split.
+        n_tgt = 0 if frequency_domain else max(0, requested_target)
 
         tgt_idx = rng.choice(
             n,
@@ -434,6 +437,11 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "has_rul": bool(has_rul0.any()),
             "requested_source": requested_source,
             "requested_target": requested_target,
+            "target_views_per_source": float(n_tgt / n) if n else 0.0,
+            "target_sampling_policy": (
+                "disabled_no_time_axis" if frequency_domain else
+                ("with_replacement" if n_tgt > n else "without_replacement")
+            ),
             "input_axis": "frequency" if frequency_domain else "time_or_record",
             "split_strategy": "group_multilabel_repair" if name == "w3" else "random_group",
             "split_group_counts": split_group_counts,
@@ -614,7 +622,8 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
     prevalence_outside_8_20pct = []
 
     labelled_train = (
-        (corpus["split"] == 0)
+        (corpus["domain"] == 0)
+        & (corpus["split"] == 0)
         & corpus["label_avail"].astype(bool)
     )
 
