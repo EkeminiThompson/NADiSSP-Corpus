@@ -78,7 +78,7 @@ Two opt-in uses, which the paper must describe as what they are:
    visible. `--protocol repeated` gives the older repeated random group-wise splits. Report it in its own table, as a
    frequency-domain result. With the real label counts, Misalignment exists in only two pumps (4 and 9), so its
    per-class numbers rest on two pumps and must be reported with that caveat.
-2. **Unified-model frequency sweep** (`data.datasets: [cmapss, ai4i, w3, espset]` and `espset.mode: bands`). Each
+2. **Unified-model frequency sweep** (`data.datasets: [cmapss, w3, espset]` and `espset.mode: bands`). Each
    spectrum becomes 50 frequency bands (mean and max log-amplitude in two vibration channels). The steps are
    frequency bands, not time. The corpus builder detects this modality and forces the actual ESPset target count
    to zero, even if a positive target count is requested; it also records `input_axis=frequency` and applies no
