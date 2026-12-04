@@ -40,18 +40,22 @@ def test_group_splits_never_share_a_group():
 
 def test_group_stratified_split_covers_rare_events_without_group_leakage():
     groups = np.repeat(np.array([f"g{i}" for i in range(30)], dtype=object), 5)
-    strata = np.zeros(len(groups), dtype=np.int16)
+    events = np.zeros(len(groups), dtype=np.int16)
+    provenance = np.where(np.repeat(np.arange(30) < 10, 5), "real", "simulated")
     for group_idx in range(6):
-        strata[groups == f"g{group_idx}"] = 7
+        events[groups == f"g{group_idx}"] = 7
     for group_idx in range(6, 13):
-        strata[groups == f"g{group_idx}"] = 4
+        events[groups == f"g{group_idx}"] = 4
+    strata = np.column_stack([events.astype(str), provenance])
     split = assign_group_stratified_splits(
         groups, strata, np.random.default_rng(42), val_frac=0.10, test_frac=0.20
     )
     for group in np.unique(groups):
         assert len(np.unique(split[groups == group])) == 1
-    for event in (4, 7):
-        assert set(np.unique(split[strata == event])) == {0, 1, 2}
+    for event in ("4", "7"):
+        assert set(np.unique(split[strata[:, 0] == event])) == {0, 1, 2}
+    assert set(np.unique(split[strata[:, 1] == "real"])) == {0, 1, 2}
+    assert set(np.unique(split[strata[:, 1] == "simulated"])) == {0, 1, 2}
 
 
 def test_too_few_groups_stay_in_train():
