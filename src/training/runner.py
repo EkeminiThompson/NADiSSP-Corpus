@@ -340,7 +340,7 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
         return train_baseline(cfg, bundle, variant, seed, log=log)
 
     seed_everything(seed)
-    cfg_payload = json.dumps(cfg, sort_keys=True, separators=(",", ":"), default=str)
+    cfg_payload = json.dumps({"config": cfg, "corpus_meta": meta}, sort_keys=True, separators=(",", ":"), default=str)
     cfg_id = hashlib.sha256(cfg_payload.encode("utf-8")).hexdigest()[:16]
     root = (ckpt_root / variant.name / f"seed{seed}" / cfg_id) if ckpt_root else None
     if root:
