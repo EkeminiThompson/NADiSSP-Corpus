@@ -75,7 +75,7 @@ def evaluate(trained, bundle, split: str = "test", threshold: Optional[float] = 
     rows = bundle.idx(split)
     out = trained.predict(bundle.X[rows], bundle.dataset[rows])
     res: Dict = {"split": split, "threshold": threshold, "overall": score_rows(out, bundle, rows, threshold),
-                 "by_domain": {}, "by_dataset": {}}
+                 "by_domain": {}, "by_dataset": {}, "by_dataset_domain": {}}
     for dom, nm in ((0, "source"), (1, "target")):
         m = bundle.domain[rows] == dom
         if m.any():
@@ -86,6 +86,13 @@ def evaluate(trained, bundle, split: str = "test", threshold: Optional[float] = 
         if m.any():
             sub = {k: v[m] for k, v in out.items() if hasattr(v, "__len__") and len(v) == len(rows)}
             res["by_dataset"][d] = score_rows(sub, bundle, rows[m], threshold)
+    for d in DATASETS:
+        res["by_dataset_domain"][d] = {}
+        for dom, nm in ((0, "source"), (1, "target")):
+            m = (bundle.dataset[rows] == DATASET_ID[d]) & (bundle.domain[rows] == dom)
+            if m.any():
+                sub = {k: v[m] for k, v in out.items() if hasattr(v, "__len__") and len(v) == len(rows)}
+                res["by_dataset_domain"][d][nm] = score_rows(sub, bundle, rows[m], threshold)
     if "transformer_rul" in out:                              # contribution of the XGBoost ensemble stage
         res["transformer_only"] = score_rows({"rul": out["transformer_rul"], "fail_prob": out["transformer_fail_prob"]},
                                              bundle, rows, threshold)
