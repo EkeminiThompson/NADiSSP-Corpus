@@ -138,3 +138,25 @@ def test_published_espset_spectra_are_rejected_with_explanation(tmp_path):
     (d / "features.csv").write_text("esp_id,label\n1,0\n")
     with pytest.raises(DatasetNotFound, match="frequency-domain"):
         load_espset(tmp_path)
+
+
+def test_legacy_espset_fault_labels_do_not_create_rul(tmp_path):
+    import pandas as pd
+    from src.data.loaders import load_espset
+
+    root = tmp_path / "ESPset"
+    root.mkdir()
+    pd.DataFrame({
+        "pump_id": ["pump-1"] * 8,
+        "vib_x": np.arange(8, dtype=float),
+        "vib_y": np.arange(8, dtype=float) * 2,
+        "vib_z": np.arange(8, dtype=float) * 3,
+        "label": ["normal"] * 4 + ["rubbing"] * 4,
+    }).to_csv(root / "legacy.csv", index=False)
+
+    series = load_espset(tmp_path)
+    assert len(series) == 1
+    assert not series[0].has_rul
+    assert np.isnan(series[0].rul_raw).all()
+    assert series[0].meta["rul_source"] == "none"
+    assert series[0].fail.tolist() == [0, 0, 0, 0, 1, 1, 1, 1]
