@@ -69,7 +69,7 @@ The protocol version is embedded in result/checkpoint fingerprints. Existing cor
 Before updating thesis tables:
 
 1. Build a new candidate corpus from the user's local raw datasets; preserve the existing processed corpus.
-2. Inspect the generated metadata and confirm group/event/provenance coverage, missingness, RUL availability and source/target split integrity.
+2. Run scripts/audit_corpus.py against the candidate output. Inspect its JSON and confirm group/event/provenance coverage, missingness, RUL availability, parent mapping and source/target split integrity.
 3. Run smoke tests and a small training run.
 4. Run the full multi-seed ablation/evaluation protocol on suitable compute.
 5. Regenerate economic, deployment, SHAP and figure outputs from the new result files.
