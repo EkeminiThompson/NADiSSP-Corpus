@@ -105,6 +105,7 @@ Rows whose `class` is `<NA>` are unlabelled: they break the sequence into contig
 ```bash
 pip install -r requirements.txt
 python scripts/prepare_corpus.py            # CMAPSS + 3W temporal corpus + corpus_meta.json
+python scripts/audit_corpus.py --processed-dir data/processed_candidate  # integrity/leakage audit
 python scripts/ai4i_experiment.py           # separate AI4I static-tabular benchmark
 python scripts/run_ablation.py              # all variants x 10 seeds (hours on CPU)
 python scripts/evaluate.py                  # all configured seeds: diagnostics, SHAP, statistics
