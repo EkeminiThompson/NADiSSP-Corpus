@@ -36,6 +36,13 @@ def load_ai4i_table(raw_dir: Path):
     if "UDI" in df.columns and df["UDI"].duplicated().any():
         raise ValueError("AI4I UDI values must uniquely identify product instances")
 
+    unknown_types = sorted(set(df["Type"].astype(str)) - {"L", "M", "H"})
+    if unknown_types:
+        raise ValueError(f"AI4I Type contains unexpected categories: {unknown_types}")
+    numeric_values = df[AI4I_NUMERIC].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=np.float64)
+    if not np.isfinite(numeric_values).all():
+        raise ValueError("AI4I numeric predictors contain non-finite values")
+
     # Product IDs, UDI, and TWF/HDF/PWF/OSF/RNF are deliberately excluded:
     # the latter are failure-mode labels and would leak target information.
     features = df[AI4I_NUMERIC + ["Type"]].copy()
