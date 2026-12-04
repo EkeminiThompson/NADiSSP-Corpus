@@ -46,8 +46,9 @@ def cluster_bootstrap_ci(
     """Percentile CIs from resampling whole independent groups, never individual windows."""
     groups = np.asarray(groups).astype(str)
     unique = np.unique(groups)
+    positive_groups = int(sum(np.any(np.asarray(y)[groups == g] == 1) for g in unique))
     if len(unique) < 2 or n_boot < 1:
-        return {"n_groups": int(len(unique)), "n_boot": 0, "note": "at least two groups required"}
+        return {"n_groups": int(len(unique)), "n_failure_positive_groups": positive_groups, "n_boot": 0, "note": "at least two groups required"}
     members = [np.flatnonzero(groups == g) for g in unique]
     rng = np.random.default_rng(seed)
     vals = {"auprc": [], "f1": [], "rul_rmse": []}
@@ -64,7 +65,7 @@ def cluster_bootstrap_ci(
             vals["f1"].append(f)
         if np.isfinite(rr):
             vals["rul_rmse"].append(rr)
-    result = {"n_groups": int(len(unique)), "n_boot": int(n_boot), "method": "percentile_group_cluster_bootstrap"}
+    result = {"n_groups": int(len(unique)), "n_failure_positive_groups": positive_groups, "n_boot": int(n_boot), "method": "percentile_group_cluster_bootstrap"}
     for key, samples in vals.items():
         if samples:
             result[key] = {
@@ -84,7 +85,7 @@ def score_rows(
     y = bundle.fail[rows].numpy()
     has = bundle.has_rul[rows].numpy()
     rul = bundle.rul[rows].numpy()
-    groups = np.asarray(bundle.group[rows]).astype(str)
+    groups = np.asarray([f"{int(bundle.dataset[i])}:{bundle.group[i]}" for i in rows], dtype=str)
     result = {
         "n": int(len(rows)),
         "n_groups": int(len(np.unique(groups))),
