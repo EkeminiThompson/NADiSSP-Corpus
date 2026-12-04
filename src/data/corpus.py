@@ -249,8 +249,11 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "test_frac": float(dcfg.get("split", {}).get("test", 0.20)),
         }
         if name == "w3":
+            group_strata = np.empty((len(blk["event"]), 2), dtype=object)
+            group_strata[:, 0] = blk["event"].astype(str)
+            group_strata[:, 1] = blk["provenance"].astype(str)
             split_src = assign_group_stratified_splits(
-                blk["group"], blk["event"], rng, **split_args
+                blk["group"], group_strata, rng, **split_args
             )
         else:
             split_src = assign_splits(blk["group"], rng, **split_args)
@@ -433,6 +436,19 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "split_strategy": "group_multilabel_repair" if name == "w3" else "random_group",
             "split_group_counts": split_group_counts,
             "split_event_group_counts": split_event_group_counts,
+            "split_provenance_group_counts": (
+                {
+                    label: {
+                        provenance: int(sum(
+                            str(blk["provenance"][np.flatnonzero(blk["group"] == g)[0]]) == provenance
+                            for g in np.unique(blk["group"])
+                            if group_to_split[str(g)] == split_value
+                        ))
+                        for provenance in ("real", "simulated")
+                    }
+                    for split_value, label in ((0, "train"), (1, "validation"), (2, "test"))
+                } if name == "w3" else {}
+            ),
             "target_domain_policy": (
                 "disabled_no_time_axis" if frequency_domain else "augmented"
             ),
