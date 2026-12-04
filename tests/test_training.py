@@ -221,3 +221,57 @@ def test_validation_ablation_aggregation_uses_validation_metrics_only():
     assert summary["overall"]["rul_rmse"]["mean"] == 19.0
     assert np.isclose(summary["by_domain"]["source"]["auprc"]["mean"], 0.85)
     assert "test" not in str(result).lower()
+
+
+
+def test_industrial_pretraining_uses_source_train_only(cfg, bundle, meta, tmp_path, monkeypatch):
+    import src.training.runner as runner
+
+    c = {
+        **cfg,
+        "training": {
+            **cfg["training"],
+            "stage1_industrial_pretrain": {
+                "enabled": True, "epochs": 1, "lr": 1e-3, "temperature": 0.5,
+                "rows_per_epoch": 64, "mask_channel_frac": 0.1,
+                "time_warp_gamma": 0.1, "jitter_sigma": 0.01,
+            },
+        },
+    }
+    expected = bundle.idx("train", domain=0)
+    seen = {}
+    original = runner.stage1_industrial_pretrain
+
+    def capture(model, data, config, rows_source, seed):
+        seen["rows"] = np.asarray(rows_source).copy()
+        return original(model, data, config, rows_source, seed)
+
+    monkeypatch.setattr(runner, "stage1_industrial_pretrain", capture)
+    trained = train_variant(c, bundle, meta, VARIANTS["no_xgb"], 7,
+                            ckpt_root=tmp_path, log=lambda *args: None)
+
+    assert np.array_equal(np.sort(seen["rows"]), expected)
+    assert np.all(bundle.split[seen["rows"]] == 0)
+    assert np.all(bundle.domain[seen["rows"]] == 0)
+    assert trained.info["pretrained"] is True
+    assert trained.info["pretraining"]["data_scope"] == "source_train_only"
+    assert len(trained.history["stage1_industrial_pretrain"]) == 1
+    assert np.isfinite(trained.history["stage1_industrial_pretrain"][0]["nt_xent"])
+
+
+def test_no_pretrain_variant_bypasses_industrial_pretraining(cfg, bundle, meta, tmp_path):
+    c = {
+        **cfg,
+        "training": {
+            **cfg["training"],
+            "stage1_industrial_pretrain": {
+                "enabled": True, "epochs": 1, "lr": 1e-3, "temperature": 0.5,
+                "rows_per_epoch": 64, "mask_channel_frac": 0.1,
+                "time_warp_gamma": 0.1, "jitter_sigma": 0.01,
+            },
+        },
+    }
+    trained = train_variant(c, bundle, meta, VARIANTS["no_pretrain"], 8,
+                            ckpt_root=tmp_path, log=lambda *args: None)
+    assert trained.info["pretrained"] is False
+    assert "stage1_industrial_pretrain" not in trained.history
