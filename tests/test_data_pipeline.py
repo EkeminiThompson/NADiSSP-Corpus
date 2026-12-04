@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.data.preprocess import Normalizer, cap_rul
+from src.data.preprocess import Normalizer, cap_rul, survival_event_from_rul
 from src.data.sampling import assign_splits, sample_w3, stratified_sample
 from src.data.schema import DATASET_ID, DATASETS, N_CHANNELS, STRESSORS
 
@@ -16,6 +16,12 @@ def test_normalizer_zscore_and_iqr_clip():
     assert abs(inl.mean()) < 0.1 and abs(inl.std() - 1) < 0.15
     back = Normalizer.from_dict(n.to_dict()).transform(n.clip(X))
     assert np.allclose(back, Z)
+
+
+def test_survival_event_marks_top_coded_rul_as_right_censored():
+    rul = np.array([np.nan, 5.0, 130.0, 131.0, 250.0], dtype=np.float32)
+    event = survival_event_from_rul(rul, cap=130.0)
+    assert event.tolist() == [0, 1, 1, 0, 0]
 
 
 def test_rul_cap():
@@ -59,6 +65,9 @@ def test_w3_real_fraction_at_least_70_percent():
 def test_corpus_invariants(bundle, meta, cfg):
     c = bundle.c
     assert not np.isnan(c["X"]).any() and c["X"].shape[-1] == N_CHANNELS
+    assert "survival_event" in c
+    assert not c["survival_event"][~c["has_rul"].astype(bool)].any()
+    assert set(np.unique(c["survival_event"])) <= {0, 1}
     assert set(np.unique(c["split"])) == {0, 1, 2}
     # no group appears in two splits (within a domain pair)
     for g in np.unique(c["group"]):
