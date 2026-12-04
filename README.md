@@ -100,9 +100,9 @@ Rows whose `class` is `<NA>` are treated as unlabelled and trimmed, never as nor
 pip install -r requirements.txt
 python scripts/prepare_corpus.py            # corpus + corpus_meta.json
 python scripts/run_ablation.py              # all variants x 10 seeds (hours on CPU)
-python scripts/evaluate.py                  # diagnostics, SHAP, statistics
-python scripts/run_economics.py             # uses the measured AUPRC from results/evaluation.json
-python scripts/deployment_sim.py            # packet loss, outage, ONNX, latency
+python scripts/evaluate.py                  # all configured seeds: diagnostics, SHAP, statistics
+python scripts/run_economics.py             # mean target AUPRC + seed-uncertainty scenarios
+python scripts/deployment_sim.py            # target-only packet loss, outage, ONNX, host latency
 python scripts/make_figures.py
 python scripts/run_all.py                   # all of the above
 python scripts/run_all.py --config configs/smoke.yaml --raw-dir <fixtures>   # plumbing check only
@@ -114,18 +114,19 @@ Config lives in `configs/nadip.yaml` (every value is commented with its section/
 
 ## Measured vs projected
 
-* **Measured by this code:** all divergence metrics, AUPRC/F1/RMSE, ablation deltas and tests, SHAP, packet-loss
-  curve, outage recovery, ONNX parity, and latency *on the host that runs it*.
+* **Measured by this code when run:** input/embedding divergence, AUPRC/F1/RMSE, target-domain ablations, SHAP,
+  forward-fill/zero-fill packet-loss sensitivity, simulated outage recovery, ONNX parity, and latency *on the host that runs it*.
 * **Projected, not measured:** latency on the Table 4.10 edge devices (Jetson, Raspberry Pi etc.) and anything
   involving a live Nigerian facility. The economic model is a simulation whose incident reduction is
   `efficacy (0.70) x measured AUPRC`; deployment capex/opex default to 0 until you set them.
-* **Not run in the authoring environment:** CMAPSS, AI4I and ESPset were unreachable there, so no full-scale
-  result accompanies this commit. Only the 3W loader and corpus build were validated on real data. The tests use
-  synthetic fixtures. Run the full protocol where the datasets are available.
+* **Full-scale data/results are not committed:** raw benchmark data are excluded and automated tests use
+  synthetic fixtures. A separate ESPset LOPO analysis has been run in the local working environment; preserve its
+  fold-level and summary outputs under results/espset/lopo before citing it. The complete temporal protocol still
+  needs to be run and archived against the real CMAPSS/AI4I/3W files using the current code and configuration.
 
 ## Where the document disagrees with itself
 
-Explicit choices are listed in `docs/ALIGNMENT.md`. The two that affect reported numbers:
+Explicit choices are listed in `docs/ALIGNMENT.md`. The objective-by-objective evidence gate is in `docs/OBJECTIVE_COMPLETION_MATRIX.md`. The two that affect reported numbers:
 
 1. **Table 4.9b cannot be reproduced from Table 4.9a.** Using 4.9a's own parameters, a reactive 5-year TCO
    comes to about $108M and the NPV of the intervention to about $189M (about $156M for a 40% incident
