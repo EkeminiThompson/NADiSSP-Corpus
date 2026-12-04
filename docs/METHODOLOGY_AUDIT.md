@@ -41,7 +41,7 @@ The Weibull model is a residual-life model on the available CMAPSS RUL labels; i
 - Such rows divide a file into contiguous labelled segments; no window crosses an unlabelled interval.
 - Non-finite or float32-out-of-range sensor readings are treated as missing.
 - Sensor gaps are forward-filled from past observations. Leading gaps are zero-initialised rather than back-filled from future measurements. Entirely missing channels become zero.
-- Per-channel raw missingness and all-missing segment counts are recorded in corpus metadata.
+- Per-channel raw missingness and all-missing segment counts are recorded in corpus metadata. The current temporal model receives imputed sensor values, not a separate raw-missingness mask channel; therefore the model is not explicitly mask-aware. Treat this as a limitation and a candidate sensitivity experiment, especially for the heavily missing 3W flow channels.
 - Deployment packet-loss imputation and serving preprocessing follow the same causal leading-gap policy.
 
 ## 5. Preprocessing and validation boundaries
