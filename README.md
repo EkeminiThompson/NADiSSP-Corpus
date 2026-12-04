@@ -8,6 +8,7 @@ section/table to the code that implements it and lists where the document disagr
 
 | Stage | Code | Dissertation |
 |---|---|---|
+| Stage 1 source-only industrial self-supervised pretraining (SimCLR/NT-Xent) on source TRAIN windows | `src/training/runner.py` | New explicit transfer-learning stage |
 | Load CMAPSS FD001-4 and 3W 2.0.0 into the temporal corpus (AI4I and ESPset are separate modality experiments) | `src/data/loaders.py` | §3.4, Table 3.6b |
 | Unified 41-slot channel vector, per-dataset blocks | `src/data/schema.py` | §3.4 |
 | Stratified sampling (min cell 30; 3W >= 70% real), group-wise splits (3W uses multi-label whole-group coverage repair for event classes and real/simulated provenance represented by at least three independent groups) | `src/data/sampling.py`, `corpus.py` | Tables 3.8, 3.13 |
