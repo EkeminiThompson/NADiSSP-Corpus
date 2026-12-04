@@ -36,7 +36,7 @@ from ..data.schema import CHANNELS, DATASETS, OFFSETS, N_CHANNELS, to_unified
 
 class PredictRequest(BaseModel):
     asset_id: str
-    dataset: str = Field(description="asset-class analogue: one of cmapss, ai4i, w3, espset")
+    dataset: str = Field(description="dataset present in the trained corpus metadata")
     window: List[List[Optional[float]]] = Field(description="T x C_dataset raw sensor values (null = missing), schema channel order")
     offline: bool = False
 
@@ -50,8 +50,19 @@ class FeedbackRequest(BaseModel):
 
 
 def _ffill(x: np.ndarray) -> np.ndarray:
-    import pandas as pd
-    return pd.DataFrame(x).ffill().bfill().fillna(0.0).to_numpy(dtype=np.float32)
+    """Causal per-channel forward fill; leading/all-missing values are zero-initialised."""
+    out = np.asarray(x, dtype=np.float32).copy()
+    for j in range(out.shape[1]):
+        valid = np.flatnonzero(np.isfinite(out[:, j]))
+        if len(valid) == 0:
+            out[:, j] = 0.0
+            continue
+        positions = np.searchsorted(valid, np.arange(len(out)), side="right") - 1
+        leading = positions < 0
+        positions = np.maximum(positions, 0)
+        out[:, j] = out[valid[positions], j]
+        out[leading, j] = 0.0
+    return out
 
 
 def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None, threshold: Optional[float] = None) -> FastAPI:
