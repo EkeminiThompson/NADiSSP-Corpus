@@ -46,6 +46,12 @@ def audit_corpus(processed_dir: Path):
 
     n = len(X)
     errors, warnings = [], []
+    if int(meta.get("n_total", n)) != n:
+        errors.append("corpus_meta n_total does not match corpus.npz row count")
+    if int(meta.get("n_source", np.sum(domain == 0))) != int(np.sum(domain == 0)):
+        errors.append("corpus_meta n_source does not match corpus.npz")
+    if int(meta.get("n_target", np.sum(domain == 1))) != int(np.sum(domain == 1)):
+        errors.append("corpus_meta n_target does not match corpus.npz")
     if X.ndim != 3:
         errors.append(f"X must be rank-3, got shape {X.shape}")
     if not np.isfinite(X).all():
@@ -158,6 +164,9 @@ def audit_corpus(processed_dir: Path):
         "n_source": int(np.sum(domain == 0)),
         "n_target": int(np.sum(domain == 1)),
         "split_counts": split_counts,
+        "missing_datasets": meta.get("missing_datasets", {}),
+        "shortfalls": meta.get("shortfalls", []),
+        "target_label_fraction_configured": meta.get("target_label_fraction"),
         "target_label_fraction_realised": target_label_fraction,
         "group_leakage_count": len(leaking_groups),
         "target_parent_mapping": {
@@ -199,6 +208,8 @@ if __name__ == "__main__":
             print("  provenance groups:", item["provenance_group_coverage"])
     print(f"group leakage={report['group_leakage_count']} "
           f"target-label-fraction={report['target_label_fraction_realised']:.3f}")
+    if report["missing_datasets"]:
+        print("missing datasets:", report["missing_datasets"])
     for warning in report["warnings"]:
         print("WARNING:", warning)
     for error in report["errors"]:
