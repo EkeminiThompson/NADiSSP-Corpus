@@ -46,10 +46,23 @@ def time_warp(x: torch.Tensor, gamma: float) -> torch.Tensor:
     return g(lo) * (1 - w) + g(hi) * w
 
 
-def standard_augment(x: torch.Tensor, cfg: Dict) -> torch.Tensor:
+def standard_augment(
+    x: torch.Tensor, cfg: Dict, dataset_ids: np.ndarray | None = None
+) -> torch.Tensor:
+    """Apply view augmentations without injecting noise into unused unified channels."""
     x = time_warp(x, cfg["time_warp_gamma"])
     x = mask_channels(x, cfg["mask_channel_frac"])
-    return jitter(x, cfg["jitter_sigma"])
+    noise = torch.randn_like(x)
+    if dataset_ids is not None:
+        active = torch.zeros((len(x), x.shape[-1]), dtype=x.dtype, device=x.device)
+        ids = np.asarray(dataset_ids)
+        for dataset_idx, name in enumerate(DATASETS):
+            rows = torch.as_tensor(ids == dataset_idx, dtype=torch.bool, device=x.device)
+            if rows.any():
+                start = OFFSETS[name]
+                active[rows, start:start + len(CHANNELS[name])] = 1.0
+        noise = noise * active[:, None, :]
+    return x + cfg["jitter_sigma"] * noise
 
 
 class ViewMaker:
