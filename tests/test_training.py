@@ -219,5 +219,5 @@ def test_validation_ablation_aggregation_uses_validation_metrics_only():
     assert summary["n_seeds"] == 2
     assert summary["overall"]["auprc"]["mean"] == 0.75
     assert summary["overall"]["rul_rmse"]["mean"] == 19.0
-    assert summary["by_domain"]["source"]["auprc"]["mean"] == 0.85
+    assert np.isclose(summary["by_domain"]["source"]["auprc"]["mean"], 0.85)
     assert "test" not in str(result).lower()
