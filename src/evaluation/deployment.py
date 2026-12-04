@@ -100,7 +100,7 @@ def simulate_outage(trained, bundle: Bundle, hours: float, cfg: Dict, seed: int 
     if trained.model is None:
         return {"note": "needs a NADIP transformer"}
     rows_te = bundle.idx("test", 1)
-    rows_buf = bundle.idx("val", 1)
+    rows_buf = bundle.idx("val", 1, labelled=True)
     rows_src = bundle.idx("train", 0)
     if min(len(rows_te), len(rows_buf), len(rows_src)) == 0:
         return {"note": "needs target val/test rows and source train rows"}
