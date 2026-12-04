@@ -25,7 +25,17 @@ def test_validation_rows_exclude_hidden_target_labels(bundle):
     hidden_target = bundle.idx("val", domain=1, labelled=False)
     assert not np.intersect1d(rows, hidden_target).size
 
-def test_validation_evaluation_scores_only_available_labels(bundle):\n    class Dummy:\n        def predict(self, X, dataset_ids):\n            return {"rul": np.zeros(len(X)), "fail_prob": np.linspace(0.1, 0.9, len(X))}\n\n    result = evaluate(Dummy(), bundle, "val")\n    assert result["overall"]["n"] == len(validation_rows(bundle))\n    assert result["overall"]["n"] < len(bundle.idx("val"))\n\ndef test_input_space_report_can_compute_per_stressor_diagnostics(bundle, cfg):
+def test_validation_evaluation_scores_only_available_labels(bundle):
+    class Dummy:
+        def predict(self, X, dataset_ids):
+            return {"rul": np.zeros(len(X)), "fail_prob": np.linspace(0.1, 0.9, len(X))}
+
+    result = evaluate(Dummy(), bundle, "val")
+    assert result["overall"]["n"] == len(validation_rows(bundle))
+    assert result["overall"]["n"] < len(bundle.idx("val"))
+
+
+def test_input_space_report_can_compute_per_stressor_diagnostics(bundle, cfg):
     from src.evaluation.diagnostics import input_space_report
 
     small_cfg = {**cfg, "evaluation": {**cfg["evaluation"], "max_samples": 12}}
