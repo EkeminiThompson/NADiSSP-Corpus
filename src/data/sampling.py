@@ -55,8 +55,10 @@ def assign_group_stratified_splits(
     """
     groups = np.asarray(groups)
     strata = np.asarray(strata)
-    if groups.ndim != 1 or strata.ndim != 1 or len(groups) != len(strata):
-        raise ValueError("groups and strata must be one-dimensional arrays of equal length")
+    if groups.ndim != 1 or strata.ndim not in (1, 2) or len(groups) != len(strata):
+        raise ValueError("groups must be 1-D and strata must be 1-D or 2-D with matching rows")
+    if strata.ndim == 1:
+        strata = strata[:, None]
     if not 0 <= val_frac < 1 or not 0 <= test_frac < 1 or val_frac + test_frac >= 1:
         raise ValueError("val_frac and test_frac must be non-negative and sum to less than one")
     if len(groups) == 0:
@@ -66,9 +68,16 @@ def assign_group_stratified_splits(
     if len(unique_groups) < 3:
         return np.zeros(len(groups), dtype=np.int8)
 
-    _, class_inverse = np.unique(strata, return_inverse=True)
-    membership = np.zeros((len(unique_groups), int(class_inverse.max()) + 1), dtype=bool)
-    membership[inverse, class_inverse] = True
+    label_columns = []
+    for column in range(strata.shape[1]):
+        _, class_inverse = np.unique(strata[:, column], return_inverse=True)
+        label_columns.append((class_inverse, int(class_inverse.max()) + 1))
+    n_labels = sum(width for _, width in label_columns)
+    membership = np.zeros((len(unique_groups), n_labels), dtype=bool)
+    offset = 0
+    for class_inverse, width in label_columns:
+        membership[inverse, offset + class_inverse] = True
+        offset += width
     class_group_counts = membership.sum(axis=0)
 
     # Start with the same group-level random allocation as the ordinary splitter.
