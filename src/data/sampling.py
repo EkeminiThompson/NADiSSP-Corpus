@@ -8,8 +8,8 @@ import numpy as np
 def assign_splits(
     groups: np.ndarray,
     rng: np.random.Generator,
-    val_frac: float = 0.2,
-    test_frac: float = 0.1,
+    val_frac: float = 0.1,
+    test_frac: float = 0.2,
 ) -> np.ndarray:
     """Assign each *group* to train(0)/val(1)/test(2). Never splits a group across folds."""
     groups = np.asarray(groups)
@@ -36,6 +36,94 @@ def assign_splits(
         elif g in val_g:
             out[i] = 1
     return out
+
+
+
+def assign_group_stratified_splits(
+    groups: np.ndarray,
+    strata: np.ndarray,
+    rng: np.random.Generator,
+    val_frac: float = 0.10,
+    test_frac: float = 0.20,
+) -> np.ndarray:
+    """Split whole groups while repairing missing coverage for sufficiently common strata.
+
+    A stratum represented by at least three independent groups is kept in all
+    three splits whenever a coverage-preserving group move is feasible. Rows
+    are never split independently. The initial group allocation follows the
+    requested fractions; repairs move whole groups only.
+    """
+    groups = np.asarray(groups)
+    strata = np.asarray(strata)
+    if groups.ndim != 1 or strata.ndim != 1 or len(groups) != len(strata):
+        raise ValueError("groups and strata must be one-dimensional arrays of equal length")
+    if not 0 <= val_frac < 1 or not 0 <= test_frac < 1 or val_frac + test_frac >= 1:
+        raise ValueError("val_frac and test_frac must be non-negative and sum to less than one")
+    if len(groups) == 0:
+        return np.zeros(0, dtype=np.int8)
+
+    unique_groups, inverse = np.unique(groups, return_inverse=True)
+    if len(unique_groups) < 3:
+        return np.zeros(len(groups), dtype=np.int8)
+
+    classes, class_inverse = np.unique(strata, return_inverse=True)
+    membership = np.zeros((len(unique_groups), len(classes)), dtype=bool)
+    membership[inverse, class_inverse] = True
+    class_group_counts = membership.sum(axis=0)
+
+    # Start with the same group-level random allocation as the ordinary splitter.
+    group_split = assign_splits(unique_groups, rng, val_frac, test_frac)
+    fractions = np.asarray([1.0 - val_frac - test_frac, val_frac, test_frac])
+    target_counts = np.maximum(1, np.rint(fractions * len(unique_groups)).astype(int))
+    # Correct rounding so the target counts sum to the number of groups.
+    while target_counts.sum() > len(unique_groups):
+        j = int(np.argmax(target_counts - fractions * len(unique_groups)))
+        target_counts[j] -= 1
+    while target_counts.sum() < len(unique_groups):
+        j = int(np.argmax(fractions * len(unique_groups) - target_counts))
+        target_counts[j] += 1
+
+    required_classes = np.flatnonzero(class_group_counts >= 3)
+    required_classes = required_classes[np.argsort(class_group_counts[required_classes])]
+
+    for class_idx in required_classes:
+        for target_split in (1, 2, 0):
+            if np.any(membership[:, class_idx] & (group_split == target_split)):
+                continue
+
+            candidates = []
+            for group_idx in np.flatnonzero(membership[:, class_idx]):
+                donor_split = int(group_split[group_idx])
+                if donor_split == target_split:
+                    continue
+                donor_class_count = int(
+                    np.sum(membership[:, class_idx] & (group_split == donor_split))
+                )
+                if donor_class_count <= 1:
+                    continue
+
+                # Do not remove the last representative of another sufficiently
+                # common class from its donor split.
+                other_required = np.flatnonzero(
+                    membership[group_idx] & (class_group_counts >= 3)
+                )
+                breaks_coverage = any(
+                    np.sum(membership[:, other] & (group_split == donor_split)) <= 1
+                    for other in other_required
+                )
+                if breaks_coverage:
+                    continue
+
+                target_pressure = group_split.tolist().count(target_split) / target_counts[target_split]
+                donor_pressure = group_split.tolist().count(donor_split) / target_counts[donor_split]
+                rarity_cost = float(np.sum(1.0 / class_group_counts[other_required]))
+                candidates.append((target_pressure - donor_pressure + rarity_cost, int(group_idx)))
+
+            if candidates:
+                _, chosen = min(candidates)
+                group_split[chosen] = target_split
+
+    return group_split[inverse].astype(np.int8)
 
 
 def stratified_sample(
