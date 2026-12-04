@@ -191,7 +191,7 @@ def audit_corpus(processed_dir: Path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--processed-dir", default="data/processed_candidate")
+    ap.add_argument("--processed-dir", default="data/processed_candidate_v2")
     ap.add_argument("--output", default=None, help="default: corpus_audit.json beside corpus.npz")
     args = ap.parse_args()
     report = audit_corpus(Path(args.processed_dir))
