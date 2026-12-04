@@ -62,6 +62,38 @@ ECO = dict(n_runs=20000, horizon_years=5, discount_rate=0.05, downtime_cost_mean
            intervention_efficacy=0.7, lambda_nadip_override=None, deployment_capex_musd=0.0, deployment_opex_musd_per_year=0.0)
 
 
+def test_aggregate_reports_target_domain_paired_comparisons():
+    from src.pipeline import aggregate
+
+    def record(seed, overall, target, source):
+        return {
+            "seed": seed,
+            "status": "ok",
+            "train_seconds": 1.0,
+            "test": {
+                "overall": {"auprc": overall, "f1": overall, "rul_rmse": 20.0 - overall},
+                "by_domain": {
+                    "target": {"auprc": target, "f1": target, "rul_rmse": 20.0 - target},
+                    "source": {"auprc": source, "f1": source, "rul_rmse": 20.0 - source},
+                },
+                "by_dataset": {},
+                "by_dataset_domain": {"cmapss": {
+                    "target": {"auprc": target, "f1": target, "rul_rmse": 20.0 - target},
+                    "source": {"auprc": source, "f1": source, "rul_rmse": 20.0 - source},
+                }},
+            },
+        }
+
+    runs = {
+        "full_nadip": [record(42, 0.75, 0.80, 0.90), record(43, 0.76, 0.82, 0.91)],
+        "source_only_transformer": [record(42, 0.70, 0.60, 0.90), record(43, 0.71, 0.61, 0.91)],
+    }
+    result = aggregate(runs)
+    comparison = result["paired"]["full_nadip_vs_source_only_transformer"]
+    assert comparison["target"]["auprc"]["mean_diff"] > 0.19
+    assert result["variants"]["full_nadip"]["by_dataset_domain"]["cmapss"]["target"]["auprc"]["n"] == 2
+
+
 def test_lognormal_parameterisation_hits_mean_and_sd():
     mu, s = lognormal_params(8.4e6, 1.6e6)
     x = np.random.default_rng(0).lognormal(mu, s, 400000)
