@@ -37,9 +37,9 @@ def test_drop_and_impute_ffill_and_zero_fill():
 
 def test_serving_forward_fill_does_not_backfill_from_future_samples():
     from src.serving.app import _ffill
-    raw = np.array([[np.nan, np.nan], [np.nan, np.nan], [5.0, np.nan], [np.nan, 8.0]], dtype=np.float32)
+    raw = np.array([[np.nan, np.nan], [np.nan, np.nan], [5.0, np.nan], [np.nan, 8.0], [1e300, -1e300]], dtype=np.float64)
     out = _ffill(raw)
-    np.testing.assert_array_equal(out, [[0.0, 0.0], [0.0, 0.0], [5.0, 0.0], [5.0, 8.0]])
+    np.testing.assert_array_equal(out, [[0.0, 0.0], [0.0, 0.0], [5.0, 0.0], [5.0, 8.0], [5.0, 8.0]])
 
 
 def test_packet_loss_curve_shape_and_baseline(full_model, bundle):
