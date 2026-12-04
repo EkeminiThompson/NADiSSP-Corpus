@@ -153,6 +153,27 @@ def _w3_provenance(path: Path) -> str:
     return "unknown"
 
 
+def _ffill_sensor_gaps(X: np.ndarray):
+    """Forward-fill non-finite sensor samples; all-missing channels become zero.
+
+    Leading gaps are initialized from the first observed value so no future
+    value is used to fill a later timestamp. The original missing fraction is
+    returned for audit metadata before imputation.
+    """
+    X = np.asarray(X, dtype=np.float32).copy()
+    missing = ~np.isfinite(X)
+    fractions = missing.mean(axis=0) if len(X) else np.zeros(X.shape[1], dtype=np.float64)
+    for j in range(X.shape[1]):
+        valid = np.flatnonzero(~missing[:, j])
+        if len(valid) == 0:
+            X[:, j] = 0.0
+            continue
+        positions = np.searchsorted(valid, np.arange(len(X)), side="right") - 1
+        positions = np.maximum(positions, 0)
+        X[:, j] = X[valid[positions], j]
+    return X, fractions
+
+
 def _w3_group_id(path: Path) -> str:
     """Return a stable physical-well or simulation identity for grouped splitting."""
     stem = path.stem.upper()
@@ -198,6 +219,7 @@ def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int
         cls = cls_raw.fillna(0).to_numpy().astype(int)                          # interior gaps (rare) fall back to normal
         X = np.stack([pd.to_numeric(df[c], errors="coerce").to_numpy(dtype=np.float32) if c in df.columns
                       else np.full(len(df), np.nan, dtype=np.float32) for c in W3_SENSORS], axis=1)
+        X, missing_fraction = _ffill_sensor_gaps(X)
         event_idx = np.flatnonzero(cls != 0)
         centre = int(event_idx[0]) if len(event_idx) else len(df) // 2          # Table 3.13: window around event onset
         lo, hi = max(0, centre - half_width), min(len(df), centre + half_width + 1)
@@ -212,7 +234,9 @@ def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int
             dataset="w3", unit=_w3_group_id(f), X=X,
             rul_raw=np.full(len(cls), np.nan, dtype=np.float32), has_rul=False,
             fail=fail, health=health, event_class=ev,
-            meta={"provenance": prov, "source_file": f.name},
+            meta={"provenance": prov, "source_file": f.name,
+                  "missing_fraction_by_channel": dict(zip(W3_SENSORS, missing_fraction.tolist())),
+                  "all_missing_channels": [W3_SENSORS[j] for j, value in enumerate(missing_fraction) if value >= 1.0]},
         ))
         if max_files and len(out) >= max_files:
             break
