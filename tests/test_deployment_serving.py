@@ -15,14 +15,24 @@ from src.evaluation.metrics import best_f1_threshold, evaluate
 def test_drop_and_impute_ffill_and_zero_fill():
     X = np.arange(2 * 10 * 3, dtype=np.float32).reshape(2, 10, 3)
     rng = np.random.default_rng(0)
+    lost = np.random.default_rng(0).random((2, 10)) < 0.5
     out = dp.drop_and_impute(X, 0.5, "ffill", rng)
     assert np.isfinite(out).all()
-    for i in range(2):                                                    # every imputed value equals a value seen earlier/at start
+    for i in range(2):
+        last = None
         for t in range(10):
-            assert any(np.array_equal(out[i, t], X[i, s]) for s in range(10))
+            if not lost[i, t]:
+                last = X[i, t]
+                assert np.array_equal(out[i, t], X[i, t])
+            elif last is None:
+                assert np.array_equal(out[i, t], np.zeros(3))
+            else:
+                assert np.array_equal(out[i, t], last)
     assert np.array_equal(dp.drop_and_impute(X, 0.0, "ffill", rng), X)
     z = dp.drop_and_impute(X, 1.0, "zero_fill", rng)
     assert (z == 0).all()
+    z_ffill = dp.drop_and_impute(X, 1.0, "ffill", rng)
+    assert (z_ffill == 0).all()
 
 
 def test_packet_loss_curve_shape_and_baseline(full_model, bundle):
