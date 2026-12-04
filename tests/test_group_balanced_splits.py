@@ -51,3 +51,24 @@ def test_group_balanced_split_preserves_common_event_coverage():
         if len(represented_groups) >= 3:
             for fold in (0, 1, 2):
                 assert len(np.unique(groups[(events == event) & (split == fold)])) >= 1
+
+
+
+def test_group_balanced_split_allocates_reasonable_window_volume():
+    groups, events, failures, provenance = _fixture()
+    strata = np.column_stack([events.astype(str), provenance])
+    split = assign_group_balanced_splits(
+        groups, strata, failures, provenance,
+        np.random.default_rng(2026), val_frac=0.10, test_frac=0.20,
+        n_restarts=24,
+    )
+    total = len(groups)
+    fractions = {
+        fold: float(np.sum(split == fold)) / total
+        for fold in (0, 1, 2)
+    }
+    # Whole-group constraints prevent exact fractions, but no fold should
+    # collapse to a tiny sliver of the available windows.
+    assert fractions[0] >= 0.50
+    assert 0.05 <= fractions[1] <= 0.25
+    assert 0.10 <= fractions[2] <= 0.35
