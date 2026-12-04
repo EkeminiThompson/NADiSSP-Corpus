@@ -21,7 +21,8 @@ from .training.variants import ABLATIONS, TABLE_4_3, VARIANTS
 
 def config_fingerprint(cfg: Dict, meta: Optional[Dict] = None) -> str:
     """Stable identifier so changed configs or corpus metadata cannot silently reuse old results."""
-    payload = json.dumps({"config": cfg, "corpus_meta": meta}, sort_keys=True, separators=(",", ":"), default=str)
+    payload = json.dumps({"protocol_version": "nadip-objective-audit-v1", "config": cfg, "corpus_meta": meta},
+                          sort_keys=True, separators=(",", ":"), default=str)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
