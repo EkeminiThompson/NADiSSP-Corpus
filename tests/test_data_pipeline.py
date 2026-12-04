@@ -179,6 +179,25 @@ def test_normalizer_refuses_to_fit_on_heldout_rows(cfg, raw_dir, tmp_path, monke
         build_corpus(cfg, raw_dir, tmp_path / "no_train")
 
 
+def test_corpus_audit_cli_checks_parent_mapping_and_group_splits(cfg, raw_dir, tmp_path):
+    import json
+    import subprocess
+    import sys
+    from src.data import build_corpus
+
+    processed = tmp_path / "audited_corpus"
+    build_corpus(cfg, raw_dir, processed)
+    result = subprocess.run(
+        [sys.executable, "scripts/audit_corpus.py", "--processed-dir", str(processed)],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stdout + "\n" + result.stderr
+    report = json.loads((processed / "corpus_audit.json").read_text())
+    assert report["status"] == "PASS"
+    assert report["group_leakage_count"] == 0
+    assert report["target_parent_mapping"]["n_valid_parent_indices"] == report["n_target"]
+
+
 def test_missing_dataset_is_reported_not_fabricated(cfg, tmp_path):
     import pytest
     from src.data import build_corpus
