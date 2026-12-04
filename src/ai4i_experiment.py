@@ -33,7 +33,7 @@ def load_ai4i_table(raw_dir: Path):
     missing = sorted(required - set(df.columns))
     if missing:
         raise ValueError(f"AI4I file is missing required columns: {missing}")
-    if df["UDI"].duplicated().any() if "UDI" in df.columns else False:
+    if "UDI" in df.columns and df["UDI"].duplicated().any():
         raise ValueError("AI4I UDI values must uniquely identify product instances")
 
     # Product IDs, UDI, and TWF/HDF/PWF/OSF/RNF are deliberately excluded:
