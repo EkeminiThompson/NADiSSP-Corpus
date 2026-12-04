@@ -153,6 +153,8 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
         return []
     if len(rows_source) < 4:
         raise ValueError("industrial pretraining requires at least four source-training windows")
+    if not np.all(bundle.split[rows_source] == 0) or not np.all(bundle.domain[rows_source] == 0):
+        raise ValueError("industrial pretraining accepts source-domain TRAIN rows only")
     rng = np.random.default_rng(seed)
     opt = torch.optim.Adam(
         list(model.backbone.parameters()) + list(model.projector.parameters()),
