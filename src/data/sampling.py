@@ -333,6 +333,27 @@ def assign_group_balanced_splits(
             remaining = n_groups - position
             empty_splits = np.flatnonzero(group_counts == 0)
             candidates = empty_splits.tolist() if remaining <= len(empty_splits) else [0, 1, 2]
+
+            # Hard-assign the remaining independent groups needed to guarantee
+            # coverage for any stratum represented by >=3 groups.
+            unassigned = order[position:]
+            for feature_idx in range(3, group_features.shape[1]):
+                supporting = unassigned[group_features[unassigned, feature_idx] > 0]
+                if len(supporting) == 0:
+                    continue
+                represented = int(np.sum(group_features[:, feature_idx] > 0))
+                if represented < 3:
+                    continue
+                covered = {
+                    int(s) for s in range(3)
+                    if np.any((assignment == s) & (group_features[:, feature_idx] > 0))
+                }
+                missing = [s for s in range(3) if s not in covered]
+                if len(supporting) <= len(missing):
+                    if group_idx in supporting:
+                        candidates = [s for s in candidates if s in missing]
+            if not candidates:
+                candidates = [0, 1, 2]
             best_split = None
             best_local = float("inf")
             for split_id in candidates:
