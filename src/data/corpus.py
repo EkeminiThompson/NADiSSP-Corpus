@@ -254,6 +254,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             ),
             "label_avail": np.ones(n, dtype=np.int8),
             "n_gaps": np.zeros(n, dtype=np.int16),
+            "flags": np.zeros((n, len(STRESSORS)), dtype=np.int8),
             "group": blk["group"],
             "base": np.full(n, -1, dtype=np.int64),
         })
@@ -270,6 +271,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
 
         X_t_list = []
         gaps = []
+        stressor_flags = []
 
         applied_counts = {
             s: 0
@@ -295,6 +297,8 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             )
 
             gaps.append(int(info.get("n_gaps", 0)))
+            applied = set(info.get("applied", []))
+            stressor_flags.append([int(s in applied) for s in STRESSORS])
 
             for s in info.get("applied", []):
                 if s in applied_counts:
@@ -349,6 +353,10 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                 gaps,
                 dtype=np.int16,
             ),
+            "flags": np.asarray(
+                stressor_flags,
+                dtype=np.int8,
+            ).reshape(n_tgt, len(STRESSORS)),
             "group": blk["group"][tgt_idx],
             "base": (
                 source_row_offset + tgt_idx
@@ -405,6 +413,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "dataset",
             "label_avail",
             "n_gaps",
+            "flags",
             "group",
             "base",
         ]
