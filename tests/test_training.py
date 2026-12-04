@@ -4,7 +4,7 @@ import numpy as np
 import torch
 
 from src.pipeline import config_fingerprint, run_one
-from src.training.runner import _known_rul_event_indicator, _task_losses, train_variant
+from src.training.runner import _task_losses, train_variant
 from src.training.variants import ABLATIONS, TABLE_4_3, VARIANTS
 
 
@@ -48,14 +48,10 @@ def test_weibull_loss_uses_binary_failure_indicator_not_health_class(bundle):
     idx = torch.from_numpy(rows)
     mask = bundle.has_rul[idx]
     times = bundle.rul[idx][mask]
-    expected_event = torch.ones_like(times)
+    expected_event = bundle.survival_event[idx][mask].float()
     expected = 0.7 * model.weibull.nll(times.clamp(min=1.0), expected_event, z[mask])
 
     assert torch.allclose(actual, expected)
-    assert torch.equal(
-        _known_rul_event_indicator(torch.tensor([1.0, 2.0, 3.0])),
-        torch.ones(3),
-    )
 
 
 def test_full_model_trains_and_predicts(full_model, bundle):
