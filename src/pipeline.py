@@ -122,6 +122,36 @@ def aggregate(runs: Dict[str, List[Dict]]) -> Dict:
                 } for scope in ("source", "target")
             } for d in datasets
         }
+
+        calibrated = [r for r in ok if "test_target_calibrated" in r]
+        if calibrated:
+            v["target_calibrated"] = {
+                "n_seeds": len(calibrated),
+                "overall": {
+                    m: summarise([r["test_target_calibrated"]["overall"].get(m, np.nan) for r in calibrated])
+                    for m in metrics
+                },
+                "target": {
+                    m: summarise([
+                        r["test_target_calibrated"].get("by_domain", {}).get("target", {}).get(m, np.nan)
+                        for r in calibrated
+                    ]) for m in metrics
+                },
+                "source": {
+                    m: summarise([
+                        r["test_target_calibrated"].get("by_domain", {}).get("source", {}).get(m, np.nan)
+                        for r in calibrated
+                    ]) for m in metrics
+                },
+                "by_dataset": {
+                    d: {
+                        m: summarise([
+                            r["test_target_calibrated"].get("by_dataset", {}).get(d, {}).get(m, np.nan)
+                            for r in calibrated
+                        ]) for m in metrics
+                    } for d in datasets
+                },
+            }
         v["train_seconds_mean"] = float(np.mean([r["train_seconds"] for r in ok]))
         out["variants"][name] = v
 
@@ -155,7 +185,7 @@ def aggregate(runs: Dict[str, List[Dict]]) -> Dict:
     return out
 
 
-def markdown_table(agg: Dict, names: List[str], title: str, scope: str = "overall") -> str:
+def markdown_table(agg: Dict, names: List[str], title: str, scope: str = "overall", protocol: str = "primary") -> str
     def fmt(s):
         if not s or s.get("n", 0) == 0 or np.isnan(s.get("mean", np.nan)):
             return "n/a"
@@ -168,8 +198,9 @@ def markdown_table(agg: Dict, names: List[str], title: str, scope: str = "overal
             status = v.get("status", "not run") if v else "not run"
             lines.append(f"| {n} | — | — | — | {status} |")
             continue
-        o = v.get(scope, {})
-        lines.append(f"| {n} | {fmt(o.get('auprc'))} | {fmt(o.get('rul_rmse'))} | {fmt(o.get('f1'))} | {v['n_seeds']} |")
+        selected = v if protocol == "primary" else v.get("target_calibrated", {})
+        o = selected.get(scope, {})
+        lines.append(f"| {n} | {fmt(o.get('auprc'))} | {fmt(o.get('rul_rmse'))} | {fmt(o.get('f1'))} | {selected.get('n_seeds', v['n_seeds'])} |")
     return "\n".join(lines) + "\n"
 
 def run_ablation(cfg: Dict, variants: Optional[List[str]] = None, n_seeds: Optional[int] = None, force: bool = False,
@@ -191,5 +222,8 @@ def run_ablation(cfg: Dict, variants: Optional[List[str]] = None, n_seeds: Optio
         + "\n" + markdown_table(agg, [n for n in TABLE_4_3 if n in names], "Table 4.3 analogue (target domain only)", "target")
         + "\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names], "Table 4.4 analogue (all test rows)")
         + "\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names], "Table 4.4 analogue (target domain only)", "target")
+        + "\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names],
+                                  "Target-calibrated threshold sensitivity (target domain)", "target",
+                                  protocol="target_calibrated")
     )
     return agg
