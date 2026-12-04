@@ -93,7 +93,7 @@ def _bootstrap_ci(y, prob, threshold, n_bootstrap: int, seed: int):
 
 
 def run_ai4i_experiment(raw_dir: Path, output_path: Path, seed: int = 42,
-                        n_bootstrap: int = 1000) -> Dict:
+                        n_bootstrap: int = 1000, n_estimators: int = 500) -> Dict:
     """Train an independent tabular XGBoost classifier; no temporal or adaptation claims."""
     import xgboost as xgb
 
@@ -103,7 +103,7 @@ def run_ai4i_experiment(raw_dir: Path, output_path: Path, seed: int = 42,
     n_pos = int(y[tr].sum())
     n_neg = int(len(tr) - n_pos)
     model = xgb.XGBClassifier(
-        n_estimators=500, max_depth=4, learning_rate=0.03,
+        n_estimators=int(n_estimators), max_depth=4, learning_rate=0.03,
         subsample=0.8, colsample_bytree=0.8, reg_lambda=2.0,
         min_child_weight=2.0, objective="binary:logistic", eval_metric="aucpr",
         scale_pos_weight=n_neg / max(n_pos, 1), random_state=seed,
