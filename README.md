@@ -11,7 +11,7 @@ section/table to the code that implements it and lists where the document disagr
 | Load CMAPSS FD001-4 and 3W 2.0.0 into the temporal corpus (AI4I and ESPset are separate modality experiments) | `src/data/loaders.py` | §3.4, Table 3.6b |
 | Unified 41-slot channel vector, per-dataset blocks | `src/data/schema.py` | §3.4 |
 | Stratified sampling (min cell 30; 3W >= 70% real), group-wise splits (3W uses a multi-label group-level coverage repair for event classes represented by at least three independent groups) | `src/data/sampling.py`, `corpus.py` | Tables 3.8, 3.13 |
-| Six Nigerian stressors, applied per Table 3.9b by sensor role | `src/data/augmentation.py` | §3.4.3 |
+| Five time-series stressors (humidity, dropout, corrosion, sampling, wave), applied by sensor role | `src/data/augmentation.py` | §3.4.3 |
 | Stage 2 SimCLR (NT-Xent, tau 0.5, physics-informed views) | `src/training/runner.py` | §3.10 |
 | Stage 3 joint GRL domain adaptation (Ganin lambda ramp) | `src/training/runner.py` | §3.10 |
 | Stage 4 Weibull-modulated proportional-hazards head | `src/models/nadip.py` | eq. 6 |
@@ -45,7 +45,7 @@ data/raw/3W/dataset/<class>/{WELL-*,SIMULATED_*,DRAWN_*}.parquet     # petrobras
 `python scripts/download_datasets.py` fetches what is scriptable (3W sparse clone) and says where to put the rest;
 `--verify` prints SHA-256 sums so a run can be tied to exact files.
 
-**AI4I 2020 is a separate tabular benchmark.** Each row describes one product instance, not a time-ordered history. Run `python scripts/ai4i_experiment.py` to train/evaluate a stratified XGBoost classifier with a validation-selected F1 threshold and a bootstrap interval on the held-out test instances. UDI, Product ID and the TWF/HDF/PWF/OSF/RNF failure-mode columns are excluded from predictors to prevent identifier or label leakage. AI4I provides machine-failure classification labels, not RUL, and its results are not described as temporal NADiP domain adaptation.
+**AI4I 2020 is a separate tabular benchmark.** Each row describes one product instance, not a time-ordered history. Run `python scripts/ai4i_experiment.py` to train/evaluate a stratified XGBoost classifier with a validation-selected F1 threshold and a bootstrap interval on the held-out test instances. UDI, Product ID and the TWF/HDF/PWF/OSF/RNF failure-mode columns are excluded from predictors to prevent identifier or label leakage. AI4I provides machine-failure classification labels, not RUL, and its results are not described as temporal NADiP domain adaptation. The draft's sabotage stressor was assigned only to AI4I; it is therefore not counted among the five temporal stressors until a separate static-row corruption protocol is specified and evaluated.
 
 **ESPset is frequency-domain data.** NINFA-UFES/ESPset publishes `spectrum.csv` (6,032 vibration spectra x
 12,103 frequency bins, 1X at column 3003) and `features.csv` (`esp_id`, `label`, summary features). There is no time
