@@ -206,7 +206,9 @@ def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int
             continue
 
         cls_raw = pd.to_numeric(df["class"], errors="coerce")
-        labelled_positions = np.flatnonzero(cls_raw.notna().to_numpy())
+        cls_values = cls_raw.to_numpy(dtype=np.float64, na_value=np.nan)
+        valid_class = np.isfinite(cls_values) & (cls_values == np.floor(cls_values))
+        labelled_positions = np.flatnonzero(valid_class)
         if len(labelled_positions) < window:
             skipped["unreadable"] += 1
             continue
@@ -222,7 +224,7 @@ def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int
             if len(positions) < window:
                 continue
             segment_df = df.iloc[positions]
-            cls = cls_raw.iloc[positions].astype(int).to_numpy()
+            cls = cls_values[positions].astype(np.int16)
             X = np.stack([
                 _safe_float32_column(segment_df[c])
                 if c in segment_df.columns else np.full(len(segment_df), np.nan, dtype=np.float32)
