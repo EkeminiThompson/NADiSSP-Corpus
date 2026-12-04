@@ -69,8 +69,9 @@ def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int,
 
 
 def aggregate(runs: Dict[str, List[Dict]]) -> Dict:
-    """Mean / SD / 95% CI across seeds + paired tests against the full model and the source-only transformer."""
+    """Aggregate seed results and compare models separately on source and target domains."""
     metrics = ("auprc", "f1", "rul_rmse")
+    datasets = ("cmapss", "ai4i", "w3", "espset")
     out: Dict = {"variants": {}, "paired": {}}
     for name, recs in runs.items():
         ok = [r for r in recs if r.get("status") == "ok"]
@@ -82,35 +83,66 @@ def aggregate(runs: Dict[str, List[Dict]]) -> Dict:
                               ("target", lambda r: r["test"]["by_domain"].get("target", {})),
                               ("source", lambda r: r["test"]["by_domain"].get("source", {}))):
             v[scope] = {m: summarise([getter(r).get(m, np.nan) for r in ok]) for m in metrics}
-        v["by_dataset"] = {d: {m: summarise([r["test"]["by_dataset"].get(d, {}).get(m, np.nan) for r in ok]) for m in metrics}
-                           for d in ("cmapss", "ai4i", "w3", "espset")}
+        v["by_dataset"] = {
+            d: {m: summarise([r["test"]["by_dataset"].get(d, {}).get(m, np.nan) for r in ok]) for m in metrics}
+            for d in datasets
+        }
+        v["by_dataset_domain"] = {
+            d: {
+                scope: {
+                    m: summarise([
+                        r["test"].get("by_dataset_domain", {}).get(d, {}).get(scope, {}).get(m, np.nan)
+                        for r in ok
+                    ]) for m in metrics
+                } for scope in ("source", "target")
+            } for d in datasets
+        }
         v["train_seconds_mean"] = float(np.mean([r["train_seconds"] for r in ok]))
         out["variants"][name] = v
-    by_seed = lambda name, m: {r["seed"]: r["test"]["overall"].get(m, np.nan) for r in runs.get(name, []) if r.get("status") == "ok"}
+
+    def by_seed(name, metric, scope):
+        result = {}
+        for r in runs.get(name, []):
+            if r.get("status") == "ok":
+                result[r["seed"]] = r["test"].get(scope, {}).get(metric, np.nan)
+        return result
+
     for ref in ("full_nadip", "source_only_transformer"):
         for name in runs:
             if name == ref or ref not in runs:
                 continue
-            for m in ("auprc", "rul_rmse", "f1"):
-                a, b = by_seed(ref, m), by_seed(name, m)
-                common = sorted(set(a) & set(b))
-                if len(common) >= 2:
-                    out["paired"].setdefault(f"{ref}_vs_{name}", {})[m] = paired_comparison([a[s] for s in common], [b[s] for s in common])
+            for metric in metrics:
+                comparisons = {}
+                for scope in ("overall", "target", "source"):
+                    a, b = by_seed(ref, metric, scope), by_seed(name, metric, scope)
+                    common = sorted(set(a) & set(b))
+                    if len(common) >= 2:
+                        comparisons[scope] = paired_comparison([a[s] for s in common], [b[s] for s in common])
+                if comparisons:
+                    entry = out["paired"].setdefault(f"{ref}_vs_{name}", {})
+                    entry[metric] = comparisons.get("overall", {"note": "overall comparison unavailable"})
+                    for scope in ("target", "source"):
+                        if scope in comparisons:
+                            entry.setdefault(scope, {})[metric] = comparisons[scope]
     return out
 
 
-def markdown_table(agg: Dict, names: List[str], title: str) -> str:
-    f = lambda s: "n/a" if s is None or np.isnan(s["mean"]) else f"{s['mean']:.3f} ± {s['sd']:.3f}"
+def markdown_table(agg: Dict, names: List[str], title: str, scope: str = "overall") -> str:
+    def fmt(s):
+        if not s or s.get("n", 0) == 0 or np.isnan(s.get("mean", np.nan)):
+            return "n/a"
+        return f"{s['mean']:.3f} ± {s['sd']:.3f}"
+
     lines = [f"### {title}", "", "| Variant | AUPRC | RUL RMSE (cycles) | F1 | seeds |", "|---|---|---|---|---|"]
     for n in names:
         v = agg["variants"].get(n)
         if not v or v.get("status") != "ok":
-            lines.append(f"| {n} | — | — | — | {v.get('status', 'not run') if v else 'not run'} |")
+            status = v.get("status", "not run") if v else "not run"
+            lines.append(f"| {n} | — | — | — | {status} |")
             continue
-        o = v["overall"]
-        lines.append(f"| {n} | {f(o['auprc'])} | {f(o['rul_rmse'])} | {f(o['f1'])} | {v['n_seeds']} |")
+        o = v.get(scope, {})
+        lines.append(f"| {n} | {fmt(o.get('auprc'))} | {fmt(o.get('rul_rmse'))} | {fmt(o.get('f1'))} | {v['n_seeds']} |")
     return "\n".join(lines) + "\n"
-
 
 def run_ablation(cfg: Dict, variants: Optional[List[str]] = None, n_seeds: Optional[int] = None, force: bool = False,
                  log=print) -> Dict:
@@ -126,7 +158,10 @@ def run_ablation(cfg: Dict, variants: Optional[List[str]] = None, n_seeds: Optio
     agg = aggregate(runs)
     res = resolve_path(cfg, "results_dir")
     dump(agg, res / "ablation_results.json")
-    (res / "tables.md").write_text(markdown_table(agg, [n for n in TABLE_4_3 if n in names], "Table 4.3 analogue (test split)")
-                                   + "\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names],
-                                                           "Table 4.4 analogue (test split)"))
+    (res / "tables.md").write_text(
+        markdown_table(agg, [n for n in TABLE_4_3 if n in names], "Table 4.3 analogue (all test rows)")
+        + "\n" + markdown_table(agg, [n for n in TABLE_4_3 if n in names], "Table 4.3 analogue (target domain only)", "target")
+        + "\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names], "Table 4.4 analogue (all test rows)")
+        + "\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names], "Table 4.4 analogue (target domain only)", "target")
+    )
     return agg
