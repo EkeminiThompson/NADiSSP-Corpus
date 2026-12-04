@@ -63,7 +63,7 @@ def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int,
     stage1_enabled = cfg["training"].get("stage1_industrial_pretrain", {}).get("enabled", False)
     if variant_name == "no_pretrain" and not cfg["model"].get("pretrained_init") and not stage1_enabled:
         rec = {"variant": variant_name, "seed": seed, "status": "not_applicable", "config_fingerprint": fingerprint,
-               "reason": "Neither a compatible external checkpoint nor industrial self-supervised pretraining is configured; "
+               "reason": "model.pretrained_init is unset and industrial self-supervised pretraining is disabled; "
                          "the no_pretrain ablation would be identical to full_nadip."}
         dump(rec, path)
         return rec
