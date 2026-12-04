@@ -9,6 +9,7 @@
 | GRL lambda schedule | sigmoid vs cosine vs "0.1 to 0" | Ganin: `2/(1+exp(-10p)) - 1` | `stage3_joint.*` |
 | Learning rate | 1e-3 vs 3e-4 -> 1e-5 | cosine 3e-4 -> 1e-5 | `stage3_joint.lr_start/lr_end` |
 | Survival head | Weibull NLL vs Cox partial likelihood (eq. 6) | Weibull-modulated PH (beta > 1) as default; Cox partial likelihood available | `stage4_weibull.loss` |
+| Survival event target | Health/event class vs observed failure indicator | Exact CMAPSS residual-life labels use binary event=1; the 3-class event_class is never passed as a survival indicator | derived from `has_rul` |
 | Stressor assignment | §3.4.3 vs Table 3.9b differ | Table 3.9b, by sensor role | `augmentation.matrix` |
 | ESPset | four source datasets incl. ESPset (8 time-series channels: vibration x/y/z, current, pressures, temperature, frequency) | Published ESPset has only vibration spectra (no time axis, none of those other channels). Not in the default corpus. Used (1) as a separate frequency-domain fault-diagnosis experiment and (2) optionally as a 50-band frequency sweep in the unified model with no time stressors. The dissertation's ESPset channel description must be corrected | `espset.*`, `data.datasets` |
 | 3W event types | "8 event types" | 9 classes (1-9) + transients 101-109, as in 3W 2.0.0 | n/a |
