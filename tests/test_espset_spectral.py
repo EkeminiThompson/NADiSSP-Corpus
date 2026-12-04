@@ -63,9 +63,9 @@ def test_separate_experiment_runs_group_wise_and_learns(esp_root, tmp_path):
     e["n_seeds"], e["pool_bins"] = 2, 242
     e["xgb"] = {"n_estimators": 20, "max_depth": 3, "learning_rate": 0.3}
     e["cnn"] = {**e["cnn"], "epochs": 4, "batch_size": 16, "channels": 8, "patience": 2}
-    res = run(cfg, esp_root, tmp_path / "out", log=lambda *a: None)
-    assert (tmp_path / "out" / "tables.md").exists() and res["summary"]["n_seeds"] == 2
-    for m in ("features_xgb", "spectrum_xgb", "spectrum_cnn"):
+    res = run(cfg, esp_root, tmp_path / "out", log=lambda *a: None, protocol="repeated")
+    assert (tmp_path / "out" / "repeated" / "tables.md").exists() and res["summary"]["n_seeds"] == 2
+    for m in ("features_xgb", "spectrum_xgb", "spectrum_cnn", "spectrum_cnn_specnorm"):
         s = res["summary"]["models"][m]["auprc"]
         assert np.isfinite(s["mean"])
     # the planted harmonic structure is easy: tree models must beat the ~0.67 fault prevalence clearly
@@ -101,3 +101,48 @@ def test_exclude_labels_drops_sensor_faults(esp_root):
 def test_features_id_column_is_not_a_model_feature(esp_root, tmp_path):
     from src.espset_experiment import FEATURE_EXCLUDE
     assert {"id", "esp_id", "label"} <= FEATURE_EXCLUDE
+
+
+def _tiny_cfg():
+    cfg = load_config(str(ROOT / "configs" / "smoke.yaml"))
+    e = cfg["espset"]["experiment"]
+    e["bootstrap"], e["pool_bins"], e["xgb_pool_bins"] = 50, 242, 60
+    e["xgb"] = {"n_estimators": 15, "max_depth": 3, "learning_rate": 0.3}
+    e["cnn"] = {**e["cnn"], "epochs": 3, "batch_size": 16, "channels": 8, "patience": 2}
+    return cfg
+
+
+def test_lopo_holds_every_pump_out_exactly_once_and_reports_cluster_ci(esp_root, tmp_path):
+    res = run(_tiny_cfg(), esp_root, tmp_path / "out", log=lambda *a: None, protocol="lopo")["result"]
+    assert len(res["pumps"]) == 12 and res["n"] == 12 * 10
+    for m in ("features_xgb", "spectrum_xgb", "spectrum_cnn", "spectrum_cnn_specnorm"):
+        r = res["models"][m]
+        lo, hi = r["auprc_ci95"]
+        assert 0 <= r["auprc"] <= 1 and lo <= hi
+        assert len(r["per_pump_auprc"]) == 12 and set(r["per_class"]) == set(res["classes"])
+    assert res["models"]["features_xgb"]["auprc"] > 0.8                 # planted signal is easy for the features
+    assert (tmp_path / "out" / "lopo" / "tables.md").exists()
+    assert len(list((tmp_path / "out" / "lopo").glob("fold_pump*.json"))) == 12
+
+
+def test_lopo_split_is_deterministic_and_group_pure(esp_root):
+    from src.espset_experiment import lopo_split
+    S, F = read_spectra(esp_root)
+    groups, fail = F["esp_id"].astype(str).to_numpy(), (F["label"] != "Normal").to_numpy().astype(int)
+    a, b = lopo_split(groups, fail, "3", 0.15), lopo_split(groups, fail, "3", 0.15)
+    assert (a == b).all()
+    assert set(groups[a == 2]) == {"3"} and not (set(groups[a == 0]) & set(groups[a == 1]))
+    assert len(np.unique(fail[a == 1])) == 2 and len(np.unique(fail[a == 0])) == 2
+
+
+def test_cnn_per_spectrum_normalisation_is_invariant_to_overall_amplitude():
+    from src.espset_experiment import _cnn
+    rng = np.random.default_rng(0)
+    X = rng.random((60, 242)).astype(np.float32); y = (X[:, 100] > 0.5).astype(int)
+    cfg = {"epochs": 3, "batch_size": 16, "lr": 1e-3, "channels": 8, "patience": 3}
+    te = X[40:]
+    (a, b), hist = _cnn(X[:30], y[:30], X[30:40], y[30:40], [te, 3.0 * te], 2, cfg, 0, norm="spectrum")
+    assert np.allclose(a, b, atol=1e-4)                      # a pump that is simply louder looks identical
+    (c, d), _ = _cnn(X[:30], y[:30], X[30:40], y[30:40], [te, 3.0 * te], 2, cfg, 0, norm="bin")
+    assert not np.allclose(c, d, atol=1e-3)                  # per-bin standardisation is NOT invariant (the point of comparing both)
+    assert len(hist["train_loss"]) >= 1 and hist["best_epoch"] >= 0

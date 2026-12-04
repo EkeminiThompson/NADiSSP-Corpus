@@ -168,8 +168,12 @@ espset:                          # frequency-domain ESPset (NINFA-UFES); only us
   normal_labels: [normal, healthy, ok, good, none, "0"]   # case-insensitive; set to the label(s) meaning "no fault"
   exclude_labels: []             # rows with these labels are dropped, e.g. ["Faulty sensor"] if a sensor fault is not a pump fault
   experiment:                    # scripts/espset_experiment.py
-    n_seeds: 10                  # repeated group-wise splits by esp_id (no pump in two splits)
+    protocol: lopo               # lopo (leave-one-pump-out; recommended for 11 pumps) | repeated (random group splits)
+    bootstrap: 1000              # cluster-bootstrap resamples over pumps (lopo)
+    xgb_pool_bins: 242           # spectrum pooled to this many bins for the spectral XGBoost
+    n_jobs: -1                   # XGBoost threads
+    n_seeds: 10                  # `repeated` protocol: number of random group-wise splits by esp_id
     split: {val: 0.15, test: 0.15}
-    pool_bins: 1210              # spectrum mean-pooled to this many bins for the spectral XGBoost / CNN
+    pool_bins: 1210              # spectrum mean-pooled to this many bins for the CNNs
     xgb: {n_estimators: 300, max_depth: 6, learning_rate: 0.1}
     cnn: {epochs: 30, batch_size: 128, lr: 1.0e-3, channels: 32, patience: 5}

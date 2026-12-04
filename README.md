@@ -59,9 +59,16 @@ Two opt-in uses, which the paper must describe as what they are:
 
 1. **Separate spectral experiment** (`python scripts/espset_experiment.py`, also run by `run_all.py` when the files
    exist). Fault-vs-normal and fault-class diagnosis with (a) `features.csv` + XGBoost, (b) the pooled spectrum +
-   XGBoost, (c) a 1-D CNN over the spectrum. Repeated group-wise splits by `esp_id` (no pump in two splits),
-   threshold chosen on validation only, paired t-test / Cohen's d_z / 95% CI. Output: `results/espset/tables.md`.
-   Report it in its own table, as a frequency-domain result.
+   XGBoost, (c) a 1-D CNN over the spectrum with per-bin standardisation and (d) the same CNN with per-spectrum
+   standardisation (removes each pump's overall amplitude level). Default protocol is **leave-one-pump-out** (11 folds,
+   every pump held out once; a few other pumps choose the threshold / early-stop; nothing from a test pump is seen in
+   training). Held-out predictions are pooled; confidence intervals come from a *cluster bootstrap over pumps*
+   (spectra of one pump are not independent); models are compared with a paired test on per-pump AUPRC. The report
+   (`results/espset/lopo/tables.md`) also gives per-class precision/recall/F1, per-pump AUPRC, the CNN training
+   curves (in `fold_pump*.json`) and the share of predictions per class, so a model that predicts one class is
+   visible. `--protocol repeated` gives the older repeated random group-wise splits. Report it in its own table, as a
+   frequency-domain result. With the real label counts, Misalignment exists in only two pumps (4 and 9), so its
+   per-class numbers rest on two pumps and must be reported with that caveat.
 2. **Unified-model frequency sweep** (`data.datasets: [cmapss, ai4i, w3, espset]` and `espset.mode: bands`). Each
    spectrum becomes 50 frequency bands (mean and max log-amplitude in two vibration channels). The steps are
    frequency bands, not time, so no time-domain stressor is applied, there is no Nigerian-augmented target for it
