@@ -21,6 +21,7 @@ model:
 
 training:
   batch_size: 32
+  stage1_industrial_pretrain: {enabled: false}
   stage2_simclr: {epochs: 2}
   stage3_joint: {epochs: 3, early_stop_patience: 3}
   stage4_weibull: {epochs: 3}
