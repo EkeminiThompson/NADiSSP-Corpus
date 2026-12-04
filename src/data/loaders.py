@@ -1,19 +1,18 @@
-"""Loaders for the four source datasets (Table 3.6a / 3.12b).
+"""Loaders for the temporal source datasets (CMAPSS and 3W) plus modality guards.
 
-Each loader returns a list of `Series` (one per engine / well instance / ESP unit / instance block).
+Each temporal loader returns a list of Series (one per engine or contiguous well segment).
 Nothing is invented:
 
-* CMAPSS      RUL from the run-to-failure structure (+ the RUL_FD00x.txt files for the test engines).
-* AI4I 2020   per-instance records with no time axis and no RUL. Consecutive instances are grouped
-              into blocks purely so that windows and train/test splits have a grouping unit;
-              `meta["pseudo_sequence"]` marks this. has_rul=False, so RUL losses/metrics skip it.
-* 3W          event-classification data. No RUL. Provenance (real WELL-* / SIMULATED_*) is kept per
-              series; hand-drawn instances are excluded. The Table 3.13 event segmentation (+/-200
-              samples around the labelled onset) is applied here.
-* ESPset      fault/event labels support classification only. No RUL is inferred because row order
-              is not a validated run-to-failure trajectory.
+* CMAPSS provides run-to-failure RUL histories and official test RUL values.
+* 3W provides event-classification series. No RUL. Provenance (real WELL-* / SIMULATED_*) is
+  retained, unlabelled intervals are excluded, and hand-drawn instances are skipped.
+* AI4I 2020 is a static product-instance table and is rejected by this temporal loader; it has
+  its own tabular classification experiment in src/ai4i_experiment.py.
+* Published ESPset spectra are frequency-domain inputs and are handled by the separate spectral
+  experiment or explicit frequency-band adapter, never as a time-series trajectory.
 
-A missing dataset raises `DatasetNotFound`; the corpus builder records it instead of fabricating data.
+A missing or incompatible dataset raises DatasetNotFound; the corpus builder records it instead
+of fabricating data.
 """
 
 from __future__ import annotations
