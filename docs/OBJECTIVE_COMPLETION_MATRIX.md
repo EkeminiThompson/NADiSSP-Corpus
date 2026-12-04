@@ -18,7 +18,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 | Evidence | Implementation / output | Completion condition |
 |---|---|---|
 | Input-space shift by dataset | src/evaluation/diagnostics.py::input_space_report; results/evaluation.json | Report MMD, Sinkhorn W1 and per-channel W1 for each dataset; record sample counts |
-| Shift by channel and stressor | Persisted corpus.npz["flags"]; per_channel and per_stressor reports | Each stressor result is traceable to windows where that stressor actually fired |
+| Shift by channel and stressor | Persisted corpus.npz["flags"]; controlled single-stressor counterfactuals; observed co-occurrence counts | Each stressor effect is isolated by applying it alone to the same clean source windows; mixed-target co-occurrence is reported separately |
 | Representation shift before/after adaptation | domain_report; embedding_shift in results/evaluation.json | Compare source-only and adapted embeddings on the same held-out rows; report MMD/W1 reductions and a fresh domain-classifier score |
 | Reproducibility | Configuration fingerprint, fixed seeds, corpus metadata | Preserve exact config, seed list and corpus metadata with outputs |
 
