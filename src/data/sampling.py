@@ -227,3 +227,152 @@ def sample_w3(
         chosen = chosen[keep]
     rng.shuffle(chosen)
     return chosen[:size].astype(int)
+
+
+def assign_group_balanced_splits(
+    groups: np.ndarray,
+    strata: np.ndarray,
+    failures: np.ndarray,
+    provenance: np.ndarray,
+    rng: np.random.Generator,
+    val_frac: float = 0.10,
+    test_frac: float = 0.20,
+    n_restarts: int = 64,
+) -> np.ndarray:
+    """Allocate indivisible groups while balancing window-level composition.
+
+    The objective balances total windows, normal/failure windows, event-class
+    counts, provenance counts, and independent-group counts. A deterministic
+    multi-start greedy allocator is used; all rows from a group remain together.
+    This is a stratified allocation procedure, not a claim of population
+    representativeness. Rare classes represented by fewer than three groups
+    cannot be guaranteed in every split.
+    """
+    groups = np.asarray(groups)
+    strata = np.asarray(strata)
+    failures = np.asarray(failures, dtype=np.int8)
+    provenance = np.asarray(provenance).astype(str)
+    if groups.ndim != 1 or len(groups) == 0:
+        raise ValueError("groups must be a non-empty 1-D array")
+    if strata.ndim == 1:
+        strata = strata[:, None]
+    if strata.ndim != 2 or len(strata) != len(groups):
+        raise ValueError("strata must be 1-D or 2-D with one row per group row")
+    if len(failures) != len(groups) or len(provenance) != len(groups):
+        raise ValueError("failures and provenance must match groups")
+    if not 0 <= val_frac < 1 or not 0 <= test_frac < 1 or val_frac + test_frac >= 1:
+        raise ValueError("val_frac and test_frac must be non-negative and sum to less than one")
+    if n_restarts < 1:
+        raise ValueError("n_restarts must be positive")
+
+    unique_groups, inverse = np.unique(groups, return_inverse=True)
+    n_groups = len(unique_groups)
+    if n_groups < 3:
+        return np.zeros(len(groups), dtype=np.int8)
+
+    fractions = np.asarray([1.0 - val_frac - test_frac, val_frac, test_frac], dtype=float)
+    if np.any(fractions <= 0):
+        raise ValueError("train, validation, and test fractions must all be positive")
+
+    # Group-level feature counts. These are allocation descriptors only;
+    # they are never supplied to model fitting or threshold calibration.
+    feature_columns = [
+        np.ones(len(groups), dtype=float),
+        (failures > 0).astype(float),
+        (failures == 0).astype(float),
+    ]
+    feature_names = ["windows", "failure_windows", "normal_windows"]
+    for col in range(strata.shape[1]):
+        values = strata[:, col].astype(str)
+        for value in np.unique(values):
+            feature_columns.append((values == value).astype(float))
+            feature_names.append(f"stratum_{col}_{value}")
+    for value in np.unique(provenance):
+        feature_columns.append((provenance == value).astype(float))
+        feature_names.append(f"provenance_{value}")
+    row_features = np.column_stack(feature_columns)
+    group_features = np.zeros((n_groups, row_features.shape[1]), dtype=float)
+    np.add.at(group_features, inverse, row_features)
+
+    totals = group_features.sum(axis=0)
+    targets = fractions[:, None] * totals[None, :]
+    # Normalise each dimension so large-count features do not swamp rare,
+    # scientifically important event/provenance dimensions.
+    scales = np.maximum(totals, 1.0)
+    weights = np.ones(len(scales), dtype=float)
+    weights[:3] = [2.0, 2.0, 1.5]
+    for j, name in enumerate(feature_names):
+        if name.startswith("stratum_0_"):
+            weights[j] = 1.5
+        elif name.startswith("stratum_1_"):
+            weights[j] = 1.0
+        elif name.startswith("provenance_"):
+            weights[j] = 1.5
+    group_target = fractions * n_groups
+
+    # Prioritise large and compositionally distinctive groups. Multiple seeded
+    # tie-breakings reduce dependence on any one greedy ordering.
+    rarity = np.sum(
+        (group_features / np.maximum(totals, 1.0)[None, :]) ** 2
+        * weights[None, :],
+        axis=1,
+    )
+    size_priority = group_features[:, 0] / max(1.0, totals[0])
+    priority = rarity + size_priority
+
+    best_assignment = None
+    best_score = float("inf")
+    for _ in range(int(n_restarts)):
+        tie = rng.random(n_groups)
+        order = np.lexsort((tie, -(priority)))
+        current = np.zeros((3, group_features.shape[1]), dtype=float)
+        group_counts = np.zeros(3, dtype=int)
+        assignment = np.full(n_groups, -1, dtype=np.int8)
+
+        for position, group_idx in enumerate(order):
+            remaining = n_groups - position
+            empty_splits = np.flatnonzero(group_counts == 0)
+            candidates = empty_splits.tolist() if remaining <= len(empty_splits) else [0, 1, 2]
+            best_split = None
+            best_local = float("inf")
+            for split_id in candidates:
+                proposed = current.copy()
+                proposed[split_id] += group_features[group_idx]
+                proposed_counts = group_counts.copy()
+                proposed_counts[split_id] += 1
+                feature_error = np.sum(
+                    weights[None, :]
+                    * ((proposed - targets) / scales[None, :]) ** 2
+                )
+                count_error = 1.5 * np.sum(
+                    ((proposed_counts - group_target) / max(1, n_groups)) ** 2
+                )
+                local_score = float(feature_error + count_error)
+                if local_score < best_local:
+                    best_local = local_score
+                    best_split = split_id
+            assignment[group_idx] = int(best_split)
+            current[best_split] += group_features[group_idx]
+            group_counts[best_split] += 1
+
+        # Penalise loss of coverage for a class that has at least three
+        # independent groups, while never duplicating or splitting a group.
+        coverage_penalty = 0.0
+        for j in range(3, group_features.shape[1]):
+            represented = int(np.sum(group_features[:, j] > 0))
+            if represented >= 3:
+                for split_id in range(3):
+                    if not np.any((assignment == split_id) & (group_features[:, j] > 0)):
+                        coverage_penalty += 10.0 / represented
+        final_feature_error = np.sum(
+            weights[None, :] * ((current - targets) / scales[None, :]) ** 2
+        )
+        final_count_error = 1.5 * np.sum(
+            ((group_counts - group_target) / max(1, n_groups)) ** 2
+        )
+        score = float(final_feature_error + final_count_error + coverage_penalty)
+        if score < best_score:
+            best_score = score
+            best_assignment = assignment.copy()
+
+    return best_assignment[inverse].astype(np.int8)
