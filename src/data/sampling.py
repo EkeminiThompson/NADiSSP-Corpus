@@ -74,13 +74,16 @@ def assign_group_stratified_splits(
     # Start with the same group-level random allocation as the ordinary splitter.
     group_split = assign_splits(unique_groups, rng, val_frac, test_frac)
     fractions = np.asarray([1.0 - val_frac - test_frac, val_frac, test_frac])
-    target_counts = np.maximum(1, np.rint(fractions * len(unique_groups)).astype(int))
-    # Correct rounding so the target counts sum to the number of groups.
+    raw_targets = fractions * len(unique_groups)
+    target_counts = np.maximum(1, np.floor(raw_targets).astype(int))
+    # Keep all three folds non-empty when at least three groups exist.
+    # Correct rounding without ever reducing a fold below one group.
     while target_counts.sum() > len(unique_groups):
-        j = int(np.argmax(target_counts - fractions * len(unique_groups)))
+        eligible = np.flatnonzero(target_counts > 1)
+        j = int(eligible[np.argmax(target_counts[eligible] - raw_targets[eligible])])
         target_counts[j] -= 1
     while target_counts.sum() < len(unique_groups):
-        j = int(np.argmax(fractions * len(unique_groups) - target_counts))
+        j = int(np.argmax(raw_targets - target_counts))
         target_counts[j] += 1
 
     required_classes = np.flatnonzero(class_group_counts >= 3)
