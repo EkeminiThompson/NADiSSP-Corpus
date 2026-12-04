@@ -27,5 +27,14 @@ jobs:
           python -m pip install -r requirements.txt
       - name: Check whitespace errors
         run: git diff --check
+      - name: Compile source and smoke-test CLI entry points
+        run: |
+          python -m compileall -q src scripts
+          python scripts/run_all.py --help
+          python scripts/run_ablation.py --help
+          python scripts/evaluate.py --help
+          python scripts/run_economics.py --help
+          python scripts/deployment_sim.py --help
+          python scripts/espset_experiment.py --help
       - name: Run complete test suite
         run: python -m pytest -q
