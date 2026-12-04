@@ -33,7 +33,7 @@ The existing target-domain SimCLR stage remains separate. It uses target TRAIN w
 ## Required comparisons
 
 - `full_nadip`: source industrial pretraining + target SimCLR + GRL + supervised task heads + Weibull + XGBoost.
-- `no_pretrain`: identical downstream configuration with Stage 1 disabled (random initialisation control).
+- `no_pretrain`: identical downstream configuration with Stage 1 disabled. The encoder starts from random weights, but the existing target-domain SimCLR stage remains active; this isolates the contribution of source industrial pretraining rather than removing all self-supervised learning.
 - `no_simclr`: removes target SimCLR while retaining source pretraining.
 - `no_grl`: removes adversarial alignment while retaining source pretraining.
 - Source-only baselines: no industrial pretraining and no target adaptation.
