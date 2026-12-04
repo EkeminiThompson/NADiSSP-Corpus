@@ -54,14 +54,17 @@ def score_rows(out: Dict[str, np.ndarray], bundle, rows: np.ndarray, thr: float,
     }
 
 
-def validation_rows(bundle) -> np.ndarray:
-    """Rows whose labels are legitimately available for validation-time threshold selection."""
-    return bundle.idx("val", labelled=True)
+def validation_rows(bundle, source_only: bool = False) -> np.ndarray:
+    """Available validation labels; optionally restrict calibration to source-domain rows."""
+    rows = bundle.idx("val", labelled=True)
+    if source_only:
+        rows = rows[bundle.domain[rows] == 0]
+    return rows
 
 
-def validation_threshold(trained, bundle) -> float:
-    """Choose the operating threshold using only retained validation labels."""
-    rows = validation_rows(bundle)
+def validation_threshold(trained, bundle, source_only: bool = True) -> float:
+    """Choose a threshold on source validation by default; target labels are secondary calibration."""
+    rows = validation_rows(bundle, source_only=source_only)
     if len(rows) == 0:
         return 0.5
     out = trained.predict(bundle.X[rows], bundle.dataset[rows])
@@ -69,7 +72,7 @@ def validation_threshold(trained, bundle) -> float:
 
 
 def evaluate(trained, bundle, split: str = "test", threshold: Optional[float] = None) -> Dict:
-    """Overall, per-domain and per-dataset scores on split. Threshold uses available validation labels only."""
+    """Overall, per-domain and per-dataset scores. Default threshold is calibrated on source validation only."""
     if threshold is None:
         threshold = validation_threshold(trained, bundle)
     rows = bundle.idx(split, labelled=True if split == "val" else None)
