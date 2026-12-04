@@ -60,3 +60,16 @@ Before reporting transfer-learning claims:
 5. Compare full NADiP against `no_pretrain` on matched seeds, with target-domain metrics pre-specified as a key outcome.
 6. Confirm improvements are consistent across seeds and not driven by one dataset, a handful of wells or one stressor.
 7. Archive the exact config, protocol version, corpus audit, checkpoints, logs and result files.
+
+
+## Hybrid masked reconstruction and heterogeneous alignment (protocol v9)
+
+Stage 1 now optimises a joint objective:
+
+`L_pre = L_NT-Xent + lambda_mask * L_masked-MSE`
+
+The reconstruction branch encodes masked time-series windows into per-time-step representations and predicts the original sensor values. The reconstruction loss is computed only over deliberately masked, finite values. Both complete time steps and sensor channels are masked. The stage remains restricted to source-domain training windows; no labels, target rows, validation rows, or test rows are used.
+
+Stage 3 now has two adversarial signals: (1) the existing binary source-versus-target discriminator and (2) a dataset-identity discriminator across the configured dataset domains. Both receive gradient-reversed representations; the dataset discriminator is trained with cross-entropy and weighted by `training.stage3_joint.lambda_heterogeneous`. This is dataset-level heterogeneous alignment, not yet asset-ID-conditioned adaptation. Asset-specific adapters remain a planned extension and must not be claimed as implemented.
+
+The pretraining history records total loss, NT-Xent, and masked reconstruction MSE separately. Ablations and evaluation must compare matched seeds and identical splits. This implementation change invalidates earlier checkpoints and results through the protocol version.
