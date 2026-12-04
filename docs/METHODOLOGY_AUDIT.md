@@ -48,6 +48,7 @@ The Weibull model is a residual-life model on the available CMAPSS RUL labels; i
 ## 5. Preprocessing and validation boundaries
 
 - Normalisation statistics are fitted only on source-domain training rows. If a present dataset has no source training rows, corpus construction fails rather than fitting on validation/test data.
+- The configured 8–20% failure-prevalence release check is calculated on source-domain training rows only, because the primary classification task loss is source-only. Target-label availability is reported separately and must not alter this primary prevalence diagnostic.
 - The target task loss remains source-only under the default configuration (target_label_in_task_loss: false).
 - The primary F1 operating threshold is calibrated on source-validation labels only. This is the primary label-free target evaluation.
 - A secondary threshold is calibrated using only the retained target-validation labels (30% by default). Its test metrics are reported separately as a target-calibrated sensitivity analysis.
