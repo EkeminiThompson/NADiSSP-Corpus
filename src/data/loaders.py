@@ -153,6 +153,21 @@ def _w3_provenance(path: Path) -> str:
     return "unknown"
 
 
+def _w3_group_id(path: Path) -> str:
+    """Return a stable physical-well or simulation identity for grouped splitting."""
+    stem = path.stem.upper()
+
+    real = re.match(r"^(WELL-[0-9]+)(?:_|$)", stem)
+    if real:
+        return f"real:{real.group(1)}"
+
+    simulated = re.match(r"^(SIMULATED[-_][0-9]+)(?:_|$)", stem)
+    if simulated:
+        return f"simulated:{simulated.group(1).replace('-', '_')}"
+
+    raise ValueError(f"Unrecognised 3W filename for grouping: {path.name}")
+
+
 def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int] = None) -> List[Series]:
     root = Path(raw_dir) / "3W"
     files = sorted(list(root.rglob("*.parquet")) + list(root.rglob("*.csv")))
@@ -194,8 +209,10 @@ def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int
         health = np.where(fail == 1, 2, np.where(np.isin(cls, list(TRANSIENT)), 1, 0)).astype(np.int8)
         ev = np.where(cls >= 100, cls - 100, cls).astype(np.int16)              # event type 0..9, transient folded in
         out.append(Series(
-            dataset="w3", unit=f.stem, X=X, rul_raw=np.full(len(cls), np.nan, dtype=np.float32), has_rul=False,
-            fail=fail, health=health, event_class=ev, meta={"provenance": prov},
+            dataset="w3", unit=_w3_group_id(f), X=X,
+            rul_raw=np.full(len(cls), np.nan, dtype=np.float32), has_rul=False,
+            fail=fail, health=health, event_class=ev,
+            meta={"provenance": prov, "source_file": f.name},
         ))
         if max_files and len(out) >= max_files:
             break

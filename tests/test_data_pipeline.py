@@ -110,7 +110,8 @@ def test_loaders_skip_drawn_3w_and_flag_pseudo_sequences(raw_dir):
     from src.data.loaders import load_ai4i, load_w3
     series = load_w3(raw_dir, 60, 50)
     assert {s.meta["provenance"] for s in series} == {"real", "simulated"}
-    assert not any("DRAWN" in s.unit for s in series)
+    assert all("DRAWN" not in s.meta["source_file"].upper() for s in series)
+    assert all(s.unit.startswith(("real:", "simulated:")) for s in series)
     ai = load_ai4i(raw_dir)
     assert all(s.meta["pseudo_sequence"] and not s.has_rul for s in ai)
 
@@ -177,3 +178,133 @@ def test_legacy_espset_fault_labels_do_not_create_rul(tmp_path):
     assert np.isnan(series[0].rul_raw).all()
     assert series[0].meta["rul_source"] == "none"
     assert series[0].fail.tolist() == [0, 0, 0, 0, 1, 1, 1, 1]
+
+def test_memory_safe_domain_block_matches_original_sampling():
+    import src.data.corpus as corpus_module
+    from src.data.loaders import Series
+
+    rng_data = np.random.default_rng(123)
+
+    series_list = []
+    for i in range(4):
+        n = 80
+        X = rng_data.normal(size=(n, 3)).astype(np.float32)
+        rul = np.linspace(100, 1, n, dtype=np.float32)
+        fail = (np.arange(n) % 7 == 0).astype(np.int8)
+        health = (np.arange(n) % 3).astype(np.int8)
+        event = (np.arange(n) + i) % 4
+
+        series_list.append(
+            Series(
+                dataset="w3",
+                unit=f"unit-{i}",
+                X=X,
+                rul_raw=rul,
+                has_rul=(i == 0),
+                fail=fail,
+                health=health,
+                event_class=event.astype(np.int16),
+                meta={
+                    "provenance": "real" if i < 2 else "simulated"
+                },
+            )
+        )
+
+    def original_reference(series, is_w3, rng):
+        all_X, all_rul, all_fail = [], [], []
+        all_event, all_has_rul, all_group, all_prov = (
+            [], [], [], []
+        )
+
+        for ser in series:
+            values = corpus_module._window_series(ser, 10, 2)
+            Xs, ruls, fails, events, hrs, groups, provs = values
+
+            all_X.extend(Xs)
+            all_rul.extend(ruls)
+            all_fail.extend(fails)
+            all_event.extend(events)
+            all_has_rul.extend(hrs)
+            all_group.extend(groups)
+            all_prov.extend(provs)
+
+        X = np.stack(all_X).astype(np.float32)
+        rul = np.asarray(all_rul, dtype=np.float32)
+        fail = np.asarray(all_fail, dtype=np.int8)
+        event = np.asarray(all_event, dtype=np.int16)
+        has_rul = np.asarray(all_has_rul, dtype=np.int8)
+        group = np.asarray(all_group, dtype=object)
+        prov = np.asarray(all_prov, dtype=object)
+
+        n_keep = min(24, len(X))
+
+        if is_w3:
+            idx = corpus_module.sample_w3(
+                event, prov, n_keep, rng,
+                min_cell=2, min_real_fraction=0.70,
+            )
+        else:
+            idx = corpus_module.stratified_sample(
+                event.astype(object), n_keep, rng, min_cell=2,
+            )
+
+        return {
+            "X": X[idx],
+            "rul": rul[idx],
+            "fail": fail[idx],
+            "event": event[idx],
+            "has_rul": has_rul[idx],
+            "group": group[idx],
+            "provenance": prov[idx],
+        }
+
+    for is_w3 in (False, True):
+        old_rng = np.random.default_rng(2026)
+        new_rng = np.random.default_rng(2026)
+
+        expected = original_reference(series_list, is_w3, old_rng)
+
+        actual = corpus_module._build_domain_block(
+            series_list=series_list,
+            dataset="w3",
+            window=10,
+            stride=2,
+            n_keep=24,
+            rng=new_rng,
+            min_cell=2,
+            is_w3=is_w3,
+            min_real_fraction=0.70,
+        )
+
+        assert set(actual) == set(expected)
+
+        for key in expected:
+            if key == "rul":
+                np.testing.assert_allclose(
+                    actual[key], expected[key], equal_nan=True
+                )
+            else:
+                np.testing.assert_array_equal(actual[key], expected[key])
+
+        np.testing.assert_array_equal(
+            old_rng.integers(0, 2**31, size=20),
+            new_rng.integers(0, 2**31, size=20),
+        )
+
+
+
+def test_w3_group_ids_prevent_well_and_simulation_split_leakage():
+    from pathlib import Path
+    from src.data.loaders import _w3_group_id
+
+    # Multiple event files from one physical well must share a group.
+    assert _w3_group_id(Path("WELL-00035_20190925061122.parquet")) == "real:WELL-00035"
+    assert _w3_group_id(Path("WELL-00035_20191001090000.parquet")) == "real:WELL-00035"
+
+    # Repeated simulation IDs across event-class folders must share a group.
+    assert _w3_group_id(Path("SIMULATED_00001.parquet")) == "simulated:SIMULATED_00001"
+    assert _w3_group_id(Path("SIMULATED_00001.csv")) == "simulated:SIMULATED_00001"
+
+    # Different assets remain distinct, and namespaces cannot collide.
+    assert _w3_group_id(Path("WELL-00036_20190925061122.parquet")) != "real:WELL-00035"
+    assert _w3_group_id(Path("SIMULATED_00001.parquet")) != "real:SIMULATED_00001"

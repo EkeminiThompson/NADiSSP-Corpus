@@ -71,44 +71,61 @@ def _build_domain_block(
     is_w3,
     min_real_fraction,
 ):
-    all_X, all_rul, all_fail, all_evt, all_hr, all_grp, all_prov = (
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-    )
+    # First pass: count candidate windows without materialising them.
+    counts = []
+    total = 0
 
     for ser in series_list:
-        Xs, ruls, fails, events, hrs, groups, provs = _window_series(
-            ser,
-            window,
-            stride,
-        )
+        n = len(ser.X)
+        count = max(0, (n - window) // stride + 1)
+        counts.append(count)
+        total += count
 
-        all_X.extend(Xs)
-        all_rul.extend(ruls)
-        all_fail.extend(fails)
-        all_evt.extend(events)
-        all_hr.extend(hrs)
-        all_grp.extend(groups)
-        all_prov.extend(provs)
-
-    if not all_X:
+    if total == 0:
         return {}
 
-    X = np.stack(all_X).astype(np.float32)
-    rul = np.asarray(all_rul, dtype=np.float32)
-    fail = np.asarray(all_fail, dtype=np.int8)
-    event = np.asarray(all_evt, dtype=np.int16)
-    has_rul = np.asarray(all_hr, dtype=np.int8)
-    group = np.asarray(all_grp, dtype=object)
-    prov = np.asarray(all_prov, dtype=object)
+    # Store compact metadata for every candidate window.
+    owner = np.empty(total, dtype=np.int32)
+    starts = np.empty(total, dtype=np.int32)
+    rul = np.empty(total, dtype=np.float32)
+    fail = np.empty(total, dtype=np.int8)
+    event = np.empty(total, dtype=np.int16)
+    has_rul = np.empty(total, dtype=np.int8)
+    group = np.empty(total, dtype=object)
+    prov = np.empty(total, dtype=object)
 
-    n_keep = min(n_keep, len(X))
+    # Preserve the original candidate ordering:
+    # series_list order, followed by increasing window start.
+    offset = 0
 
+    for series_idx, ser in enumerate(series_list):
+        count = counts[series_idx]
+        if count == 0:
+            continue
+
+        stop = offset + count
+        window_starts = np.arange(count, dtype=np.int32) * stride
+        ends = window_starts + window
+
+        owner[offset:stop] = series_idx
+        starts[offset:stop] = window_starts
+
+        if ser.has_rul:
+            rul[offset:stop] = ser.rul_raw[ends - 1]
+        else:
+            rul[offset:stop] = np.nan
+
+        fail[offset:stop] = ser.fail[ends - 1]
+        event[offset:stop] = ser.event_class[ends - 1]
+        has_rul[offset:stop] = 1 if ser.has_rul else 0
+        group[offset:stop] = ser.unit
+        prov[offset:stop] = str(ser.meta.get("provenance", "unknown"))
+
+        offset = stop
+
+    n_keep = min(n_keep, total)
+
+    # Keep the existing sampling algorithms and their RNG call order.
     if is_w3:
         idx = sample_w3(
             event,
@@ -126,8 +143,19 @@ def _build_domain_block(
             min_cell=min_cell,
         )
 
+    # Materialise only the selected windows.
+    n_channels = int(series_list[0].X.shape[1])
+    X = np.empty((len(idx), window, n_channels), dtype=np.float32)
+
+    for output_idx, candidate_idx in enumerate(idx):
+        series_idx = int(owner[candidate_idx])
+        window_start = int(starts[candidate_idx])
+        X[output_idx] = series_list[series_idx].X[
+            window_start:window_start + window
+        ]
+
     return {
-        "X": X[idx],
+        "X": X,
         "rul": rul[idx],
         "fail": fail[idx],
         "event": event[idx],
