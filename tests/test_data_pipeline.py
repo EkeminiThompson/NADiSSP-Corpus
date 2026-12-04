@@ -149,6 +149,19 @@ def test_loaders_skip_drawn_3w_and_keep_ai4i_out_of_temporal_corpus(raw_dir):
     assert not (set(split["train"]) & set(split["val"]) or set(split["train"]) & set(split["test"]) or set(split["val"]) & set(split["test"]))
 
 
+def test_ai4i_tabular_experiment_runs_without_identifier_or_label_leakage(raw_dir, tmp_path):
+    from src.ai4i_experiment import run_ai4i_experiment
+    result = run_ai4i_experiment(
+        raw_dir, tmp_path / "ai4i.json", seed=23, n_bootstrap=40, n_estimators=30
+    )
+    assert result["data"]["input_axis"] == "static_tabular_instance"
+    assert result["data"]["has_rul"] is False
+    assert result["test"]["n_test"] == 600
+    assert np.isfinite(result["test"]["auprc"])
+    assert result["test"]["bootstrap_ci"]["valid_resamples"] > 0
+    assert (tmp_path / "ai4i.json").exists()
+
+
 def test_missing_dataset_is_reported_not_fabricated(cfg, tmp_path):
     import pytest
     from src.data import build_corpus
