@@ -8,6 +8,7 @@
 | Positional encoding | sinusoidal (eq. 1) vs learnable (§3.10.2) | sinusoidal (eq. 1) | `model.positional` |
 | GRL lambda schedule | sigmoid vs cosine vs "0.1 to 0" | Ganin: `2/(1+exp(-10p)) - 1` | `stage3_joint.*` |
 | Learning rate | 1e-3 vs 3e-4 -> 1e-5 | cosine 3e-4 -> 1e-5 | `stage3_joint.lr_start/lr_end` |
+| Validation threshold calibration | Target labels retained at 30% | Source-only threshold is primary; target-only calibration is secondary sensitivity analysis | `src/evaluation/metrics.py::validation_threshold` |
 | Survival head | Weibull NLL vs Cox partial likelihood (eq. 6) | Weibull-modulated PH (beta > 1) as default; Cox partial likelihood available | `stage4_weibull.loss` |
 | Survival event target | Health/event class vs observed failure indicator | A persisted binary indicator marks exact RUL at/below the cap as event=1 and top-coded RUL above the cap as right-censored=0; event_class is never used | `corpus.npz::survival_event` |
 | Stressor assignment | §3.4.3 vs Table 3.9b differ | Table 3.9b, by sensor role | `augmentation.matrix` |
