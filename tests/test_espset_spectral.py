@@ -75,12 +75,14 @@ def test_separate_experiment_runs_group_wise_and_learns(esp_root, tmp_path):
 def test_bands_mode_enters_unified_corpus_without_time_stressors(esp_root, tmp_path):
     cfg = load_config(str(ROOT / "configs" / "smoke.yaml"),
                       ["data.datasets=[espset]", "espset.mode=bands", "data.stride=1", "data.min_cell=2",
-                       "data.source_counts.espset=100", "data.target_counts.espset=0"])
-    cfg["augmentation"]["matrix"]["espset"] = []
+                       "data.source_counts.espset=100", "data.target_counts.espset=100"])
     meta = build_corpus(cfg, esp_root, tmp_path / "proc")
     c = load_corpus(tmp_path / "proc"); c = c.get("corpus", c)
     em = meta["meta"]["datasets"]["espset"]
-    assert em["n_target"] == 0 and not any(em["stressor_rates_target"].values())
+    assert em["n_target"] == 0 and em["requested_target"] == 100
+    assert em["input_axis"] == "frequency"
+    assert em["target_domain_policy"] == "disabled_no_time_axis"
+    assert not any(em["stressor_rates_target"].values())
     assert (c["domain"] == 0).all() and len(c["X"]) > 0                # no Nigerian-augmented target for ESPset
     g, sp = c["group"], c["split"]
     assert not (set(g[sp == 0]) & set(g[sp == 2])) and not (set(g[sp == 0]) & set(g[sp == 1]))
