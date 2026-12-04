@@ -33,7 +33,7 @@ The Weibull model is a residual-life model on the available CMAPSS RUL labels; i
 - All windows and segments from a group remain in one split. Target views inherit their source group's split.
 - 3W split repair is multi-label at the group level. It attempts to preserve each event class and provenance category in train, validation and test when represented by at least three independent groups and when a coverage-preserving move is feasible.
 - corpus_meta.json records group counts, event-by-split group counts and real/simulated group counts. Report these with the performance metrics.
-- A class represented by only a handful of independent wells/simulations remains statistically fragile even if it appears in every split. Window counts do not substitute for independent groups.
+- A class represented by only a handful of independent wells/simulations remains statistically fragile even if it appears in every split. Window counts do not substitute for independent groups. Predictive metrics are currently computed at the window level. Confidence intervals across training seeds quantify seed variability, not cluster-sampling uncertainty across assets; report independent group counts and avoid presenting these intervals as asset-population confidence intervals. A group-cluster bootstrap is a future inferential extension.
 
 ## 4. Missing labels and sensor missingness
 
