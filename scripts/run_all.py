@@ -27,6 +27,9 @@ if __name__ == "__main__":
     from src.config import load_config, resolve_path
     from src.data.espset_spectral import has_published_files
     raw = a.raw_dir or resolve_path(load_config(a.config, a.overrides), "raw_dir")
+    ai4i_path = Path(raw) / "AI4I" / "ai4i2020.csv"
+    if ai4i_path.exists():
+        steps.insert(1, ("ai4i_experiment.py", ["--raw-dir", str(raw)]))
     if has_published_files(raw):                     # separate frequency-domain experiment, only if the files exist
         steps.insert(1, ("espset_experiment.py", common + (["--raw-dir", a.raw_dir] if a.raw_dir else [])
                          + (["--seeds", str(a.seeds)] if a.seeds else [])))
