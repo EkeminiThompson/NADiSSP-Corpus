@@ -210,8 +210,61 @@ def markdown_table(agg: Dict, names: List[str], title: str, scope: str = "overal
         lines.append(f"| {n} | {fmt(o.get('auprc'))} | {fmt(o.get('rul_rmse'))} | {fmt(o.get('f1'))} | {selected.get('n_seeds', v['n_seeds'])} |")
     return "\n".join(lines) + "\n"
 
-def run_ablation(cfg: Dict, variants: Optional[List[str]] = None, n_seeds: Optional[int] = None, force: bool = False,
-                 log=print) -> Dict:
+
+
+def aggregate_validation(runs: Dict[str, List[Dict]]) -> Dict:
+    """Aggregate validation-only metrics across matched seeds; never reads held-out test results."""
+    metrics = ("auprc", "f1", "rul_rmse")
+    out: Dict = {"evaluation_mode": "validation_only", "variants": {}}
+    for name, recs in runs.items():
+        ok = [r for r in recs if r.get("status") == "ok" and r.get("evaluation_mode") == "training_only"]
+        if not ok:
+            first = recs[0] if recs else {}
+            out["variants"][name] = {"status": first.get("status", "missing"), "reason": first.get("reason")}
+            continue
+        scopes = {
+            m: summarise([r["val"].get("overall", {}).get(m, np.nan) for r in ok])
+            for m in metrics
+        }
+        domains = sorted({d for r in ok for d in r["val"].get("by_domain", {})})
+        by_domain = {
+            d: {m: summarise([r["val"].get("by_domain", {}).get(d, {}).get(m, np.nan) for r in ok])
+                for m in metrics}
+            for d in domains
+        }
+        out["variants"][name] = {
+            "status": "ok", "n_seeds": len(ok), "overall": scopes, "by_domain": by_domain,
+            "train_seconds_mean": float(np.mean([r["train_seconds"] for r in ok])),
+            "seeds": [int(r["seed"]) for r in ok],
+        }
+    return out
+
+
+def validation_markdown_table(agg: Dict, names: List[str], title: str) -> str:
+    def fmt(summary):
+        if not summary or summary.get("n", 0) == 0 or not np.isfinite(summary.get("mean", np.nan)):
+            return "n/a"
+        sd = summary.get("sd", np.nan)
+        return f"{summary['mean']:.3f} ± {sd:.3f}" if np.isfinite(sd) else f"{summary['mean']:.3f} (n=1)"
+
+    lines = [f"### {title}", "", "| Variant | Validation AUPRC | Validation RUL RMSE | Validation F1 | seeds |",
+             "|---|---:|---:|---:|---:|"]
+    for name in names:
+        item = agg["variants"].get(name, {})
+        if item.get("status") != "ok":
+            lines.append(f"| {name} | — | — | — | {item.get('status', 'not run')} |")
+            continue
+        overall = item.get("overall", {})
+        lines.append(
+            f"| {name} | {fmt(overall.get('auprc'))} | {fmt(overall.get('rul_rmse'))} | "
+            f"{fmt(overall.get('f1'))} | {item.get('n_seeds', 0)} |"
+        )
+    return "\\n".join(lines) + "\\n"
+
+
+def run_ablation(cfg: Dict, variants: Optional[List[str]] = None, n_seeds: Optional[int] = None,
+                 force: bool = False, log=print, evaluate_test: bool = False) -> Dict:
+    """Run matched-seed ablations; validation-only by default, test evaluation requires explicit opt-in."""
     bundle, meta = get_bundle(cfg)
     names = variants or sorted(set(TABLE_4_3 + ABLATIONS + ["source_only_lstm"]))
     if "full_nadip" not in names:
@@ -220,16 +273,25 @@ def run_ablation(cfg: Dict, variants: Optional[List[str]] = None, n_seeds: Optio
     for n in names:
         for s in seeds_for(cfg, n_seeds):
             log(f"=== {n} | seed {s}")
-            runs[n].append(run_one(cfg, bundle, meta, n, s, force, log))
-    agg = aggregate(runs)
+            runs[n].append(run_one(cfg, bundle, meta, n, s, force, log, evaluate_test=evaluate_test))
     res = resolve_path(cfg, "results_dir")
+    if not evaluate_test:
+        agg = aggregate_validation(runs)
+        dump(agg, res / "validation_ablation_results.json")
+        selected = [n for n in TABLE_4_3 + ABLATIONS + ["source_only_lstm"] if n in names]
+        (res / "validation_ablation_tables.md").write_text(
+            validation_markdown_table(agg, selected, "Validation-only ablation comparison")
+        )
+        return agg
+
+    agg = aggregate(runs)
     dump(agg, res / "ablation_results.json")
     (res / "tables.md").write_text(
         markdown_table(agg, [n for n in TABLE_4_3 if n in names], "Table 4.3 analogue (all test rows)")
-        + "\n" + markdown_table(agg, [n for n in TABLE_4_3 if n in names], "Table 4.3 analogue (target domain only)", "target")
-        + "\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names], "Table 4.4 analogue (all test rows)")
-        + "\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names], "Table 4.4 analogue (target domain only)", "target")
-        + "\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names],
+        + "\\n" + markdown_table(agg, [n for n in TABLE_4_3 if n in names], "Table 4.3 analogue (target domain only)", "target")
+        + "\\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names], "Table 4.4 analogue (all test rows)")
+        + "\\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names], "Table 4.4 analogue (target domain only)", "target")
+        + "\\n" + markdown_table(agg, ["full_nadip"] + [n for n in ABLATIONS if n in names],
                                   "Target-calibrated threshold sensitivity (target domain)", "target",
                                   protocol="target_calibrated")
     )
