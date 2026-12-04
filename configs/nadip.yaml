@@ -159,7 +159,7 @@ deployment:
   recovery_lr: 1.0e-4
   cache_limit_hours: 72          # §3.9 edge layer: 72-hour cache
   drift_max_std: 0.8             # SIMULATION knob: sensor drift (std units) reached after a quarter-long outage
-  edge_cache_above_loss: 0.30    # Fig. 3.2: offline cache path above 30% packet loss
+  zero_fill_above_loss: 0.30    # Fig. 3.2: offline cache path above 30% packet loss
 
 espset:                          # frequency-domain ESPset (NINFA-UFES); only used when opted in
   mode: "off"                    # off | bands  (bands: spectra -> n_bands frequency steps for the unified model)
