@@ -232,6 +232,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             meta_ds[name] = {
                 "n_source": 0,
                 "n_target": 0,
+                "has_rul": False,
                 "requested_source": requested_source,
                 "requested_target": requested_target,
             }
@@ -430,6 +431,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         meta_ds[name] = {
             "n_source": int(n),
             "n_target": int(n_tgt),
+            "has_rul": bool(has_rul0.any()),
             "requested_source": requested_source,
             "requested_target": requested_target,
             "input_axis": "frequency" if frequency_domain else "time_or_record",
