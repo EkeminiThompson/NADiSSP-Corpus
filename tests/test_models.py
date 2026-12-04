@@ -133,3 +133,17 @@ def test_default_architecture_matches_table_3_15b():
     assert len(m.backbone.layers) == 12 and m.backbone.d_model == 192
     assert sum(isinstance(l, torch.nn.Linear) for l in m.domain_disc) == 3          # 3-layer MLP discriminator
     assert sum(isinstance(l, torch.nn.Linear) for l in m.projector) == 3            # 3-layer MLP projector
+
+
+
+def test_nadip_exposes_masked_reconstruction_and_dataset_domain_heads():
+    from src.models.nadip import NADIP
+    cfg = {"d_model": 16, "nhead": 2, "num_layers": 2, "dim_feedforward": 32,
+           "head_hidden": 8, "n_dataset_domains": 4}
+    model = NADIP(7, cfg)
+    x = torch.randn(3, 12, 7)
+    out = model(x)
+    reconstructed = model.reconstruct(x)
+    assert reconstructed.shape == x.shape
+    assert out["dataset_domain_logit"].shape == (3, 4)
+    assert out["domain_logit"].shape == (3,)
