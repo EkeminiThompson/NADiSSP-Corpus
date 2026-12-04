@@ -6,12 +6,13 @@ from src.data.augmentation import NigerianAugmentor
 from src.data.schema import CHANNELS, DATASETS, STRESSORS, STRESSOR_ROLES, role_indices
 
 CFG = load_config()
-# Table 3.9b, transcribed independently of the config under test
+# Time-domain augmentation policy from Table 3.9b.
+# ESPset is excluded because its inputs are frequency-domain spectra.
 TABLE_3_9B = {
     "cmapss": {"humidity", "dropout", "corrosion", "sampling"},
     "ai4i": {"humidity", "dropout", "sabotage", "sampling"},
     "w3": {"humidity", "dropout", "wave"},
-    "espset": {"humidity", "dropout", "corrosion"},
+    "espset": set(),
 }
 
 
