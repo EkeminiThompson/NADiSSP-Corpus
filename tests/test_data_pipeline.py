@@ -162,6 +162,19 @@ def test_ai4i_tabular_experiment_runs_without_identifier_or_label_leakage(raw_di
     assert (tmp_path / "ai4i.json").exists()
 
 
+def test_normalizer_refuses_to_fit_on_heldout_rows(cfg, raw_dir, tmp_path, monkeypatch):
+    import pytest
+    import src.data.corpus as corpus_module
+    from src.data import build_corpus
+
+    def validation_only(groups, rng, val_frac=0.10, test_frac=0.20):
+        return np.ones(len(groups), dtype=np.int8)
+
+    monkeypatch.setattr(corpus_module, "assign_splits", validation_only)
+    with pytest.raises(ValueError, match="refusing to fit statistics on validation/test data"):
+        build_corpus(cfg, raw_dir, tmp_path / "no_train")
+
+
 def test_missing_dataset_is_reported_not_fabricated(cfg, tmp_path):
     import pytest
     from src.data import build_corpus
