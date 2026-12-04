@@ -62,8 +62,10 @@ if __name__ == "__main__":
     embedding_summary = {}
     for field in ("pre_source_only", "post_adapted"):
         embedding_summary[field] = {}
-        for metric in ("mmd", "w1_sinkhorn", "w1_1d_mean", "discriminator_accuracy", "tsne_silhouette",
-                       "model_discriminator_accuracy"):
+        metrics = ["mmd", "w1_sinkhorn", "w1_1d_mean", "discriminator_accuracy"]
+        if field == "post_adapted":
+            metrics.append("model_discriminator_accuracy")
+        for metric in metrics:
             embedding_summary[field][metric] = summarise([
                 rec["embedding_shift"].get(field, {}).get(metric, np.nan) for rec in per_seed.values()
             ])
