@@ -8,6 +8,24 @@ from src.training.runner import _task_losses, train_variant
 from src.training.variants import ABLATIONS, TABLE_4_3, VARIANTS
 
 
+def test_standard_augmentation_preserves_unused_unified_channels():
+    from src.training.views import standard_augment
+    from src.data.schema import CHANNELS, DATASET_ID, N_CHANNELS, OFFSETS
+    x = torch.zeros(2, 50, N_CHANNELS)
+    datasets = np.array([DATASET_ID["cmapss"], DATASET_ID["w3"]])
+    for i, name in enumerate(("cmapss", "w3")):
+        start = OFFSETS[name]
+        x[i, :, start:start + len(CHANNELS[name])] = 1.0
+    cfg_aug = {"time_warp_gamma": 0.0, "mask_channel_frac": 0.0, "jitter_sigma": 0.1}
+    out = standard_augment(x, cfg_aug, datasets)
+    for i, name in enumerate(("cmapss", "w3")):
+        start, width = OFFSETS[name], len(CHANNELS[name])
+        active = np.zeros(N_CHANNELS, dtype=bool)
+        active[start:start + width] = True
+        assert torch.equal(out[i, :, ~torch.as_tensor(active)], torch.zeros_like(out[i, :, ~torch.as_tensor(active)]))
+        assert not torch.equal(out[i, :, torch.as_tensor(active)], x[i, :, torch.as_tensor(active)])
+
+
 def test_config_fingerprint_changes_when_training_protocol_changes(cfg):
     same = config_fingerprint(cfg)
     changed = {
