@@ -182,6 +182,7 @@ def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int
         raise DatasetNotFound(f"No 3W instances under {root}. Clone https://github.com/petrobras/3W into data/raw/3W.")
     out: List[Series] = []
     skipped = {"drawn": 0, "unknown": 0, "unreadable": 0}
+    usable_files = 0
     for f in files:
         prov = _w3_provenance(f)
         if prov in ("drawn", "unknown"):
@@ -195,41 +196,65 @@ def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int
         if "class" not in df.columns:
             skipped["unreadable"] += 1
             continue
+
         cls_raw = pd.to_numeric(df["class"], errors="coerce")
-        labelled = cls_raw.notna().to_numpy()                                   # <NA> = unlabelled; never treated as normal
-        if labelled.sum() < window:
+        labelled_positions = np.flatnonzero(cls_raw.notna().to_numpy())
+        if len(labelled_positions) < window:
             skipped["unreadable"] += 1
             continue
-        first, last = int(np.argmax(labelled)), int(len(labelled) - np.argmax(labelled[::-1]))
-        df, cls_raw = df.iloc[first:last], cls_raw.iloc[first:last]
-        cls = cls_raw.fillna(0).to_numpy().astype(int)                          # interior gaps (rare) fall back to normal
-        X = np.stack([pd.to_numeric(df[c], errors="coerce").to_numpy(dtype=np.float32) if c in df.columns
-                      else np.full(len(df), np.nan, dtype=np.float32) for c in W3_SENSORS], axis=1)
-        X, missing_fraction = _ffill_sensor_gaps(X)
-        event_idx = np.flatnonzero(cls != 0)
-        centre = int(event_idx[0]) if len(event_idx) else len(df) // 2          # Table 3.13: window around event onset
-        lo, hi = max(0, centre - half_width), min(len(df), centre + half_width + 1)
-        if hi - lo < window:
+
+        # Interior <NA> labels are unknown, not normal. Split into contiguous
+        # labelled runs so no window crosses an unlabelled interval.
+        boundaries = np.flatnonzero(np.diff(labelled_positions) > 1) + 1
+        segments = np.split(labelled_positions, boundaries)
+        group_id = _w3_group_id(f)
+        appended = 0
+
+        for segment_idx, positions in enumerate(segments):
+            if len(positions) < window:
+                continue
+            segment_df = df.iloc[positions]
+            cls = cls_raw.iloc[positions].astype(int).to_numpy()
+            X = np.stack([
+                pd.to_numeric(segment_df[c], errors="coerce").to_numpy(dtype=np.float32)
+                if c in segment_df.columns else np.full(len(segment_df), np.nan, dtype=np.float32)
+                for c in W3_SENSORS
+            ], axis=1)
+            X, missing_fraction = _ffill_sensor_gaps(X)
+
+            event_idx = np.flatnonzero(cls != 0)
+            centre = int(event_idx[0]) if len(event_idx) else len(segment_df) // 2
+            lo, hi = max(0, centre - half_width), min(len(segment_df), centre + half_width + 1)
+            if hi - lo < window:
+                continue
+            cls, X = cls[lo:hi], X[lo:hi]
+            fail = np.isin(cls, list(STEADY)).astype(np.int8)
+            health = np.where(fail == 1, 2, np.where(np.isin(cls, list(TRANSIENT)), 1, 0)).astype(np.int8)
+            ev = np.where(cls >= 100, cls - 100, cls).astype(np.int16)
+            out.append(Series(
+                dataset="w3", unit=group_id, X=X,
+                rul_raw=np.full(len(cls), np.nan, dtype=np.float32), has_rul=False,
+                fail=fail, health=health, event_class=ev,
+                meta={
+                    "provenance": prov, "source_file": f.name, "segment_index": int(segment_idx),
+                    "missing_fraction_by_channel": dict(zip(W3_SENSORS, missing_fraction.tolist())),
+                    "all_missing_channels": [
+                        W3_SENSORS[j] for j, value in enumerate(missing_fraction) if value >= 1.0
+                    ],
+                },
+            ))
+            appended += 1
+
+        if appended == 0:
             skipped["unreadable"] += 1
-            continue
-        cls, X = cls[lo:hi], X[lo:hi]
-        fail = np.isin(cls, list(STEADY)).astype(np.int8)
-        health = np.where(fail == 1, 2, np.where(np.isin(cls, list(TRANSIENT)), 1, 0)).astype(np.int8)
-        ev = np.where(cls >= 100, cls - 100, cls).astype(np.int16)              # event type 0..9, transient folded in
-        out.append(Series(
-            dataset="w3", unit=_w3_group_id(f), X=X,
-            rul_raw=np.full(len(cls), np.nan, dtype=np.float32), has_rul=False,
-            fail=fail, health=health, event_class=ev,
-            meta={"provenance": prov, "source_file": f.name,
-                  "missing_fraction_by_channel": dict(zip(W3_SENSORS, missing_fraction.tolist())),
-                  "all_missing_channels": [W3_SENSORS[j] for j, value in enumerate(missing_fraction) if value >= 1.0]},
-        ))
-        if max_files and len(out) >= max_files:
+        else:
+            usable_files += 1
+        if max_files and usable_files >= max_files:
             break
+
     if not out:
         raise DatasetNotFound(f"3W files found under {root} but none usable (skipped: {skipped}).")
     return out
-
 
 # ---------------------------------------------------------------------------------------- ESPset
 # Accepted column spellings (case-insensitive). The document's inventory is vibration x/y/z, motor
