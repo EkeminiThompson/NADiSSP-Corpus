@@ -32,6 +32,10 @@ stressors are applied only to sensors whose role matches the stressor.
 **RUL target provenance.** CMAPSS provides run-to-failure cycle histories and official test RUL values, so it is the current validated RUL source. 3W is used for event classification only. AI4I is a static tabular product-instance dataset and is deliberately excluded from temporal windows; it is evaluated separately with a tabular classifier. ESPset is frequency-domain fault data and is also evaluated separately. Neither AI4I nor 3W nor ESPset supplies RUL ground truth. Consequently, report RUL RMSE with its valid-CMAPSS sample count. The Weibull likelihood uses a persisted binary survival indicator: known residual-life targets at or below the configured RUL cap are observed events (1), while targets above the cap are right-censored at the cap (0). Rows without RUL are excluded. The three-class event_class health/stratification label is never used as a survival indicator. The primary F1 operating threshold is calibrated on source-validation rows only. A secondary sensitivity result calibrates on the retained target-validation labels (30% by default); it is reported separately and is not the primary label-free target evaluation.
 
 
+## Methodology audit
+
+See [docs/METHODOLOGY_AUDIT.md](docs/METHODOLOGY_AUDIT.md) for the corrected dataset boundaries, survival semantics, group-split rules, missing-data handling and validation-threshold protocol.
+
 ## Data layout
 
 Datasets are not redistributed. Put them under `data/raw/` (or pass `--raw-dir`):
