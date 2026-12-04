@@ -175,3 +175,35 @@ def test_incident_mapping_follows_measured_auprc():
         run_monte_carlo(ECO, auprc=None)
     s = sensitivity({**ECO, "n_runs": 3000})
     assert s["20%"]["mean"] < s["40%"]["mean"] < s["60%"]["mean"]
+
+
+def test_group_cluster_bootstrap_resamples_independent_groups():
+    from src.evaluation.metrics import cluster_bootstrap_ci
+
+    # Two groups, with deliberately unequal row counts. The bootstrap unit is the group.
+    y = np.array([0, 1, 1, 0, 0, 0])
+    p = np.array([0.1, 0.8, 0.7, 0.2, 0.3, 0.4])
+    rul = np.array([10., 20., 30., 40., 50., 60.])
+    pred = rul + 1.0
+    has = np.ones(6, dtype=bool)
+    groups = np.array(["well-a"] * 3 + ["well-b"] * 3)
+
+    a = cluster_bootstrap_ci(y, p, rul, pred, has, groups, 0.5, n_boot=100, seed=7)
+    b = cluster_bootstrap_ci(y, p, rul, pred, has, groups, 0.5, n_boot=100, seed=7)
+    assert a == b
+    assert a["n_groups"] == 2
+    assert a["n_boot"] == 100
+    assert a["method"] == "percentile_group_cluster_bootstrap"
+    assert a["rul_rmse"]["ci95_low"] == pytest.approx(1.0)
+    assert a["rul_rmse"]["ci95_high"] == pytest.approx(1.0)
+
+
+def test_evaluation_reports_group_counts_and_provenance(bundle):
+    class Dummy:
+        def predict(self, X, dataset_ids):
+            return {"rul": np.zeros(len(X)), "fail_prob": np.linspace(0.1, 0.9, len(X))}
+
+    result = evaluate(Dummy(), bundle, "test", bootstrap_reps=30)
+    assert result["overall"]["n_groups"] >= 1
+    assert result["overall"]["group_cluster_bootstrap"]["method"] == "percentile_group_cluster_bootstrap"
+    assert "by_provenance" in result
