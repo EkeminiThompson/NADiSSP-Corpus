@@ -12,7 +12,7 @@ import numpy as np
 
 from .config import resolve_path
 from .data import build_corpus, load_corpus
-from .evaluation.metrics import evaluate
+from .evaluation.metrics import evaluate, validation_threshold
 from .evaluation.stats import paired_comparison, summarise
 from .training.data import Bundle
 from .training.runner import Trained, train_variant
@@ -74,10 +74,21 @@ def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int,
             return rec
     t0 = time.time()
     t = train_variant(cfg, bundle, meta, v, seed, ckpt_root=resolve_path(cfg, "checkpoint_dir"), force=force, log=log)
-    rec = {"variant": variant_name, "seed": seed, "status": "ok", "config_fingerprint": fingerprint,
-           "train_seconds": time.time() - t0, "info": t.info,
-           "test": evaluate(t, bundle, "test"), "val": evaluate(t, bundle, "val")["overall"],
-           "history_tail": {k: (h[-1] if h else None) for k, h in t.history.items()}}
+    source_threshold = validation_threshold(t, bundle, source_only=True)
+    target_threshold = validation_threshold(t, bundle, source_only=False)
+    rec = {
+        "variant": variant_name, "seed": seed, "status": "ok", "config_fingerprint": fingerprint,
+        "train_seconds": time.time() - t0, "info": t.info,
+        "thresholds": {
+            "primary_source_validation": float(source_threshold),
+            "secondary_target_label_calibrated": float(target_threshold),
+            "target_validation_fraction": float(cfg["data"].get("target_label_fraction", 0.0)),
+        },
+        "test": evaluate(t, bundle, "test", threshold=source_threshold),
+        "test_target_calibrated": evaluate(t, bundle, "test", threshold=target_threshold),
+        "val": evaluate(t, bundle, "val", threshold=source_threshold)["overall"],
+        "history_tail": {k: (h[-1] if h else None) for k, h in t.history.items()},
+    }
     dump(rec, path)
     return rec
 
