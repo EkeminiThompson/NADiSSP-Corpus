@@ -95,7 +95,9 @@ if __name__ == "__main__":
         "source_only_transformer": per_seed[str(first_seed)]["source_only_transformer"],
         "embedding_shift": per_seed[str(first_seed)]["embedding_shift"],
         "shap_classifier": ensemble_shap(full, bundle, test_target, "clf"),
-        "shap_regressor": ensemble_shap(full, bundle, test_target, "reg"),
+        "shap_regressor": ensemble_shap(
+            full, bundle, test_target[bundle.has_rul[test_target].numpy()], "reg"
+        ),
         "stage_history": per_seed[str(first_seed)]["stage_history"],
         "targets_not_results": cfg["evaluation"]["targets"],
     }
