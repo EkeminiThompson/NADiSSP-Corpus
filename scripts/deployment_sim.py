@@ -28,7 +28,7 @@ if __name__ == "__main__":
     if len(rows) == 0:
         raise RuntimeError("No held-out target-domain test rows are available for deployment evaluation.")
     res = {"seed": seed, "threshold_from_validation": thr}
-    res["packet_loss"] = dp.packet_loss_curve(t, bundle, rows, thr, dep["packet_loss_rates"], cfg["seed"], dep["edge_cache_above_loss"])
+    res["packet_loss"] = dp.packet_loss_curve(t, bundle, rows, thr, dep["packet_loss_rates"], cfg["seed"], dep["zero_fill_above_loss"])
     res["outage_recovery"] = {k: dp.simulate_outage(t, bundle, h, cfg, cfg["seed"]) for k, h in dep["outage_windows"].items()}
     out = ROOT / "models"
     onnx = dp.export_onnx(t, out / "nadip.onnx", bundle.T, bundle.C)
