@@ -257,6 +257,7 @@ def test_industrial_pretraining_uses_source_train_only(cfg, bundle, meta, tmp_pa
     assert trained.info["pretraining"]["data_scope"] == "source_train_only"
     assert len(trained.history["stage1_industrial_pretrain"]) == 1
     assert np.isfinite(trained.history["stage1_industrial_pretrain"][0]["nt_xent"])
+    assert np.isfinite(trained.history["stage1_industrial_pretrain"][0]["masked_reconstruction_mse"])
 
 
 def test_no_pretrain_variant_bypasses_industrial_pretraining(cfg, bundle, meta, tmp_path):
