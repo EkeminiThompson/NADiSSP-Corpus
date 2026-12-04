@@ -229,6 +229,14 @@ def test_w3_sensor_gaps_are_forward_filled_without_future_backfill(tmp_path):
     assert W3_SENSORS[1] in item.meta["all_missing_channels"]
 
 
+def test_w3_sensor_cast_treats_float32_overflow_as_missing():
+    import pandas as pd
+    from src.data.loaders import _safe_float32_column
+    values = _safe_float32_column(pd.Series([1.0, 1e300, np.nan, -1e300]))
+    assert values[0] == 1.0
+    assert np.isnan(values[1:]).all()
+
+
 def test_w3_interior_unlabelled_intervals_are_not_treated_as_normal(tmp_path):
     import pandas as pd
     from src.data.loaders import load_w3
