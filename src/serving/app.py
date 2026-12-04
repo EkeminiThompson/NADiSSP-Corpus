@@ -51,7 +51,10 @@ class FeedbackRequest(BaseModel):
 
 def _ffill(x: np.ndarray) -> np.ndarray:
     """Causal per-channel forward fill; leading/all-missing values are zero-initialised."""
-    out = np.asarray(x, dtype=np.float32).copy()
+    values = np.asarray(x, dtype=np.float64).copy()
+    invalid = (~np.isfinite(values)) | (np.abs(values) > np.finfo(np.float32).max)
+    values[invalid] = np.nan
+    out = values.astype(np.float32)
     for j in range(out.shape[1]):
         valid = np.flatnonzero(np.isfinite(out[:, j]))
         if len(valid) == 0:
@@ -115,7 +118,7 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
                 raise HTTPException(503, "offline and no cached prediction younger than the cache limit")
             return hit
         try:
-            raw = np.array([[np.nan if v is None else v for v in row] for row in req.window], dtype=np.float32)
+            raw = np.array([[np.nan if v is None else v for v in row] for row in req.window], dtype=np.float64)
             n_ch = len(CHANNELS[req.dataset])
             if raw.ndim != 2 or raw.shape[1] != n_ch or raw.shape[0] != window:
                 raise HTTPException(422, f"window must be {window} x {n_ch} for dataset '{req.dataset}', got {list(raw.shape)}")
@@ -127,7 +130,7 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
             rul_value = float(rul[0]) if rul_available else None
             pred = {"rul_cycles": rul_value, "rul_available": rul_available,
                     "fault_probability": float(p[0]), "alert": tier(rul_value, float(p[0])),
-                    "source": "cloud", "missing_fraction": float((~np.isfinite(raw)).mean())}
+                    "source": "cloud", "missing_fraction": float(((~np.isfinite(raw)) | (np.abs(raw) > np.finfo(np.float32).max)).mean())}
         except HTTPException:
             raise
         except Exception as e:                                   # inference failure -> edge-cache fallback
