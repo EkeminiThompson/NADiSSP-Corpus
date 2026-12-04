@@ -143,7 +143,7 @@ Explicit choices are listed in `docs/ALIGNMENT.md`. The objective-by-objective e
 1. **Table 4.9b cannot be reproduced from Table 4.9a.** Using 4.9a's own parameters, a reactive 5-year TCO
    comes to about $108M and the NPV of the intervention to about $189M (about $156M for a 40% incident
    reduction), against the $456M TCO / $892M NPV / ">$550M" quoted. The code reports what the model gives.
-2. **Kinetics-400 is not used.** It is a human-action video dataset and no compatible checkpoint matches this temporal sensor Transformer. The primary transfer-learning path is now self-supervised industrial time-series pretraining on source-domain TRAIN windows only. The `no_pretrain` ablation removes this stage and provides the random-initialisation control. See [docs/INDUSTRIAL_PRETRAINING_PROTOCOL.md](docs/INDUSTRIAL_PRETRAINING_PROTOCOL.md).
+2. **Kinetics-400 is not used.** It is a human-action video dataset and no compatible checkpoint matches this temporal sensor Transformer. The primary transfer-learning path is self-supervised industrial time-series pretraining on source-domain TRAIN windows only. The `no_pretrain` ablation removes this source-pretraining stage while retaining the downstream target-adaptation stages; it is not a model with no learning before supervised fine-tuning. See [docs/INDUSTRIAL_PRETRAINING_PROTOCOL.md](docs/INDUSTRIAL_PRETRAINING_PROTOCOL.md).
 
 `dissertation_updates/*.txt` are earlier drafts of dissertation text and still contain the unreproducible
 figures ($892M NPV, AUPRC 0.54 to 0.85, "first published"); they were not edited and should be revised
