@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Stage 1-3 of data collection (§3.4): load the four datasets, preprocess, stratify, augment, split, save."""
+"""Build the temporal NADiP corpus from CMAPSS and 3W; AI4I and ESPset are separate modality experiments."""
 import argparse
 import _boot  # noqa: F401
 from src.config import add_common_args, load_config
