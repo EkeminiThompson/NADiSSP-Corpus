@@ -156,9 +156,8 @@ def _w3_provenance(path: Path) -> str:
 def _ffill_sensor_gaps(X: np.ndarray):
     """Forward-fill non-finite sensor samples; all-missing channels become zero.
 
-    Leading gaps are initialized from the first observed value so no future
-    value is used to fill a later timestamp. The original missing fraction is
-    returned for audit metadata before imputation.
+    Leading gaps are zero-initialized (not back-filled from future samples).
+    The original missing fraction is returned for audit metadata before imputation.
     """
     X = np.asarray(X, dtype=np.float32).copy()
     missing = ~np.isfinite(X)
@@ -169,8 +168,10 @@ def _ffill_sensor_gaps(X: np.ndarray):
             X[:, j] = 0.0
             continue
         positions = np.searchsorted(valid, np.arange(len(X)), side="right") - 1
+        leading = positions < 0
         positions = np.maximum(positions, 0)
         X[:, j] = X[valid[positions], j]
+        X[leading, j] = 0.0
     return X, fractions
 
 
