@@ -86,6 +86,7 @@ model:
   head_hidden: 64
   discriminator_layers: 3        # Table 3.15b: 3-layer MLP
   projector_layers: 3
+  n_dataset_domains: 4
   pretrained_init: null          # optional shape-compatible external industrial checkpoint; Kinetics-400 is not compatible
   freeze_lower_fraction: 0.5     # lower encoder fraction frozen during early fine-tuning after pretraining
   freeze_epochs: 5
@@ -118,7 +119,8 @@ training:
     epochs: 50                   # §3.10.3
     lr_start: 3.0e-4
     lr_end: 1.0e-5
-    lambda_d_max: 1.0            # Ganin sigmoid ramp 0 -> 1 (eq. 3)
+    lambda_d_max: 1.0            # binary source/target adversarial alignment
+    lambda_heterogeneous: 0.1     # dataset-conditioned adversarial alignment across CMAPSS/3W/AI4I/ESPset
     lambda_c: 0.1
     lambda_survival: 1.0
     rul_weight: 1.0
