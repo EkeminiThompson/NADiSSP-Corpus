@@ -26,7 +26,7 @@ def test_variants_cover_tables():
     assert not VARIANTS["no_grl"].use_grl and VARIANTS["no_grl"].use_simclr and VARIANTS["no_grl"].use_weibull
     assert not VARIANTS["no_simclr"].use_simclr and VARIANTS["no_simclr"].use_grl
     assert not VARIANTS["no_weibull"].use_weibull and VARIANTS["no_weibull"].use_grl
-    assert VARIANTS["no_3w_espset"].datasets == ("cmapss", "ai4i")
+    assert VARIANTS["no_3w_espset"].datasets == ("cmapss",)
     assert not VARIANTS["source_only_transformer"].uses_target
 
 
