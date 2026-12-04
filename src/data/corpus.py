@@ -617,8 +617,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                     f"{actual}/{requested} windows"
                 )
 
-    # Calculate failure prevalence on labelled training rows.
-    # Unlabelled target-domain windows are excluded.
+    # Calculate the primary task-training prevalence on source-domain training rows only.
     prevalence_outside_8_20pct = []
 
     labelled_train = (
