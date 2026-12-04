@@ -194,3 +194,30 @@ def test_training_only_run_never_evaluates_test_split(cfg, bundle, meta, tmp_pat
     assert rec["val"]["overall"]["auprc"] == 0.4
     assert evaluated_splits == ["val"]
     assert (tmp_path / "results" / "training_only" / "source_only_transformer" / "seed42.json").exists()
+
+
+def test_validation_ablation_aggregation_uses_validation_metrics_only():
+    from src.pipeline import aggregate_validation
+
+    runs = {
+        "full_nadip": [
+            {
+                "status": "ok", "evaluation_mode": "training_only", "seed": 42, "train_seconds": 12.0,
+                "val": {"overall": {"auprc": 0.7, "f1": 0.6, "rul_rmse": 20.0},
+                        "by_domain": {"source": {"auprc": 0.8}}},
+            },
+            {
+                "status": "ok", "evaluation_mode": "training_only", "seed": 43, "train_seconds": 14.0,
+                "val": {"overall": {"auprc": 0.8, "f1": 0.7, "rul_rmse": 18.0},
+                        "by_domain": {"source": {"auprc": 0.9}}},
+            },
+        ]
+    }
+    result = aggregate_validation(runs)
+    summary = result["variants"]["full_nadip"]
+    assert result["evaluation_mode"] == "validation_only"
+    assert summary["n_seeds"] == 2
+    assert summary["overall"]["auprc"]["mean"] == 0.75
+    assert summary["overall"]["rul_rmse"]["mean"] == 19.0
+    assert summary["by_domain"]["source"]["auprc"]["mean"] == 0.85
+    assert "test" not in str(result).lower()
