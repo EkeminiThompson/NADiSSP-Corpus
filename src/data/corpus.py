@@ -11,7 +11,7 @@ import numpy as np
 
 from .augmentation import NigerianAugmentor
 from .loaders import Series, load_all
-from .preprocess import Normalizer, cap_rul
+from .preprocess import Normalizer, cap_rul, survival_event_from_rul
 from .sampling import assign_splits, sample_w3, stratified_sample
 from .schema import (
     CHANNELS,
@@ -273,6 +273,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "fail": blk["fail"].astype(np.float32),
             "event": blk["event"],
             "has_rul": has_rul0,
+            "survival_event": survival_event_from_rul(blk["rul"], rul_cap),
             "domain": np.zeros(n, dtype=np.int8),
             "split": split_src,
             "dataset": np.full(
@@ -369,6 +370,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                 0,
                 blk["has_rul"][tgt_idx],
             ).astype(np.int8),
+            "survival_event": survival_event_from_rul(blk["rul"][tgt_idx], rul_cap),
             "domain": np.ones(n_tgt, dtype=np.int8),
             "split": split_tgt,
             "dataset": np.full(
@@ -436,6 +438,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "fail",
             "event",
             "has_rul",
+            "survival_event",
             "domain",
             "split",
             "dataset",
@@ -587,6 +590,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         ),
         "window": window,
         "stride": stride,
+        "survival_event_policy": "1=known residual failure time at or below RUL cap; 0=right-censored at cap or no RUL",
         "n_channels": N_CHANNELS,
         "seed": seed,
         "datasets": meta_ds,
