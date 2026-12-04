@@ -137,6 +137,15 @@ def _w3_provenance(path: Path) -> str:
     return "unknown"
 
 
+def _safe_float32_column(values) -> np.ndarray:
+    """Convert numeric sensor values without overflowing float32 during pandas casting."""
+    numeric = pd.to_numeric(values, errors="coerce")
+    arr = numeric.to_numpy(dtype=np.float64, na_value=np.nan)
+    invalid = (~np.isfinite(arr)) | (np.abs(arr) > np.finfo(np.float32).max)
+    arr[invalid] = np.nan
+    return arr.astype(np.float32)
+
+
 def _ffill_sensor_gaps(X: np.ndarray):
     """Forward-fill non-finite sensor samples; all-missing channels become zero.
 
@@ -215,7 +224,7 @@ def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int
             segment_df = df.iloc[positions]
             cls = cls_raw.iloc[positions].astype(int).to_numpy()
             X = np.stack([
-                pd.to_numeric(segment_df[c], errors="coerce").to_numpy(dtype=np.float32)
+                _safe_float32_column(segment_df[c])
                 if c in segment_df.columns else np.full(len(segment_df), np.nan, dtype=np.float32)
                 for c in W3_SENSORS
             ], axis=1)
