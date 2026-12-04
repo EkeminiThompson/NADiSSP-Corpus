@@ -9,6 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import _boot  # noqa: F401
+
 HERE = Path(__file__).resolve().parent
 
 if __name__ == "__main__":
