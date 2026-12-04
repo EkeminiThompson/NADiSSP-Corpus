@@ -24,7 +24,7 @@ For each seed and model variant with `use_pretrained=true`:
 5. Minimise NT-Xent/SimCLR loss (default temperature 0.5) using Adam.
 6. Save the encoder and projection-head state as `stage1_industrial_pretrain.pt`.
 
-The stage is configured by `training.stage1_industrial_pretrain`. The default reference profile uses 50 epochs and up to 4,096 source windows per epoch, with a 2x sampling weight for Petrobras 3W windows to reduce domination by the larger CMAPSS source pool. These values are protocol settings, not evidence of convergence; inspect loss curves and perform a compute-budget pilot before the full multi-seed run.
+The stage is configured by `training.stage1_industrial_pretrain`. Sampling is weighted inversely by the number of windows in each dataset-namespaced physical group, so long recordings and large wells do not dominate simply by contributing more windows; a further 2x dataset weight is applied to Petrobras 3W to reduce domination by the larger CMAPSS source pool. The default reference profile uses 50 epochs and up to 4,096 source windows per epoch. These values are protocol settings, not evidence of convergence; inspect loss curves and perform a compute-budget pilot before the full multi-seed run.
 
 ## Stage 2: target-domain adaptation
 
