@@ -448,7 +448,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                     for channel, _ in CHANNELS[name]
                 } if name == "w3" else {}
             ),
-            "all_missing_file_count_by_channel": (
+            "all_missing_series_count_by_channel": (
                 {
                     channel: int(sum(
                         channel in ser.meta.get("all_missing_channels", [])
