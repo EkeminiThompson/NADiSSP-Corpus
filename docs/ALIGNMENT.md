@@ -11,6 +11,7 @@
 | Survival head | Weibull NLL vs Cox partial likelihood (eq. 6) | Weibull-modulated PH (beta > 1) as default; Cox partial likelihood available | `stage4_weibull.loss` |
 | Survival event target | Health/event class vs observed failure indicator | A persisted binary indicator marks exact RUL at/below the cap as event=1 and top-coded RUL above the cap as right-censored=0; event_class is never used | `corpus.npz::survival_event` |
 | Stressor assignment | §3.4.3 vs Table 3.9b differ | Table 3.9b, by sensor role | `augmentation.matrix` |
+| AI4I | tabular rows treated as pseudo-sequences | separate static-instance XGBoost benchmark; excluded from temporal NADiP | `scripts/ai4i_experiment.py` |
 | ESPset | four source datasets incl. ESPset (8 time-series channels: vibration x/y/z, current, pressures, temperature, frequency) | Published ESPset has only vibration spectra (no time axis, none of those other channels). Not in the default corpus. Used (1) as a separate frequency-domain fault-diagnosis experiment and (2) optionally as a 50-band frequency sweep in the unified model with no time stressors. The dissertation's ESPset channel description must be corrected | `espset.*`, `data.datasets` |
 | 3W event types | "8 event types" | 9 classes (1-9) + transients 101-109, as in 3W 2.0.0 | n/a |
 | Economics | Table 4.9b totals vs Table 4.9a parameters | Table 4.9a simulated as written (lognormal downtime cost, Poisson incidents drawn per year, 5% discount, 5-year horizon). 4.9b totals are not reproduced; see below | `economics.*` |
@@ -29,6 +30,7 @@ parameters in 4.9a are wrong; the dissertation needs one of them corrected.
 | Dissertation | Code |
 |---|---|
 | §3.4 datasets, Table 3.6b sensors | `src/data/loaders.py`, `schema.py` |
+| AI4I 2020 static product instances | `src/ai4i_experiment.py`, `scripts/ai4i_experiment.py` (separate tabular classification; excluded from temporal NADiP) |
 | Table 3.8 / 3.13 sampling & windows | `sampling.py`, `corpus.py`, `configs/nadip.yaml::data` |
 | §3.4.3 / Table 3.9b stressors | `augmentation.py` (+ `schema.STRESSOR_ROLES`) |
 | §3.10 training stages 2-5 | `src/training/runner.py` |
