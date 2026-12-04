@@ -10,9 +10,8 @@ Nothing is invented:
 * 3W          event-classification data. No RUL. Provenance (real WELL-* / SIMULATED_*) is kept per
               series; hand-drawn instances are excluded. The Table 3.13 event segmentation (+/-200
               samples around the labelled onset) is applied here.
-* ESPset      loaded from CSV with flexible column aliases (see ESP_ALIASES). A time-to-failure
-              proxy is produced only for units that contain a labelled fault (`rul_source`
-              records this); units without a fault have has_rul=False.
+* ESPset      fault/event labels support classification only. No RUL is inferred because row order
+              is not a validated run-to-failure trajectory.
 
 A missing dataset raises `DatasetNotFound`; the corpus builder records it instead of fabricating data.
 """
@@ -274,14 +273,10 @@ def load_espset(raw_dir: Path, cfg: Optional[Dict] = None) -> List[Series]:
             else:
                 is_fault = np.zeros(len(g), dtype=bool)
                 codes = np.zeros(len(g), dtype=int)
-            idx = np.arange(len(g), dtype=np.float32)
-            if is_fault.any():
-                t_fault = float(np.flatnonzero(is_fault)[0])
-                rul = np.clip(t_fault - idx, 0, None)
-                has_rul, rul_src = True, "ttf_proxy"
-            else:
-                rul = np.full(len(g), np.nan, dtype=np.float32)
-                has_rul, rul_src = False, "none"
+            # ESPset labels identify fault states; they do not establish a
+            # run-to-failure trajectory or a validated remaining-useful-life target.
+            rul = np.full(len(g), np.nan, dtype=np.float32)
+            has_rul, rul_src = False, "none"
             health = np.where(is_fault, 2, 0).astype(np.int8)
             out.append(Series(
                 dataset="espset", unit=f"{f.stem}:{unit}", X=X, rul_raw=rul.astype(np.float32), has_rul=has_rul,
