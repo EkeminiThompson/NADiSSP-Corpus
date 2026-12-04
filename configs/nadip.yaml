@@ -98,6 +98,7 @@ training:
     lr: 1.0e-3
     temperature: 0.5
     rows_per_epoch: 4096
+    sampling_weight: {w3: 2.0}
     mask_channel_frac: 0.10
     time_warp_gamma: 0.5
     jitter_sigma: 0.01
