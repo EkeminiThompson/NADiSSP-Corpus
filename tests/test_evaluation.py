@@ -25,6 +25,14 @@ def test_validation_rows_exclude_hidden_target_labels(bundle):
     hidden_target = bundle.idx("val", domain=1, labelled=False)
     assert not np.intersect1d(rows, hidden_target).size
 
+def test_input_space_report_can_compute_per_stressor_diagnostics(bundle, cfg):
+    from src.evaluation.diagnostics import input_space_report
+
+    small_cfg = {**cfg, "evaluation": {**cfg["evaluation"], "max_samples": 12}}
+    report = input_space_report(bundle, small_cfg, splits=("train",))
+    assert "per_dataset" in report and "per_stressor" in report and "per_channel" in report
+    assert all("dataset" in item and "stressor" in item for item in report["per_stressor"])
+
 def test_mmd_and_w1_detect_shift_and_not_noise():
     rng = np.random.default_rng(0)
     A, B, C = rng.normal(size=(300, 4)), rng.normal(size=(300, 4)), rng.normal(size=(300, 4)) + 1.5
