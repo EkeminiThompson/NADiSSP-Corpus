@@ -75,7 +75,7 @@ def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int,
     t0 = time.time()
     t = train_variant(cfg, bundle, meta, v, seed, ckpt_root=resolve_path(cfg, "checkpoint_dir"), force=force, log=log)
     source_threshold = validation_threshold(t, bundle, source_only=True)
-    target_threshold = validation_threshold(t, bundle, source_only=False)
+    target_threshold = validation_threshold(t, bundle, source_only=False, target_only=True)
     rec = {
         "variant": variant_name, "seed": seed, "status": "ok", "config_fingerprint": fingerprint,
         "train_seconds": time.time() - t0, "info": t.info,
