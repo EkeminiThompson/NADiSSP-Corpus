@@ -54,17 +54,25 @@ def score_rows(out: Dict[str, np.ndarray], bundle, rows: np.ndarray, thr: float,
     }
 
 
-def validation_rows(bundle, source_only: bool = False) -> np.ndarray:
-    """Available validation labels; optionally restrict calibration to source-domain rows."""
+def validation_rows(
+    bundle, source_only: bool = False, target_only: bool = False
+) -> np.ndarray:
+    """Available validation labels, optionally restricted to one domain."""
+    if source_only and target_only:
+        raise ValueError("source_only and target_only cannot both be true")
     rows = bundle.idx("val", labelled=True)
     if source_only:
         rows = rows[bundle.domain[rows] == 0]
+    elif target_only:
+        rows = rows[bundle.domain[rows] == 1]
     return rows
 
 
-def validation_threshold(trained, bundle, source_only: bool = True) -> float:
-    """Choose a threshold on source validation by default; target labels are secondary calibration."""
-    rows = validation_rows(bundle, source_only=source_only)
+def validation_threshold(
+    trained, bundle, source_only: bool = True, target_only: bool = False
+) -> float:
+    """Calibrate on source validation by default; target-only calibration is secondary."""
+    rows = validation_rows(bundle, source_only=source_only, target_only=target_only)
     if len(rows) == 0:
         return 0.5
     out = trained.predict(bundle.X[rows], bundle.dataset[rows])
