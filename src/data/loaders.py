@@ -110,30 +110,15 @@ AI4I_MODES = ["TWF", "HDF", "PWF", "OSF", "RNF"]
 
 
 def load_ai4i(raw_dir: Path, block: int = 500) -> List[Series]:
+    """Reject AI4I from the temporal corpus; use src.ai4i_experiment for static rows."""
     p = Path(raw_dir) / "AI4I" / "ai4i2020.csv"
     if not p.exists():
         raise DatasetNotFound(f"AI4I file not found: {p}")
-    df = pd.read_csv(p).rename(columns=AI4I_RENAME)
-    if "UDI" in df.columns:
-        df = df.sort_values("UDI")
-    df = df.reset_index(drop=True)
-    modes = df[[m for m in AI4I_MODES if m in df.columns]].to_numpy()
-    code = np.zeros(len(df), dtype=np.int16)
-    for j in range(modes.shape[1]):
-        code = np.where((code == 0) & (modes[:, j] == 1), j + 1, code)
-    fail = df["Machine failure"].to_numpy(dtype=np.int8)
-    X = df[channel_names("ai4i")].to_numpy(dtype=np.float32)
-    out: List[Series] = []
-    for b, start in enumerate(range(0, len(df), block)):
-        sl = slice(start, min(len(df), start + block))
-        out.append(Series(
-            dataset="ai4i", unit=f"block{b:03d}", X=X[sl],
-            rul_raw=np.full(sl.stop - sl.start, np.nan, dtype=np.float32), has_rul=False,
-            fail=fail[sl], health=(fail[sl] * 2).astype(np.int8), event_class=code[sl],
-            meta={"pseudo_sequence": True},
-        ))
-    return out
-
+    raise DatasetNotFound(
+        "AI4I 2020 contains independent static product-instance rows, not time-series histories. "
+        "It is intentionally excluded from NADiP temporal windows; run scripts/ai4i_experiment.py "
+        "for the separate tabular classification benchmark."
+    )
 
 # --------------------------------------------------------------------------------------------- 3W
 W3_SENSORS = channel_names("w3")
