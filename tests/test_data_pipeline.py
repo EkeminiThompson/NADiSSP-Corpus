@@ -2,7 +2,7 @@ import numpy as np
 
 from src.data.preprocess import Normalizer, cap_rul
 from src.data.sampling import assign_splits, sample_w3, stratified_sample
-from src.data.schema import DATASET_ID, DATASETS, N_CHANNELS
+from src.data.schema import DATASET_ID, DATASETS, N_CHANNELS, STRESSORS
 
 
 def test_normalizer_zscore_and_iqr_clip():
@@ -87,6 +87,23 @@ def test_only_matrix_stressors_fired_per_dataset(meta):
     assert rates["ai4i"]["corrosion"] == 0 and rates["ai4i"]["wave"] == 0
     assert rates["w3"]["sabotage"] == 0 and rates["w3"]["corrosion"] == 0 and rates["w3"]["sampling"] == 0
     assert rates["espset"]["sabotage"] == 0 and rates["espset"]["wave"] == 0 and rates["espset"]["sampling"] == 0
+
+
+def test_corpus_persists_stressor_flags_for_domain_diagnostics(bundle, meta):
+    c = bundle.c
+    flags = c["flags"]
+    assert flags.shape == (len(c["X"]), len(STRESSORS))
+    source = c["domain"] == 0
+    target = c["domain"] == 1
+    assert not flags[source].any()
+
+    for name, counts in meta["datasets"].items():
+        rows = target & (c["dataset"] == DATASET_ID[name])
+        expected = np.array([counts["stressor_rates_target"][s] for s in STRESSORS])
+        if rows.any():
+            assert np.allclose(flags[rows].mean(axis=0), expected)
+        else:
+            assert np.all(expected == 0)
 
 
 def test_loaders_skip_drawn_3w_and_flag_pseudo_sequences(raw_dir):
