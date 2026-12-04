@@ -167,16 +167,17 @@ def input_space_report(bundle, cfg: Dict, splits: Tuple[str, ...] = ("train", "v
             if len(ch) == 0:
                 continue
             augmentor = NigerianAugmentor(cfg["augmentation"], seed=int(cfg.get("seed", 42)) + did * 100 + si)
-            augmented = []
-            for window in clean_raw:
+            augmented, paired_rows = [], []
+            for row, window in zip(stressor_rows, clean_raw):
                 x_aug, info = augmentor.apply(window.copy(), name, stressors=[s], force=True)
                 if s in info["applied"]:
                     augmented.append(x_aug)
+                    paired_rows.append(row)
             if len(augmented) < 8:
                 continue
             augmented_raw = np.stack(augmented)
             augmented_norm = normalizer.transform(normalizer.clip(augmented_raw))
-            source_features = _own_block(bundle, stressor_rows[:len(augmented)], name, ch)
+            source_features = _own_block(bundle, np.asarray(paired_rows, dtype=np.int64), name, ch)
             target_features = _window_features(augmented_norm[:, :, ch])
             rep["per_stressor"].append({
                 "dataset": name,
