@@ -114,6 +114,9 @@ def audit_corpus(processed_dir: Path):
         rows = dataset == d_idx
         if not rows.any():
             continue
+        source_rows = rows & (domain == 0)
+        target_rows_for_dataset = rows & (domain == 1)
+        target_parent_ids = base[target_rows_for_dataset]
         per_dataset[name] = {
             "n_rows": int(rows.sum()),
             "source_rows": int(np.sum(rows & (domain == 0))),
@@ -133,6 +136,20 @@ def audit_corpus(processed_dir: Path):
                 if np.any(rows & (split == split_id)) else None
                 for split_id, label in ((0, "train"), (1, "validation"), (2, "test"))
             },
+            "source_failure_prevalence": float(fail[source_rows].mean()) if source_rows.any() else None,
+            "source_failure_prevalence_by_split": {
+                label: float(fail[source_rows & (split == split_id)].mean())
+                if np.any(source_rows & (split == split_id)) else None
+                for split_id, label in ((0, "train"), (1, "validation"), (2, "test"))
+            },
+            "target_labelled_failure_prevalence_by_split": {
+                label: float(fail[target_rows_for_dataset & label_avail & (split == split_id)].mean())
+                if np.any(target_rows_for_dataset & label_avail & (split == split_id)) else None
+                for split_id, label in ((0, "train"), (1, "validation"), (2, "test"))
+            },
+            "target_unique_parent_count": int(len(np.unique(target_parent_ids))) if len(target_parent_ids) else 0,
+            "target_parent_reuse_count": int(len(target_parent_ids) - len(np.unique(target_parent_ids))),
+            "target_max_views_per_parent": int(np.bincount(target_parent_ids).max()) if len(target_parent_ids) else 0,
             "n_with_rul": int(np.sum(rows & has_rul)),
             "n_survival_events": int(np.sum(rows & (survival > 0))),
             "event_group_coverage": meta.get("datasets", {}).get(name, {}).get("split_event_group_counts", {}),
@@ -174,6 +191,9 @@ def audit_corpus(processed_dir: Path):
         "target_parent_mapping": {
             "n_target": int(len(target_rows)),
             "n_valid_parent_indices": int(np.sum((base[target_rows] >= 0) & (base[target_rows] < n))),
+            "n_unique_source_parents": int(len(np.unique(base[target_rows]))) if len(target_rows) else 0,
+            "n_reused_parent_views": int(len(target_rows) - len(np.unique(base[target_rows]))),
+            "max_views_per_source_parent": int(np.bincount(base[target_rows]).max()) if len(target_rows) else 0,
         },
         "survival": {
             "n_with_rul": int(has_rul.sum()),
