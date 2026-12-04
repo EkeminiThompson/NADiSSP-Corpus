@@ -173,6 +173,28 @@ def test_w3_real_format_class9_and_unlabelled_rows(tmp_path):
     assert s.meta["provenance"] == "real"
 
 
+def test_w3_sensor_gaps_are_forward_filled_without_future_backfill(tmp_path):
+    import pandas as pd
+    from src.data.loaders import load_w3, W3_SENSORS
+
+    d = tmp_path / "3W" / "dataset" / "0"
+    d.mkdir(parents=True)
+    values = np.arange(10, dtype=np.float32)
+    frame = pd.DataFrame({name: values + j for j, name in enumerate(W3_SENSORS)})
+    frame[W3_SENSORS[0]] = [np.nan, np.nan, 10.0, np.nan, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0]
+    frame[W3_SENSORS[1]] = np.nan
+    frame["class"] = 0
+    frame.to_parquet(d / "WELL-00001_20170101000000.parquet")
+
+    series = load_w3(tmp_path, half_width=200, window=2)
+    item = series[0]
+    np.testing.assert_array_equal(item.X[:, 0], [0, 0, 10, 10, 20, 21, 22, 23, 24, 25])
+    assert np.all(item.X[:, 1] == 0)
+    assert item.meta["missing_fraction_by_channel"][W3_SENSORS[0]] == 0.3
+    assert item.meta["missing_fraction_by_channel"][W3_SENSORS[1]] == 1.0
+    assert W3_SENSORS[1] in item.meta["all_missing_channels"]
+
+
 def test_published_espset_spectra_are_rejected_with_explanation(tmp_path):
     import pytest
     from src.data.loaders import load_espset, DatasetNotFound
