@@ -86,8 +86,8 @@ model:
   head_hidden: 64
   discriminator_layers: 3        # Table 3.15b: 3-layer MLP
   projector_layers: 3
-  pretrained_init: null          # path to a *compatible* checkpoint, or null. See README: Kinetics-400 weights
-  freeze_lower_fraction: 0.5     # only used when pretrained_init is set (§3.10.2)
+  pretrained_init: null          # optional shape-compatible external industrial checkpoint; Kinetics-400 is not compatible
+  freeze_lower_fraction: 0.5     # lower encoder fraction frozen during early fine-tuning after pretraining
   freeze_epochs: 5
 
 training:
