@@ -10,7 +10,7 @@ section/table to the code that implements it and lists where the document disagr
 |---|---|---|
 | Load CMAPSS FD001-4, AI4I 2020, 3W 2.0.0 (ESPset excluded, see below) | `src/data/loaders.py` | §3.4, Table 3.6b |
 | Unified 41-slot channel vector, per-dataset blocks | `src/data/schema.py` | §3.4 |
-| Stratified sampling (min cell 30; 3W >= 70% real), group-wise splits | `src/data/sampling.py`, `corpus.py` | Tables 3.8, 3.13 |
+| Stratified sampling (min cell 30; 3W >= 70% real), group-wise splits (3W uses a multi-label group-level coverage repair for event classes represented by at least three independent groups) | `src/data/sampling.py`, `corpus.py` | Tables 3.8, 3.13 |
 | Six Nigerian stressors, applied per Table 3.9b by sensor role | `src/data/augmentation.py` | §3.4.3 |
 | Stage 2 SimCLR (NT-Xent, tau 0.5, physics-informed views) | `src/training/runner.py` | §3.10 |
 | Stage 3 joint GRL domain adaptation (Ganin lambda ramp) | `src/training/runner.py` | §3.10 |
