@@ -13,9 +13,10 @@ if __name__ == "__main__":
     ap.add_argument("--output", default="results/ai4i_tabular.json")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--bootstrap", type=int, default=1000)
+    ap.add_argument("--estimators", type=int, default=500)
     args = ap.parse_args()
     result = run_ai4i_experiment(
-        Path(args.raw_dir), Path(args.output), seed=args.seed, n_bootstrap=args.bootstrap
+        Path(args.raw_dir), Path(args.output), seed=args.seed, n_bootstrap=args.bootstrap, n_estimators=args.estimators
     )
     test = result["test"]
     print(
