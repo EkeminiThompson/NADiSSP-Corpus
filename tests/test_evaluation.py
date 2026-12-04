@@ -62,6 +62,10 @@ def test_paired_test_and_effect_size():
     r = paired_comparison(a, b)
     assert r["p"] < 1e-3 and r["significant_0.05"] and r["cohens_dz"] > 5 and r["df"] == 4
     assert paired_comparison([1, 2], [1, 2])["mean_diff"] == 0
+    constant = paired_comparison([0.8, 0.8, 0.8], [0.6, 0.6, 0.6])
+    assert constant["mean_diff"] == pytest.approx(0.2)
+    assert constant["p"] == 0.0
+    assert constant["ci95_low"] == pytest.approx(0.2)
     s = summarise([1, 2, 3, 4])
     assert s["ci95_low"] < s["mean"] < s["ci95_high"]
 
