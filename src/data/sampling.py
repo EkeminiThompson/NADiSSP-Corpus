@@ -66,25 +66,16 @@ def assign_group_stratified_splits(
     if len(unique_groups) < 3:
         return np.zeros(len(groups), dtype=np.int8)
 
-    classes, class_inverse = np.unique(strata, return_inverse=True)
-    membership = np.zeros((len(unique_groups), len(classes)), dtype=bool)
+    _, class_inverse = np.unique(strata, return_inverse=True)
+    membership = np.zeros((len(unique_groups), int(class_inverse.max()) + 1), dtype=bool)
     membership[inverse, class_inverse] = True
     class_group_counts = membership.sum(axis=0)
 
     # Start with the same group-level random allocation as the ordinary splitter.
     group_split = assign_splits(unique_groups, rng, val_frac, test_frac)
-    fractions = np.asarray([1.0 - val_frac - test_frac, val_frac, test_frac])
-    raw_targets = fractions * len(unique_groups)
-    target_counts = np.maximum(1, np.floor(raw_targets).astype(int))
-    # Keep all three folds non-empty when at least three groups exist.
-    # Correct rounding without ever reducing a fold below one group.
-    while target_counts.sum() > len(unique_groups):
-        eligible = np.flatnonzero(target_counts > 1)
-        j = int(eligible[np.argmax(target_counts[eligible] - raw_targets[eligible])])
-        target_counts[j] -= 1
-    while target_counts.sum() < len(unique_groups):
-        j = int(np.argmax(raw_targets - target_counts))
-        target_counts[j] += 1
+    # Use the actual initial fold sizes from assign_splits as the balancing targets.
+    target_counts = np.bincount(group_split, minlength=3)
+    group_counts = target_counts.copy()
 
     required_classes = np.flatnonzero(class_group_counts >= 3)
     required_classes = required_classes[np.argsort(class_group_counts[required_classes])]
@@ -117,14 +108,17 @@ def assign_group_stratified_splits(
                 if breaks_coverage:
                     continue
 
-                target_pressure = group_split.tolist().count(target_split) / target_counts[target_split]
-                donor_pressure = group_split.tolist().count(donor_split) / target_counts[donor_split]
+                target_pressure = group_counts[target_split] / max(target_counts[target_split], 1)
+                donor_pressure = group_counts[donor_split] / max(target_counts[donor_split], 1)
                 rarity_cost = float(np.sum(1.0 / class_group_counts[other_required]))
                 candidates.append((target_pressure - donor_pressure + rarity_cost, int(group_idx)))
 
             if candidates:
                 _, chosen = min(candidates)
+                donor_split = int(group_split[chosen])
                 group_split[chosen] = target_split
+                group_counts[donor_split] -= 1
+                group_counts[target_split] += 1
 
     return group_split[inverse].astype(np.int8)
 
