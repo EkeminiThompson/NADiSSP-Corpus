@@ -21,17 +21,23 @@ if __name__ == "__main__":
     ap.add_argument("--seeds", type=int, default=None)
     a = ap.parse_args()
     common = (["--config", a.config] if a.config else []) + [x for o in a.overrides for x in ("--set", o)]
-    steps = [("prepare_corpus.py", common + (["--raw-dir", a.raw_dir] if a.raw_dir else [])),
-             ("run_ablation.py", common + (["--seeds", str(a.seeds)] if a.seeds else [])),
-             ("evaluate.py", common), ("run_economics.py", common), ("deployment_sim.py", common), ("make_figures.py", common)]
     from src.config import load_config, resolve_path
     from src.data.espset_spectral import has_published_files
-    raw = a.raw_dir or resolve_path(load_config(a.config, a.overrides), "raw_dir")
+    cfg = load_config(a.config, a.overrides)
+    raw = a.raw_dir or resolve_path(cfg, "raw_dir")
+    processed = resolve_path(cfg, "processed_dir")
+    steps = [
+        ("prepare_corpus.py", common + (["--raw-dir", a.raw_dir] if a.raw_dir else [])),
+        ("audit_corpus.py", ["--processed-dir", str(processed)]),
+        ("run_ablation.py", common + (["--seeds", str(a.seeds)] if a.seeds else [])),
+        ("evaluate.py", common), ("run_economics.py", common),
+        ("deployment_sim.py", common), ("make_figures.py", common),
+    ]
     ai4i_path = Path(raw) / "AI4I" / "ai4i2020.csv"
     if ai4i_path.exists():
-        steps.insert(1, ("ai4i_experiment.py", ["--raw-dir", str(raw)]))
+        steps.insert(2, ("ai4i_experiment.py", ["--raw-dir", str(raw)]))
     if has_published_files(raw):                     # separate frequency-domain experiment, only if the files exist
-        steps.insert(1, ("espset_experiment.py", common + (["--raw-dir", a.raw_dir] if a.raw_dir else [])
+        steps.insert(2, ("espset_experiment.py", common + (["--raw-dir", a.raw_dir] if a.raw_dir else [])
                          + (["--seeds", str(a.seeds)] if a.seeds else [])))
     for script, args in steps:
         print(f"\n########## {script}", flush=True)
