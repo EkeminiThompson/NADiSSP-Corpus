@@ -162,12 +162,20 @@ class WeibullPHHead(nn.Module):
         return -ll.mean()
 
     def cox_partial_nll(self, t: torch.Tensor, event: torch.Tensor, z: torch.Tensor) -> torch.Tensor:
+        """Breslow-tie Cox partial negative log-likelihood with right-censored rows."""
         r = self.risk(z)
-        order = torch.argsort(t, descending=True)
-        r_s, e_s = r[order], event[order]
-        log_risk_set = torch.logcumsumexp(r_s, dim=0)
-        n_ev = e_s.sum().clamp(min=1.0)
-        return -((r_s - log_risk_set) * e_s).sum() / n_ev
+        observed_times = torch.unique(t[event > 0], sorted=True, return_inverse=False)
+        if observed_times.numel() == 0:
+            return r.sum() * 0.0
+        log_likelihood = r.sum() * 0.0
+        n_events = event.sum().clamp(min=1.0)
+        for time in observed_times:
+            at_time = (t == time) & (event > 0)
+            at_risk = t >= time
+            d = event[at_time].sum()
+            log_denominator = torch.logsumexp(r[at_risk], dim=0)
+            log_likelihood = log_likelihood + r[at_time].sum() - d * log_denominator
+        return -log_likelihood / n_events
 
     @torch.no_grad()
     def rul_median(self, z: torch.Tensor) -> torch.Tensor:
