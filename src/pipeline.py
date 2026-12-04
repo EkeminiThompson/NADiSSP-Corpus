@@ -115,8 +115,11 @@ def aggregate(runs: Dict[str, List[Dict]]) -> Dict:
     def by_seed(name, metric, scope):
         result = {}
         for r in runs.get(name, []):
-            if r.get("status") == "ok":
-                result[r["seed"]] = r["test"].get(scope, {}).get(metric, np.nan)
+            if r.get("status") != "ok":
+                continue
+            test = r["test"]
+            values = test["overall"] if scope == "overall" else test.get("by_domain", {}).get(scope, {})
+            result[r["seed"]] = values.get(metric, np.nan)
         return result
 
     for ref in ("full_nadip", "source_only_transformer"):
