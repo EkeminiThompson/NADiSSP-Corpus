@@ -12,6 +12,7 @@ import torch
 import torch.nn as nn
 
 from ..evaluation.features import window_features
+from ..models.nadip import masked_mse
 from .data import Bundle
 from .variants import Variant
 
@@ -85,7 +86,7 @@ class LSTMBaseline:
                 m = b.has_rul[r].to(DEVICE)
                 l = nn.functional.binary_cross_entropy_with_logits(fail_p, b.fail[r].to(DEVICE))
                 if m.any():
-                    l = l + (((rul_p - b.rul[r].to(DEVICE)) / self.cap) ** 2)[m].mean()
+                    l = l + masked_mse(rul_p / self.cap, b.rul[r].to(DEVICE) / self.cap, m)
                 opt.zero_grad(); l.backward(); opt.step()
         return self
 
