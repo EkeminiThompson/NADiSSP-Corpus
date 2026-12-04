@@ -105,6 +105,18 @@ def _batches(idx: np.ndarray, bs: int, rng: np.random.Generator, drop_last: bool
         yield b
 
 
+def _known_rul_event_indicator(rul: torch.Tensor) -> torch.Tensor:
+    """Binary event indicator for exact CMAPSS residual-life targets.
+
+    Every retained CMAPSS RUL target is an observed residual time to failure:
+    run-to-failure histories provide the training targets and the official
+    RUL files provide exact targets for truncated test trajectories. The
+    three-class event_class field is a health/stratification label, not a
+    survival censoring indicator.
+    """
+    return torch.ones_like(rul)
+
+
 def _task_losses(model: NADIP, out: Dict, bundle: Bundle, rows: np.ndarray, use_weibull: bool, lam_surv: float):
     t = torch.from_numpy(rows)
     scale = model.rul_scale
@@ -116,8 +128,8 @@ def _task_losses(model: NADIP, out: Dict, bundle: Bundle, rows: np.ndarray, use_
     l_cls = masked_bce(out["fail_logit"], fail, ones)
     l_surv = out["z"].sum() * 0.0
     if use_weibull and m_rul.any():
-        ev = bundle.event[t].to(DEVICE)
-        l_surv = lam_surv * model.weibull.nll(rul[m_rul].clamp(min=1.0), ev[m_rul], out["z"][m_rul])
+        ev = _known_rul_event_indicator(rul[m_rul])
+        l_surv = lam_surv * model.weibull.nll(rul[m_rul].clamp(min=1.0), ev, out["z"][m_rul])
     return l_rul, l_cls, l_surv
 
 
@@ -266,7 +278,8 @@ def stage4_weibull(model: NADIP, bundle: Bundle, cfg: Dict, rows_s: np.ndarray, 
         z_tr = predict(model, bundle.X[torch.from_numpy(tr)], True)["z"]
         z_va = predict(model, bundle.X[torch.from_numpy(va)], True)["z"] if len(va) else None
     z_tr = torch.from_numpy(z_tr).to(DEVICE)
-    t_tr, e_tr = bundle.rul[torch.from_numpy(tr)].to(DEVICE), bundle.event[torch.from_numpy(tr)].to(DEVICE)
+    t_tr = bundle.rul[torch.from_numpy(tr)].to(DEVICE)
+    e_tr = _known_rul_event_indicator(t_tr)
     params = list(model.weibull.parameters())
     opt = torch.optim.Adam(params, lr=c["lr"])
     loss_fn = model.weibull.nll if c["loss"] == "weibull" else (lambda t, e, z: model.weibull.cox_partial_nll(t, e, z))
@@ -281,7 +294,7 @@ def stage4_weibull(model: NADIP, bundle: Bundle, cfg: Dict, rows_s: np.ndarray, 
         if z_va is not None:
             with torch.no_grad():
                 tv = bundle.rul[torch.from_numpy(va)].to(DEVICE).clamp(min=1.0)
-                ev = bundle.event[torch.from_numpy(va)].to(DEVICE)
+                ev = _known_rul_event_indicator(tv)
                 rec["val_nll"] = float(model.weibull.nll(tv, ev, torch.from_numpy(z_va).to(DEVICE)).item())
         hist.append(rec)
     return hist
