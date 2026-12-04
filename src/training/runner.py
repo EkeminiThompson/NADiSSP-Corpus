@@ -163,8 +163,8 @@ def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t
             sel = order[i:i + bs]
             if len(sel) < 4:
                 continue
-            xa = standard_augment(bundle.X[torch.from_numpy(rows[sel])], c)
-            xb = standard_augment(vb[sel], c)
+            xa = standard_augment(bundle.X[torch.from_numpy(rows[sel])], c, bundle.dataset[rows[sel]])
+            xb = standard_augment(vb[sel], c, bundle.dataset[rows[sel]])
             za = model(xa.to(DEVICE))["proj"]; zb = model(xb.to(DEVICE))["proj"]
             loss = nt_xent_loss(za, zb, c["temperature"])
             opt.zero_grad(); loss.backward(); opt.step()
@@ -225,8 +225,9 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
             if use_target and variant.use_simclr and vb_cache is not None:
                 sel = rng.choice(len(vb_cache[0]), size=min(len(b_s), len(vb_cache[0])), replace=False)
                 sc = cfg["training"]["stage2_simclr"]
-                xa = standard_augment(bundle.X[torch.from_numpy(vb_cache[0][sel])], sc).to(DEVICE)
-                xb = standard_augment(vb_cache[1][sel], sc).to(DEVICE)
+                rows_con = vb_cache[0][sel]
+                xa = standard_augment(bundle.X[torch.from_numpy(rows_con)], sc, bundle.dataset[rows_con]).to(DEVICE)
+                xb = standard_augment(vb_cache[1][sel], sc, bundle.dataset[rows_con]).to(DEVICE)
                 l_con = nt_xent_loss(model(xa)["proj"], model(xb)["proj"], sc["temperature"])
                 loss = loss + c["lambda_c"] * l_con
             opt.zero_grad(); opt_d.zero_grad()
