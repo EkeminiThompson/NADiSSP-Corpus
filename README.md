@@ -104,15 +104,15 @@ Rows whose `class` is `<NA>` are unlabelled: they break the sequence into contig
 
 ```bash
 pip install -r requirements.txt
-python scripts/prepare_corpus.py --set paths.processed_dir=data/processed_candidate  # preserve existing processed corpus
-python scripts/audit_corpus.py --processed-dir data/processed_candidate  # integrity/leakage audit
+python scripts/prepare_corpus.py --set paths.processed_dir=data/processed_candidate_v2  # preserve existing processed corpus
+python scripts/audit_corpus.py --processed-dir data/processed_candidate_v2  # integrity/leakage audit
 python scripts/ai4i_experiment.py           # separate AI4I static-tabular benchmark
-python scripts/run_ablation.py --seeds 10 --set paths.processed_dir=data/processed_candidate  # all variants x 10 seeds
-python scripts/evaluate.py --set paths.processed_dir=data/processed_candidate  # diagnostics, SHAP, statistics
+python scripts/run_ablation.py --seeds 10 --set paths.processed_dir=data/processed_candidate_v2  # all variants x 10 seeds
+python scripts/evaluate.py --set paths.processed_dir=data/processed_candidate_v2  # diagnostics, SHAP, statistics
 python scripts/run_economics.py             # mean target AUPRC + seed-uncertainty scenarios
-python scripts/deployment_sim.py --set paths.processed_dir=data/processed_candidate  # target-only packet loss, outage, ONNX, host latency
+python scripts/deployment_sim.py --set paths.processed_dir=data/processed_candidate_v2  # target-only packet loss, outage, ONNX, host latency
 python scripts/make_figures.py
-python scripts/run_all.py --set paths.processed_dir=data/processed_candidate --seeds 10  # build, audit, experiments; preserves old corpus
+python scripts/run_all.py --set paths.processed_dir=data/processed_candidate_v2 --seeds 10  # build, audit, experiments; preserves old corpus
 python scripts/run_all.py --config configs/smoke.yaml --raw-dir <fixtures>   # plumbing check only
 python -m pytest -q tests                   # complete synthetic-fixture regression suite
 ```
