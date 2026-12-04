@@ -72,7 +72,7 @@ def evaluate(trained, bundle, split: str = "test", threshold: Optional[float] = 
     """Overall, per-domain and per-dataset scores on split. Threshold uses available validation labels only."""
     if threshold is None:
         threshold = validation_threshold(trained, bundle)
-    rows = bundle.idx(split)
+    rows = bundle.idx(split, labelled=True if split == "val" else None)
     out = trained.predict(bundle.X[rows], bundle.dataset[rows])
     res: Dict = {"split": split, "threshold": threshold, "overall": score_rows(out, bundle, rows, threshold),
                  "by_domain": {}, "by_dataset": {}, "by_dataset_domain": {}}
