@@ -19,9 +19,9 @@ from .training.runner import Trained, train_variant
 from .training.variants import ABLATIONS, TABLE_4_3, VARIANTS
 
 
-def config_fingerprint(cfg: Dict) -> str:
-    """Stable identifier so changed configs cannot silently reuse old results."""
-    payload = json.dumps(cfg, sort_keys=True, separators=(",", ":"), default=str)
+def config_fingerprint(cfg: Dict, meta: Optional[Dict] = None) -> str:
+    """Stable identifier so changed configs or corpus metadata cannot silently reuse old results."""
+    payload = json.dumps({"config": cfg, "corpus_meta": meta}, sort_keys=True, separators=(",", ":"), default=str)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
@@ -49,7 +49,7 @@ def run_one(cfg: Dict, bundle: Bundle, meta: Dict, variant_name: str, seed: int,
     """Train + evaluate one (variant, seed). Result JSON is cached under results/runs/."""
     res_dir = resolve_path(cfg, "results_dir") / "runs" / variant_name
     path = res_dir / f"seed{seed}.json"
-    fingerprint = config_fingerprint(cfg)
+    fingerprint = config_fingerprint(cfg, meta)
     if path.exists() and not force:
         cached = json.load(open(path))
         if cached.get("config_fingerprint") == fingerprint:
