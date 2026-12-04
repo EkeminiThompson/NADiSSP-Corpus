@@ -203,6 +203,30 @@ def test_w3_sensor_gaps_are_forward_filled_without_future_backfill(tmp_path):
     assert W3_SENSORS[1] in item.meta["all_missing_channels"]
 
 
+def test_w3_interior_unlabelled_intervals_are_not_treated_as_normal(tmp_path):
+    import pandas as pd
+    from src.data.loaders import load_w3
+    from src.data.schema import channel_names
+
+    d = tmp_path / "3W" / "dataset" / "9"
+    d.mkdir(parents=True)
+    n = 300
+    values = np.arange(n, dtype=np.float32)
+    frame = pd.DataFrame({name: values for name in channel_names("w3")})
+    cls = np.zeros(n, dtype=float)
+    cls[220:] = 9
+    cls[130:150] = np.nan
+    frame["class"] = pd.array(cls, dtype="Int16")
+    frame.to_parquet(d / "WELL-00002_20170101000000.parquet")
+
+    series = load_w3(tmp_path, half_width=200, window=50)
+    assert len(series) == 2
+    assert series[0].unit == series[1].unit == "real:WELL-00002"
+    assert series[0].X[:, 0].max() < 130
+    assert series[1].X[:, 0].min() >= 150
+    assert series[1].fail.max() == 1
+
+
 def test_published_espset_spectra_are_rejected_with_explanation(tmp_path):
     import pytest
     from src.data.loaders import load_espset, DatasetNotFound
