@@ -162,9 +162,13 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
     )
     batch_size = int(cfg["training"]["batch_size"])
     rows_per_epoch = min(len(rows_source), int(c.get("rows_per_epoch", 4096)))
-    weights = np.ones(len(rows_source), dtype=np.float64)
+    # Inverse group-size weights stop long recordings / large wells dominating pretraining.
+    dataset_ids = bundle.dataset[rows_source]
+    group_keys = np.asarray([f"{int(d)}:{g}" for d, g in zip(dataset_ids, bundle.group[rows_source])])
+    _, group_inverse, group_counts = np.unique(group_keys, return_inverse=True, return_counts=True)
+    weights = 1.0 / group_counts[group_inverse].astype(np.float64)
     for name, weight in (c.get("sampling_weight") or {}).items():
-        weights[bundle.dataset[rows_source] == DATASET_ID[name]] = float(weight)
+        weights[dataset_ids == DATASET_ID[name]] *= float(weight)
     weights /= weights.sum()
     history = []
     for epoch in range(int(c["epochs"])):
