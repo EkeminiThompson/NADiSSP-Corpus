@@ -10,7 +10,7 @@ import _boot  # noqa: F401
 from src.config import add_common_args, load_config, resolve_path
 from src.evaluation.diagnostics import domain_report, input_space_report, tsne_embed
 from src.evaluation.explain import ensemble_shap
-from src.evaluation.metrics import evaluate, validation_threshold
+from src.evaluation.metrics import evaluate, validation_threshold, validation_rows
 from src.evaluation.stats import summarise
 from src.pipeline import dump, get_bundle, seeds_for
 from src.training.runner import train_variant
@@ -107,6 +107,8 @@ if __name__ == "__main__":
                 "primary": "source-validation-only",
                 "secondary": "target-validation-only using retained target labels",
                 "target_label_fraction": float(cfg["data"].get("target_label_fraction", 0.0)),
+                "n_source_validation_labels": int(len(validation_rows(bundle, source_only=True))),
+                "n_target_validation_labels": int(len(validation_rows(bundle, target_only=True))),
             },
             "embedding_shift": embedding_summary,
         },
