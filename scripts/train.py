@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Train one variant with checkpointing; optionally restrict reporting to validation data."""
+"""Train one variant with checkpointing; test-set evaluation is explicit opt-in."""
 import argparse
 import _boot  # noqa: F401
 from src.config import add_common_args, load_config
@@ -13,16 +13,16 @@ if __name__ == "__main__":
     ap.add_argument("--seeds", type=int, default=1)
     ap.add_argument("--force", action="store_true")
     ap.add_argument(
-        "--training-only",
+        "--evaluate-test",
         action="store_true",
-        help="train and report validation metrics only; never evaluate the held-out test split",
+        help="explicitly evaluate the held-out test split (use only after protocol and model choices are frozen)",
     )
     a = ap.parse_args()
     cfg = load_config(a.config, a.overrides)
     bundle, meta = get_bundle(cfg)
     for s in seeds_for(cfg, a.seeds):
-        rec = run_one(cfg, bundle, meta, a.variant, s, a.force, evaluate_test=not a.training_only)
-        if a.training_only:
+        rec = run_one(cfg, bundle, meta, a.variant, s, a.force, evaluate_test=a.evaluate_test)
+        if not a.evaluate_test:
             o = rec.get("val", {}).get("overall", {})
             print(
                 f"{a.variant} seed {s}: {rec['status']}  "
