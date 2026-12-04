@@ -13,16 +13,18 @@ NADiP instead uses self-supervised representation learning over the industrial t
 
 This is cross-dataset industrial representation pretraining, not Nigerian field-data pretraining. The Nigerian-relevant target conditions in the current corpus are simulated stressor views of benchmark windows, not observations collected from Nigerian facilities.
 
-## Stage 1: source-only pretraining
+## Stage 1: hybrid source-only pretraining
 
 For each seed and model variant with `use_pretrained=true`:
 
 1. Select only rows where `split=train` and `domain=source`, optionally restricted by the variant's dataset selection.
 2. Do not use fault labels, RUL targets, survival events, validation rows, target-domain rows or held-out test rows.
-3. Draw two independently augmented views of each selected source window. The augmentations are channel masking, smooth time warping and small active-channel jitter.
-4. Encode both views with the NADiP temporal Transformer and projection head.
-5. Minimise NT-Xent/SimCLR loss (default temperature 0.5) using Adam.
-6. Save the encoder and projection-head state as `stage1_industrial_pretrain.pt`.
+3. Draw two independently augmented views of each selected source window for contrastive learning.
+4. Independently mask complete time steps and sensor channels in the original source window.
+5. Encode the masked window into per-time-step representations and reconstruct the original sensor values with a reconstruction head.
+6. Minimise the weighted sum of NT-Xent/SimCLR and masked reconstruction MSE (default temperature 0.5 and reconstruction weight 1.0) using Adam.
+7. Compute reconstruction loss only over deliberately masked, finite sensor values; no task labels or target information are used.
+8. Save the encoder, projection head and reconstruction head state as `stage1_industrial_pretrain.pt`.
 
 The stage is configured by `training.stage1_industrial_pretrain`. Sampling is weighted inversely by the number of windows in each dataset-namespaced physical group, so long recordings and large wells do not dominate simply by contributing more windows; a further 2x dataset weight is applied to Petrobras 3W to reduce domination by the larger CMAPSS source pool. The default reference profile uses 50 epochs and up to 4,096 source windows per epoch. These values are protocol settings, not evidence of convergence; inspect loss curves and perform a compute-budget pilot before the full multi-seed run.
 
@@ -42,8 +44,8 @@ Use matched seeds and identical source/target splits. The held-out test split re
 
 ## Reproducibility and interpretation
 
-- Checkpoint and result fingerprints include protocol version `nadip-industrial-pretraining-v8`.
-- Record seed, source datasets, source-training row count, epochs, rows per epoch, temperature, augmentations, optimiser and loss history.
+- Checkpoint and result fingerprints include protocol version `nadip-hybrid-masked-heterogeneous-v9`.
+- Record seed, source datasets, source-training row count, epochs, rows per epoch, temperature, mask ratios, reconstruction weight, augmentations, optimiser and each loss history.
 - Report source and target-domain performance separately, along with independent physical-group counts and the number of failure-positive groups.
 - A seed-level confidence interval is not an asset-population confidence interval. The small number of independent real 3W failure-positive wells remains a material limitation.
 - Do not describe the simulated target domain as Nigerian field validation. Field validation requires independently collected and appropriately approved Nigerian operational telemetry.
