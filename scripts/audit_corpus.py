@@ -145,8 +145,10 @@ def audit_corpus(processed_dir: Path):
         label: int(np.sum(split == split_id))
         for split_id, label in ((0, "train"), (1, "validation"), (2, "test"))
     }
+    target_flags = flags[domain == 1]
     stressor_rates = {
-        name: float(flags[:, i].mean()) if flags.ndim == 2 and flags.shape[1] > i else None
+        name: float(target_flags[:, i].mean())
+        if target_flags.ndim == 2 and target_flags.shape[1] > i and len(target_flags) else None
         for i, name in enumerate(STRESSORS)
     }
     if meta.get("shortfalls"):
@@ -179,7 +181,7 @@ def audit_corpus(processed_dir: Path):
             "n_censored_with_rul": int(np.sum(has_rul & (survival == 0))),
             "n_without_rul": int((~has_rul).sum()),
         },
-        "stressor_rates": stressor_rates,
+        "target_stressor_rates": stressor_rates,
         "datasets": per_dataset,
         "errors": errors,
         "warnings": warnings,
