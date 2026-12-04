@@ -176,6 +176,16 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         requested_target = int(
             target_counts.get(name, requested_source)
         )
+        frequency_flags = [
+            str(ser.meta.get("axis", "")).lower() == "frequency"
+            for ser in series_list
+        ]
+        if any(frequency_flags) and not all(frequency_flags):
+            raise ValueError(
+                f"{name} mixes frequency-domain and non-frequency series; "
+                "separate modalities before corpus construction."
+            )
+        frequency_domain = bool(frequency_flags) and all(frequency_flags)
 
         blk = _build_domain_block(
             series_list,
@@ -248,9 +258,9 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "base": np.full(n, -1, dtype=np.int64),
         })
 
-        # Preserve the existing target sampling behaviour.
-        # Actual target count cannot exceed available source windows.
-        n_tgt = min(requested_target, n)
+        # Frequency bins are not time samples. Until frequency-domain views and
+        # stressors are implemented and validated, do not fabricate a target domain.
+        n_tgt = 0 if frequency_domain else min(requested_target, n)
 
         tgt_idx = rng.choice(
             n,
@@ -361,6 +371,10 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "n_target": int(n_tgt),
             "requested_source": requested_source,
             "requested_target": requested_target,
+            "input_axis": "frequency" if frequency_domain else "time_or_record",
+            "target_domain_policy": (
+                "disabled_no_time_axis" if frequency_domain else "augmented"
+            ),
             "stressor_rates_target": rates,
             "real_fraction_source": real_frac,
             "channels": [
