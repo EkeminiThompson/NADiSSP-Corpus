@@ -1,7 +1,4 @@
-"""Prognostic metrics (Table 3.19): AUPRC, RUL RMSE, F1, evaluated per split / domain / dataset.
-
-The F1 operating threshold is chosen on the VALIDATION split (never on test), then frozen.
-"""
+"""Prognostic metrics with group-clustered uncertainty for dependent windows."""
 
 from __future__ import annotations
 
@@ -16,7 +13,7 @@ from ..data.schema import DATASETS, DATASET_ID
 def auprc(y: np.ndarray, p: np.ndarray) -> float:
     y = np.asarray(y)
     if len(y) == 0 or y.min() == y.max():
-        return float("nan")                                   # undefined without both classes -- never reported as 0
+        return float("nan")
     return float(average_precision_score(y, p))
 
 
@@ -41,22 +38,71 @@ def rul_rmse(y: np.ndarray, pred: np.ndarray, mask: np.ndarray) -> float:
     return float(np.sqrt(np.mean((np.asarray(y)[m] - np.asarray(pred)[m]) ** 2)))
 
 
-def score_rows(out: Dict[str, np.ndarray], bundle, rows: np.ndarray, thr: float, key_rul: str = "rul") -> Dict:
+def cluster_bootstrap_ci(
+    y: np.ndarray, p: np.ndarray, rul: np.ndarray, rul_pred: np.ndarray,
+    has_rul: np.ndarray, groups: np.ndarray, threshold: float,
+    n_boot: int = 500, seed: int = 42,
+) -> Dict:
+    """Percentile CIs from resampling whole independent groups, never individual windows."""
+    groups = np.asarray(groups).astype(str)
+    unique = np.unique(groups)
+    if len(unique) < 2 or n_boot < 1:
+        return {"n_groups": int(len(unique)), "n_boot": 0, "note": "at least two groups required"}
+    members = [np.flatnonzero(groups == g) for g in unique]
+    rng = np.random.default_rng(seed)
+    vals = {"auprc": [], "f1": [], "rul_rmse": []}
+    for _ in range(n_boot):
+        chosen = rng.integers(0, len(members), size=len(members))
+        ix = np.concatenate([members[i] for i in chosen])
+        yy, pp = y[ix], p[ix]
+        a = auprc(yy, pp)
+        f = f1_at(yy, pp, threshold)
+        rr = rul_rmse(rul[ix], rul_pred[ix], has_rul[ix])
+        if np.isfinite(a):
+            vals["auprc"].append(a)
+        if np.isfinite(f):
+            vals["f1"].append(f)
+        if np.isfinite(rr):
+            vals["rul_rmse"].append(rr)
+    result = {"n_groups": int(len(unique)), "n_boot": int(n_boot), "method": "percentile_group_cluster_bootstrap"}
+    for key, samples in vals.items():
+        if samples:
+            result[key] = {
+                "valid_replicates": len(samples),
+                "ci95_low": float(np.quantile(samples, 0.025)),
+                "ci95_high": float(np.quantile(samples, 0.975)),
+            }
+        else:
+            result[key] = {"valid_replicates": 0, "ci95_low": float("nan"), "ci95_high": float("nan")}
+    return result
+
+
+def score_rows(
+    out: Dict[str, np.ndarray], bundle, rows: np.ndarray, thr: float,
+    key_rul: str = "rul", bootstrap_reps: int = 0, bootstrap_seed: int = 42,
+) -> Dict:
     y = bundle.fail[rows].numpy()
     has = bundle.has_rul[rows].numpy()
-    return {
+    rul = bundle.rul[rows].numpy()
+    groups = np.asarray(bundle.group[rows]).astype(str)
+    result = {
         "n": int(len(rows)),
+        "n_groups": int(len(np.unique(groups))),
         "fail_prevalence": float(y.mean()) if len(y) else float("nan"),
         "auprc": auprc(y, out["fail_prob"]),
         "f1": f1_at(y, out["fail_prob"], thr),
-        "rul_rmse": rul_rmse(bundle.rul[rows].numpy(), out[key_rul], has),
+        "rul_rmse": rul_rmse(rul, out[key_rul], has),
         "n_with_rul": int(has.sum()),
     }
+    if bootstrap_reps:
+        result["group_cluster_bootstrap"] = cluster_bootstrap_ci(
+            y, out["fail_prob"], rul, out[key_rul], has, groups, thr,
+            n_boot=bootstrap_reps, seed=bootstrap_seed,
+        )
+    return result
 
 
-def validation_rows(
-    bundle, source_only: bool = False, target_only: bool = False
-) -> np.ndarray:
+def validation_rows(bundle, source_only: bool = False, target_only: bool = False) -> np.ndarray:
     """Available validation labels, optionally restricted to one domain."""
     if source_only and target_only:
         raise ValueError("source_only and target_only cannot both be true")
@@ -68,9 +114,7 @@ def validation_rows(
     return rows
 
 
-def validation_threshold(
-    trained, bundle, source_only: bool = True, target_only: bool = False
-) -> float:
+def validation_threshold(trained, bundle, source_only: bool = True, target_only: bool = False) -> float:
     """Calibrate on source validation by default; target-only calibration is secondary."""
     rows = validation_rows(bundle, source_only=source_only, target_only=target_only)
     if len(rows) == 0:
@@ -79,32 +123,50 @@ def validation_threshold(
     return best_f1_threshold(bundle.fail[rows].numpy(), out["fail_prob"])
 
 
-def evaluate(trained, bundle, split: str = "test", threshold: Optional[float] = None) -> Dict:
-    """Overall, per-domain and per-dataset scores. Default threshold is calibrated on source validation only."""
+def evaluate(trained, bundle, split: str = "test", threshold: Optional[float] = None,
+             bootstrap_reps: int = 500, bootstrap_seed: int = 42) -> Dict:
+    """Report group counts and cluster-bootstrap CIs; threshold is frozen from source validation."""
     if threshold is None:
         threshold = validation_threshold(trained, bundle)
     rows = bundle.idx(split, labelled=True if split == "val" else None)
     out = trained.predict(bundle.X[rows], bundle.dataset[rows])
-    res: Dict = {"split": split, "threshold": threshold, "overall": score_rows(out, bundle, rows, threshold),
-                 "by_domain": {}, "by_dataset": {}, "by_dataset_domain": {}}
+
+    def score(selected_rows, selected_out, seed_offset=0):
+        return score_rows(selected_out, bundle, selected_rows, threshold,
+                          bootstrap_reps=bootstrap_reps,
+                          bootstrap_seed=bootstrap_seed + seed_offset)
+
+    res: Dict = {
+        "split": split, "threshold": threshold,
+        "overall": score(rows, out),
+        "by_domain": {}, "by_dataset": {}, "by_dataset_domain": {}, "by_provenance": {},
+    }
     for dom, nm in ((0, "source"), (1, "target")):
         m = bundle.domain[rows] == dom
         if m.any():
             sub = {k: v[m] for k, v in out.items() if hasattr(v, "__len__") and len(v) == len(rows)}
-            res["by_domain"][nm] = score_rows(sub, bundle, rows[m], threshold)
+            res["by_domain"][nm] = score(rows[m], sub, 10 + dom)
     for d in DATASETS:
         m = bundle.dataset[rows] == DATASET_ID[d]
         if m.any():
             sub = {k: v[m] for k, v in out.items() if hasattr(v, "__len__") and len(v) == len(rows)}
-            res["by_dataset"][d] = score_rows(sub, bundle, rows[m], threshold)
-    for d in DATASETS:
+            res["by_dataset"][d] = score(rows[m], sub, 20 + DATASET_ID[d])
         res["by_dataset_domain"][d] = {}
         for dom, nm in ((0, "source"), (1, "target")):
-            m = (bundle.dataset[rows] == DATASET_ID[d]) & (bundle.domain[rows] == dom)
-            if m.any():
-                sub = {k: v[m] for k, v in out.items() if hasattr(v, "__len__") and len(v) == len(rows)}
-                res["by_dataset_domain"][d][nm] = score_rows(sub, bundle, rows[m], threshold)
-    if "transformer_rul" in out:                              # contribution of the XGBoost ensemble stage
-        res["transformer_only"] = score_rows({"rul": out["transformer_rul"], "fail_prob": out["transformer_fail_prob"]},
-                                             bundle, rows, threshold)
+            md = (bundle.dataset[rows] == DATASET_ID[d]) & (bundle.domain[rows] == dom)
+            if md.any():
+                sub = {k: v[md] for k, v in out.items() if hasattr(v, "__len__") and len(v) == len(rows)}
+                res["by_dataset_domain"][d][nm] = score(rows[md], sub, 30 + 2 * DATASET_ID[d] + dom)
+    # 3W real and simulated groups are distinct evidence strata, never silently pooled.
+    w3 = (bundle.dataset[rows] == DATASET_ID["w3"])
+    for prefix, name in (("real:", "real"), ("simulated:", "simulated")):
+        mp = w3 & np.array([str(g).startswith(prefix) for g in bundle.group[rows]])
+        if mp.any():
+            sub = {k: v[mp] for k, v in out.items() if hasattr(v, "__len__") and len(v) == len(rows)}
+            res["by_provenance"][name] = score(rows[mp], sub, 50 + (0 if name == "real" else 1))
+    if "transformer_rul" in out:
+        res["transformer_only"] = score_rows(
+            {"rul": out["transformer_rul"], "fail_prob": out["transformer_fail_prob"]},
+            bundle, rows, threshold,
+        )
     return res
