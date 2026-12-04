@@ -509,12 +509,10 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         )
 
         if len(rows_fit) == 0:
-            rows_fit = np.flatnonzero(
-                corpus["dataset"] == DATASET_ID[d]
+            raise ValueError(
+                f"{d}: no source-domain training rows are available for normalisation; "
+                "refusing to fit statistics on validation/test data."
             )
-
-        if len(rows_fit) == 0:
-            continue
 
         sub = X[rows_fit][:, :, o:o + nch]
 
