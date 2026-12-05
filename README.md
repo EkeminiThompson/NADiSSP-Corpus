@@ -43,6 +43,35 @@ RUL RMSE is evaluated on the valid CMAPSS RUL subset only. 3W does not provide R
 The earlier across-seed paired confidence intervals include zero for all three full-NADIP versus source-only comparisons. These across-seed intervals and the conditional within-seed group-bootstrap intervals answer different uncertainty questions. Taken together, the evidence is exploratory and **does not establish uniform superiority**. The comparison also changes multiple framework components; it is not a component-isolating causal ablation.
 
 
+### Ten-seed paired confirmatory evaluation
+
+`scripts/run_ten_seed_evaluation.py` evaluates full NADIP against the source-only Transformer on identical explicit seed IDs. It uses the existing configured checkpoint root and the same configuration/corpus fingerprint as training, so completed stages can be resumed. Per-seed outputs are written to a separate directory; the existing exploratory and paired-bootstrap artifacts are not overwritten.
+
+The primary fault-classification threshold is selected on source-validation labels and frozen before held-out test evaluation. Target-test labels are not used for threshold selection. The aggregate reports matched-seed paired comparisons for overall and target-domain AUPRC, F1, and RUL RMSE. Positive effects in `paired_effects_favouring_full_nadip` favour full NADIP; for RUL RMSE this is source-only RMSE minus full NADIP RMSE.
+
+Check progress without training:
+
+    python scripts/run_ten_seed_evaluation.py \
+      --config configs/mac_cpu_experiment.yaml \
+      --seeds 42 43 44 45 46 47 48 49 50 51 \
+      --status-only \
+      --set paths.processed_dir=data/processed_candidate_v5 \
+      --set paths.results_dir=results/nadip_mac_cpu_multiseed \
+      --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed \
+      --output-dir results/nadip_mac_cpu_multiseed/ten_seed_confirmatory_20261205
+
+Run or resume the evaluation:
+
+    python scripts/run_ten_seed_evaluation.py \
+      --config configs/mac_cpu_experiment.yaml \
+      --seeds 42 43 44 45 46 47 48 49 50 51 \
+      --set paths.processed_dir=data/processed_candidate_v5 \
+      --set paths.results_dir=results/nadip_mac_cpu_multiseed \
+      --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed \
+      --output-dir results/nadip_mac_cpu_multiseed/ten_seed_confirmatory_20261205
+
+Outputs include one JSON file per variant/seed, `aggregate.partial.json` during execution, and `aggregate.json` at completion. `ten_seed_confirmatory_complete` is true only when all ten requested seeds have valid paired results for both variants. A run using `mac_cpu_experiment.yaml` is a resource-constrained CPU-profile experiment and must be labelled accordingly; it is not equivalent to the full dissertation-scale configuration.
+
 ### Paired group-bootstrap comparison: NADIP vs source-only — 5 December 2026
 
 A paired group-bootstrap evaluation compared full NADIP with the source-only transformer using existing checkpoints for seeds 42, 43, and 44. No model retraining was performed.
