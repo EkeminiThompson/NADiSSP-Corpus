@@ -178,3 +178,14 @@ def test_recovery_epoch_uses_validation_curve_and_reports_failure():
 
 def test_recovery_epoch_handles_nonfinite_validation_baseline():
     assert dp.first_recovery_epoch(0.5, [{"epoch": 1, "validation_auprc": 0.6}], float("nan"), 0.02) is None
+
+
+def test_window_backfill_ffill_uses_first_observation_within_completed_window():
+    class FixedMaskRng:
+        def random(self, shape):
+            assert shape == (1, 4)
+            return np.array([[0.1, 0.2, 0.9, 0.3]])
+
+    X = np.array([[[1.0], [2.0], [3.0], [4.0]]], dtype=np.float32)
+    out = dp.drop_and_impute(X, 0.5, "window_backfill_ffill", FixedMaskRng())
+    np.testing.assert_array_equal(out, np.array([[[3.0], [3.0], [3.0], [3.0]]]))
