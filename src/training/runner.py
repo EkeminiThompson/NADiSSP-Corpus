@@ -18,6 +18,8 @@ import copy
 import hashlib
 import json
 import math
+import os
+import platform
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -481,6 +483,36 @@ def _stage_path(root: Path, name: str) -> Path:
     return root / f"{name}.pt"
 
 
+def _stage_path(root: Path, name: str) -> Path:
+    return root / f"{name}.pt"
+
+
+def _write_run_metadata(root: Path, cfg: Dict, meta: Dict, seed: int,
+                        variant: Variant, config_payload: str, config_id: str) -> None:
+    """Write atomic provenance metadata shared by every checkpoint in this run directory."""
+    metadata = {
+        "schema_version": 1,
+        "protocol_version": PROTOCOL_VERSION,
+        "variant": variant.name,
+        "seed": int(seed),
+        "config_id": config_id,
+        "config_fingerprint_sha256": hashlib.sha256(config_payload.encode("utf-8")).hexdigest(),
+        "config": cfg,
+        "corpus_meta": meta,
+        "git_commit": (os.environ.get("NADIP_GIT_COMMIT")
+                       or os.environ.get("GITHUB_SHA")
+                       or os.environ.get("GIT_COMMIT")),
+        "python_version": platform.python_version(),
+        "pytorch_version": str(torch.__version__),
+        "numpy_version": str(np.__version__),
+    }
+    path = root / "run_metadata.json"
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(metadata, indent=2, sort_keys=True, default=str) + "\\n",
+                         encoding="utf-8")
+    temporary.replace(path)
+
+
 def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed: int, ckpt_root: Optional[Path] = None,
                   force: bool = False, log=print) -> Trained:
     """Train one variant for one seed. Baselines are dispatched to src/training/baselines.py."""
@@ -503,6 +535,7 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
     root = (ckpt_root / variant.name / f"seed{seed}" / cfg_id) if ckpt_root else None
     if root:
         root.mkdir(parents=True, exist_ok=True)
+        _write_run_metadata(root, cfg, meta, seed, variant, cfg_payload, cfg_id)
     model = build_model(cfg, bundle.C)
     t = Trained(variant, seed, model=model)
     ds = list(variant.datasets) if variant.datasets else None
