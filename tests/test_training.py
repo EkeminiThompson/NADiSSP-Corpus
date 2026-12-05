@@ -111,6 +111,12 @@ def test_checkpoint_run_metadata_records_provenance(cfg, bundle, meta, full_mode
     assert metadata["corpus_meta"] == meta
     assert metadata["pytorch_version"]
     assert metadata["numpy_version"]
+    assert metadata["provenance_status"] == "written_before_new_training"
+    original_metadata = metadata_paths[0].read_text(encoding="utf-8")
+    # Resuming the run must not rewrite its original provenance.
+    train_variant(cfg, bundle, meta, VARIANTS["full_nadip"], 0,
+                  ckpt_root=ck, log=lambda *args: None)
+    assert metadata_paths[0].read_text(encoding="utf-8") == original_metadata
 
 
 def test_resume_reproduces_predictions(cfg, bundle, meta, full_model):
