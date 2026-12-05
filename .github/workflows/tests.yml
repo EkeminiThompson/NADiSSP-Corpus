@@ -49,8 +49,11 @@ jobs:
             fi
           done
       - name: Run complete test suite
-        run: python -m pytest -q
+        run: |
+          mkdir -p /tmp/phd_completion_audit
+          python -m pytest -q --junitxml=/tmp/phd_completion_audit/pytest-junit.xml
       - name: Regenerate completion audit against integrated tree
+        if: always()
         run: |
           python scripts/audit_phd_completion.py --out /tmp/phd_completion_audit
           python - <<'PY'
@@ -72,3 +75,11 @@ jobs:
           cat /tmp/phd_completion_audit/phd_completion_audit.json
           echo "===== GENERATED AUDIT MARKDOWN ====="
           cat /tmp/phd_completion_audit/phd_completion_audit.md
+      - name: Upload test and completion-audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phd-completion-evidence-${{ github.sha }}
+          path: /tmp/phd_completion_audit/
+          if-no-files-found: warn
+          retention-days: 90
