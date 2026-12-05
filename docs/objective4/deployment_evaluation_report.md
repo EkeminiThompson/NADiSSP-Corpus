@@ -1,64 +1,91 @@
 # Deployment Evaluation Report (Objective 4)
 
-**Code locations**: `src/evaluation/deployment.py`, `scripts/deployment_sim.py`, `scripts/benchmark_latency.py`, `src/serving/app.py`, `Dockerfile`.
+**Updated**: 2026-12-05 against completed Objective 3 held-out results (seeds 42–44).
 
-## ONNX Export and INT8 Quantisation
+## What is measured vs projected
 
-**Implementation**:
+| Item | Status |
+|---|---|
+| Packet-loss / outage + EWC | Implemented and unit-tested; full multi-seed `deployment.json` not yet archived on main |
+| ONNX export + INT8 | Code present; export currently blocked in some environments by `torch.onnx` clamp + missing `onnxscript` |
+| Latency / memory / model size | New PyTorch CPU benchmark script provided; measurements are host-only |
+| Edge-device (Jetson, RPi, A100) latency | Not measured; Table 4.10 numbers remain projections |
+| Production Nigerian facility | Not executed |
 
-- `export_onnx`: wraps the NADIP transformer (with optional Weibull median RUL) in an `_Export` module, exports with dynamic batch axis, opset 17.
-- `quantize_int8`: dynamic INT8 quantisation via `onnxruntime.quantization.quantize_dynamic` (weight_type=QInt8).
-- Parity check (`onnx_parity`): max absolute difference on RUL and failure probability between PyTorch and ONNX Runtime on a small batch.
-- AUPRC of the exported models is recomputed on the same held-out target test rows.
+## PyTorch CPU benchmark (inference-only)
 
-**Verification**:
+Script: `scripts/benchmark_cpu_deployment.py`
 
-- Unit test asserts parity < 1e-3 (RUL) / 1e-4 (fail) and that INT8 benchmarking succeeds with the explicit “Not a measurement of Jetson…” note.
-- Script writes `models/nadip.onnx` and `models/nadip_int8.onnx` plus the parity / AUPRC numbers into `deployment.json`.
+It **never trains**. It resolves the config- and corpus-fingerprinted run directory when the protocol-versioned runner is present, and supports the legacy `<variant>/seed<k>/` layout on the current main base. After the feature branch is integrated, the fingerprinted layout is selected. For `full_nadip`, it requires the final `stage4_weibull.pt` checkpoint and `stage5_xgb.joblib` ensemble; if either is missing it exits with status 2. It does not call `train_variant`.
 
-**Status**: Export path is correct and tested. No exported models or deployment.json are present in the current results inventory.
+Measured fields (host only):
 
-## Inference Latency, Memory and Computational Measurements
+- end-to-end `Trained.predict` mean / p50 / p95 latency (ms), including XGBoost when enabled
+- throughput (sequences/s)
+- PyTorch thread count and saved XGBoost estimator worker count
+- neural model parameter size (MB); XGBoost artifact size is included in checkpoint file sizes
+- **peak_rss_mb**: process maximum resident set size after the timed loop (`resource.ru_maxrss`)
+- **peak_python_mb**: tracemalloc peak during the timed loop
+- checkpoint file sizes
+- host environment
 
-**What is measured**:
-
-- `benchmark_onnx` / `scripts/benchmark_latency.py`: wall-clock latency (mean, p95) and throughput on the **host that runs the script**, single-threaded CPUExecutionProvider, batch=1, after warmup.
-- Explicit note in every latency record: “Measured on this host only. Not a measurement of Jetson / Raspberry Pi / A100.”
-- Target of 120 ms is checked only against the host measurement.
-
-**What is not measured**:
-
-- Peak memory, model size on disk after quantisation, FLOPs, or any edge-device (Jetson, Raspberry Pi) latency.
-- Table 4.10 device numbers are projections and must remain labelled as such.
-
-**Mac CPU reference**: Any latency numbers obtained on the author’s MacBook Pro are host-specific exploratory measurements only. They must never be cited as production-hardware performance.
-
-## Deployment Claims vs Experimental Outputs
-
-- The service (`src/serving/app.py`) correctly implements:
-  - Forward-fill + source-fitted normaliser preprocessing.
-  - Three-tier alert (red/amber/green) using configurable thresholds.
-  - Edge-cache fallback (72 h limit) when offline or inference fails.
-  - JSONL feedback buffer for later EWC updates (service itself never retrains).
-- Docker healthcheck and FastAPI endpoints are present and unit-tested.
-- **No production deployment has been executed.** All claims of edge-device latency, memory footprint, or real Nigerian facility behaviour remain unsupported by experimental outputs.
-
-## Reproducible commands
+**Exact command** (requires existing checkpoints; does not touch Objective 3 artifacts):
 
 ```bash
-# Full protocol (requires datasets + compute)
-python scripts/deployment_sim.py --config configs/nadip.yaml
+python scripts/benchmark_cpu_deployment.py \
+  --config configs/mac_cpu_experiment.yaml \
+  --seed 42 \
+  --repeats 50 \
+  --threads 1 \
+  --set paths.processed_dir=data/processed_candidate_v5 \
+  --set paths.results_dir=results/nadip_mac_cpu_multiseed \
+  --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
+```
 
-# Exploratory Mac CPU profile (do not treat as thesis results)
+Output: `results/nadip_mac_cpu_multiseed/cpu_deployment_benchmark.json` (field `end_to_end_cpu` contains full-pipeline latency and memory measurements).
+
+Any number is a measurement on the machine that runs it. It is **not** production-edge or Jetson performance.
+
+## Held-out robustness (packet loss, outage + EWC)
+
+Script: `scripts/deployment_sim.py`
+
+- `--seeds 42 43 44` (or `--seed` for one seed)
+- Inference-only: missing checkpoint → exit 2, no training
+- Primary threshold from **source-validation labels only** (`bundle.idx("val", domain=0, labelled=True)`)
+- Held-out test windows for packet loss; packet-loss metrics use the loaded full `Trained.predict` path (Transformer/Weibull plus XGBoost when enabled).
+- Outage/EWC recovery currently evaluates the Transformer/Weibull neural component only; the XGBoost stage is not updated online, and the output labels this limitation.
+- ONNX export is attempted for the Transformer/Weibull neural component only; the XGBoost ensemble is not exported. Failure is recorded and is **not** treated as success
+
+```bash
 python scripts/deployment_sim.py \
   --config configs/mac_cpu_experiment.yaml \
   --seeds 42 43 44 \
   --set paths.processed_dir=data/processed_candidate_v5 \
   --set paths.results_dir=results/nadip_mac_cpu_multiseed \
   --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
-
-# Latency on a target device (copy the .onnx first)
-python scripts/benchmark_latency.py models/nadip.onnx --window 50 --channels 41
 ```
 
-Existing checkpoints and results directories are preserved.
+Output: `results/nadip_mac_cpu_multiseed/deployment.json`
+
+**Not yet archived in this environment**: the corpus and checkpoints are not present here, so no `deployment.json` was produced. The command above is the user-side run. Do not treat a smoke test as this evaluation.
+
+## Economics
+
+NPV / TCO figures remain an **illustrative scenario** (zero default capex/opex, uncalibrated efficacy). They are not measured Nigerian operator savings.
+
+## ONNX status
+
+The exporter explicitly selects the legacy PyTorch ONNX exporter (`dynamo=False`) when that argument is available. On PyTorch versions without the argument (including the project's original 2.2.x environment), the legacy exporter remains the default. The full CI suite now passes the ONNX export/parity/INT8 smoke test with this compatibility path.
+
+Important scope limits:
+- Exported graph contains the Transformer/Weibull neural component only; the XGBoost ensemble is not exported.
+- CI parity/quantization tests are software checks, not production-edge latency or accuracy measurements.
+- The user's target Mac environment has not yet been rerun after this compatibility change. Do not report target-machine ONNX/INT8 metrics until that run succeeds and full-pipeline parity is assessed.
+## Service
+
+`src/serving/app.py` implements forward-fill + normaliser preprocessing, three-tier alerts, 72 h edge-cache fallback, and a JSONL feedback buffer. Unit tests cover the happy path and offline fallback. The service never retrains in place.
+
+## Existing Objective 3 artifacts
+
+`results_pump_only/`, evaluation JSON, and all checkpoints under `checkpoints/nadip_mac_cpu_multiseed` are left untouched.
