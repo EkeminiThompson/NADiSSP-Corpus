@@ -7,12 +7,12 @@
 
 | Metric | Pre (source-only) | Post (full NADIP) | Reduction |
 |---|---|---|---|
-| MMD | 0.3123 | 0.2538 | 19.1 % (CI crosses 0) |
+| MMD | 0.3123 | 0.2538 | 18.7 % (CI crosses 0) |
 | Sinkhorn W1 | — | — | 20.7 % (CI crosses 0) |
 
 These are the only multi-seed embedding-shift numbers currently available. Earlier claims of 60–68 % reduction are not supported by this evaluation and must not be reused.
 
-## MMD reduction: 19.1 % versus 18.7 %
+## MMD reduction: corrected arithmetic
 
 The reported means are pre = 0.3123 and post = 0.2538.
 
