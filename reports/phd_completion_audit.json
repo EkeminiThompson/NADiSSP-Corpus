@@ -1,0 +1,7 @@
+{
+  "repo": "EkeminiThompson/NADiSSP-Corpus",
+  "counts": {"PASS": 13, "FAIL": 3, "WARNING": 2, "NOT RUN": 0, "NOT VERIFIABLE": 6},
+  "note": "Evidence-based. PASS means implementation supports the claim, not that the scientific result is complete.",
+  "key_fails": ["O2-04 checkpoint metadata", "O3-02 missing cluster_bootstrap_ci", "O4-03 ONNX export fails"],
+  "key_not_verifiable": ["O1-05 evaluation.json absent", "O1-06 integrity script on PR #6", "O3-03 held-out artifacts absent", "O4-04 CPU benchmark on PR #5", "O4-06 deployment.json absent"]
+}
