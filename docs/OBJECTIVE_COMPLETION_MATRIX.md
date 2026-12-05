@@ -36,7 +36,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 | Component ablations | GRL, SimCLR, Weibull, XGBoost and dataset-restricted variants | Report which components contribute; mark non-applicable variants honestly |
 | Target-domain benefit | `scripts/run_ten_seed_evaluation.py`; `results/.../aggregate.json` | Complete all requested matched seeds for full NADiP and source-only Transformer; report target-only paired AUPRC, F1 and RUL RMSE effects with across-seed intervals |
 
-**Still required:** execute the ten-seed runner on the verified corpus/checkpoints, inspect the aggregate and failure records, then complete the separate component-isolating ablation runs. The runner implementation is not evidence that ten seeds have completed. A successful implementation is not itself evidence that adaptation improves predictive performance.
+**Recorded:** a ten-seed paired full-NADIP versus source-only Transformer pilot is complete under `configs/mac_cpu_experiment.yaml`; see `docs/TEN_SEED_CPU_PILOT_20261205.md`. It shows positive mean target-domain effects with across-seed intervals excluding zero, but is explicitly exploratory because the CPU architecture and schedule are reduced. **Still required:** full dissertation-scale evaluation and component-isolating multi-seed ablations. This comparison does not identify the causal contribution of individual components.
 
 ## Objective 3 — Evaluate predictive, adaptation, computational and economic performance
 
@@ -51,7 +51,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 | Computational performance | Training time, ONNX parity, host latency | Report hardware, software versions, mean and p95; do not transfer host latency to Jetson/Raspberry Pi |
 | Economic scenario | scripts/run_economics.py; results/economics_summary.json | Use measured target AUPRC, propagate its seed uncertainty, disclose efficacy and cost assumptions |
 
-**Still required:** run the complete experiment; verify result files and confidence intervals; replace all unsupported dissertation values. Economic outputs must be presented as sensitivity/scenario analysis unless primary operator cost data are available.
+**Recorded:** the reduced CPU-profile ten-seed paired comparison is documented in `docs/TEN_SEED_CPU_PILOT_20261205.md`. **Still required:** run the dissertation-scale configuration; archive raw aggregate and per-seed records with exact code/checkpoint provenance; complete component ablations; reconcile all dissertation tables against saved outputs; and complete measured computational results. Economic outputs must be presented as sensitivity/scenario analysis unless primary operator cost data are available.
 
 ## Objective 4 — Robustness and generalisability
 
