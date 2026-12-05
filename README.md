@@ -40,7 +40,53 @@ The current recorded evaluation covers three seeds, not the ten-seed protocol:
 
 RUL RMSE is evaluated on the valid CMAPSS RUL subset only. 3W does not provide RUL labels.
 
-The paired three-seed confidence intervals include zero for all three full-NADIP versus source-only comparisons. These results are exploratory and **do not establish a statistically reliable improvement**. The comparison also changes multiple framework components; it is not a component-isolating causal ablation.
+The earlier across-seed paired confidence intervals include zero for all three full-NADIP versus source-only comparisons. These across-seed intervals and the conditional within-seed group-bootstrap intervals answer different uncertainty questions. Taken together, the evidence is exploratory and **does not establish uniform superiority**. The comparison also changes multiple framework components; it is not a component-isolating causal ablation.
+
+
+### Paired group-bootstrap comparison: NADIP vs source-only — 5 December 2026
+
+A paired group-bootstrap evaluation compared full NADIP with the source-only transformer using existing checkpoints for seeds 42, 43, and 44. No model retraining was performed.
+
+**Evaluation protocol**
+
+- Target held-out test set: **2,859 rows across 307 groups**.
+- Corpus fingerprint: `93a3b0c4ba5d6413`.
+- **2,000 paired group-bootstrap replicates per seed**; all replicates were valid for every metric and seed.
+- Both models were evaluated on identical test rows and shared group resamples.
+- Each model used its own frozen threshold selected on source-validation data.
+- Target-test labels were not used for threshold selection.
+- Existing full NADIP stages 1–5 and source-only stage 3 checkpoints were resumed.
+
+Difference conventions: AUPRC and F1 are full NADIP minus source-only; RUL RMSE benefit is source-only minus full NADIP. Positive values favour NADIP.
+
+| Seed | AUPRC difference (95% CI) | F1 difference (95% CI) | RUL RMSE benefit (95% CI) |
+|---|---:|---:|---:|
+| 42 | +0.0602 [0.0118, 0.1089] | +0.0474 [-0.0101, 0.1094] | -2.2617 [-2.8888, -1.6663] |
+| 43 | +0.0168 [-0.0853, 0.1171] | +0.0518 [0.0158, 0.0925] | +4.7472 [4.0830, 5.3873] |
+| 44 | +0.0364 [-0.0190, 0.1009] | +0.1340 [0.0646, 0.2128] | +12.5981 [10.1640, 14.7852] |
+
+**Interpretation and limits**
+
+- AUPRC intervals exclude zero for seed 42 only.
+- F1 intervals exclude zero for seeds 43 and 44.
+- RUL RMSE favours source-only for seed 42 and NADIP for seeds 43 and 44.
+- Performance direction and magnitude vary across seeds and metrics.
+- These intervals quantify group-resampling uncertainty conditional on each trained seed. They are not uncertainty intervals over random initialisations and do not replace across-seed uncertainty analysis.
+- The results do not establish uniform superiority across seeds or metrics.
+- The target data are benchmark-derived and stressor-simulated; this is not validation on Nigerian operator field telemetry.
+
+Machine-readable report: `results/paired_group_bootstrap_20261205/paired_group_bootstrap.json`.
+
+Reproduce with:
+
+    python scripts/paired_group_bootstrap.py \\
+      --config configs/mac_cpu_experiment.yaml \\
+      --seeds 42 43 44 \\
+      --bootstrap-reps 2000 \\
+      --output-dir results/paired_group_bootstrap_20261205 \\
+      --set paths.processed_dir=data/processed_candidate_v5 \\
+      --set paths.results_dir=results/nadip_mac_cpu_multiseed \\
+      --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 
 ---
 
@@ -49,9 +95,9 @@ The paired three-seed confidence intervals include zero for all three full-NADIP
 The following items remain open and must not be described as completed:
 
 1. **Ten-seed evaluation:** ten seeds are configured, but only three completed seeds are currently recorded.
-2. **Paired group-bootstrap inference:** paired group-bootstrap confidence intervals for model differences remain outstanding. Marginal or unpaired summaries are not a substitute.
+2. **Confirmatory uncertainty analysis:** paired group-bootstrap intervals are now recorded for three seeds, conditional on each trained model. A ten-seed evaluation and a separate across-seed uncertainty analysis remain outstanding.
 3. **Component ablations:** the current three-seed comparison does not isolate the causal contribution of each component. The planned multi-variant evaluation must be completed and interpreted.
-4. **Objective 4 deployment evidence:** deployment simulation, host CPU latency/throughput/memory measurements, and ONNX export/parity need successful execution and archived outputs. ONNX export/parity concerns the neural component, not the complete neural-plus-XGBoost pipeline.
+4. **Objective 4 deployment evidence:** the corrected three-seed deployment simulation and neural-component ONNX exports are recorded below. Dedicated host CPU latency/throughput/memory benchmarking and full neural-plus-XGBoost serving validation remain outstanding. ONNX export covers the transformer-Weibull neural component only; the XGBoost ensemble is not exported.
 5. **Checkpoint provenance:** not every historical checkpoint has a provenance sidecar. A matching corpus/config fingerprint does not prove the exact Git commit that produced every historical weight file.
 6. **Nigerian field validity:** the target domain is benchmark-derived and stressor-simulated. No ethics-approved, operator-supplied Nigerian facility telemetry has yet established external field validity.
 7. **Economics:** the economic analysis is a scenario model. Zero default deployment CAPEX/OPEX and assumed incident-reduction efficacy are not measured commercial savings.
@@ -155,20 +201,42 @@ A smoke run checks plumbing only; it is not research evidence:
 
 Configuration is in configs/nadip.yaml; override nested values with --set a.b=c. Each experiment should use a distinct output directory and archive its configuration, seed list, logs, metrics, and checkpoint provenance. Do not overwrite prior results to make a new run appear successful.
 
-### Next deployment check using existing checkpoints
+### Corrected deployment simulation using existing checkpoints — 5 December 2026
 
-The next recorded deployment-validation step is to run the deployment simulation against the existing three-seed checkpoints. First pull current main and verify that the configured checkpoint files exist. This is an evaluation/simulation step; it does **not** train a model:
+The corrected three-seed deployment simulation completed using the existing checkpoints for seeds 42, 43, and 44. No model retraining was performed. Report: `results/objective4_deployment_corrected_20261205/deployment.json`.
 
-    python scripts/deployment_sim.py \
-      --config configs/mac_cpu_experiment.yaml \
-      --seeds 42 43 44 \
-      --output-dir results/objective4_deployment_final_20261205 \
-      --set paths.processed_dir=data/processed_candidate_v5 \
-      --set paths.results_dir=results/nadip_mac_cpu_multiseed \
+Protocol safeguards recorded in the artifact:
+
+- Packet-loss inference is evaluated separately from outage adaptation.
+- Outage adaptation uses a labelled target-validation buffer with supervised fine-tuning and EWC.
+- Checkpoint selection uses group-disjoint target-validation groups and drifted-validation AUPRC.
+- Held-out test labels were not used for model selection.
+- The simulation uses 96 adaptation groups and 25 selection groups for the h24/h48/h72 scenarios; quarter-outage buffers are smaller and recorded per seed in the JSON artifact.
+
+Three-seed mean ± sample SD for held-out test AUPRC:
+
+| Outage scenario | Clean test | Validation-selected adapted test | Reconnection test |
+|---|---:|---:|---:|
+| 24 h | 0.4359 ± 0.0854 | 0.4958 ± 0.0360 | 0.4482 ± 0.0455 |
+| 48 h | 0.4359 ± 0.0854 | 0.4444 ± 0.0660 | 0.4513 ± 0.0437 |
+| 72 h | 0.4359 ± 0.0854 | 0.4438 ± 0.0651 | 0.4525 ± 0.0447 |
+| Quarter | 0.4359 ± 0.0854 | 0.4234 ± 0.0427 | 0.4799 ± 0.0448 |
+
+Recovery interpretation: h24, h48, and h72 met the configured recovery criterion at reconnection (epoch 0), before any adaptation epochs. For the quarter-outage scenario, two seeds did not meet the criterion; one met it after two adaptation epochs. Therefore, the results do **not** demonstrate consistent recovery from all outage scenarios.
+
+All three transformer-Weibull neural components exported to ONNX. The XGBoost ensemble was not exported; this is not a full-stack ONNX deployment. The simulation is not field-observed Nigerian operational evidence and does not establish operational reliability, edge latency, economic benefit, or real-world outage recovery.
+
+Reproduce with:
+
+    python scripts/deployment_sim.py \\
+      --config configs/mac_cpu_experiment.yaml \\
+      --seeds 42 43 44 \\
+      --output-dir results/objective4_deployment_corrected_20261205 \\
+      --set paths.processed_dir=data/processed_candidate_v5 \\
+      --set paths.results_dir=results/nadip_mac_cpu_multiseed \\
       --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 
-Expected report: results/objective4_deployment_final_20261205/deployment.json. If a required checkpoint is missing, stop and record the missing artifact; do not silently retrain or substitute another checkpoint. If the output directory already exists, choose a new unique directory rather than overwriting it.
-
+The full deployment test module passed 15/15 tests, and the full test suite passed 132/132 tests in 984.35 seconds. These tests establish tested software behaviour, not field performance.
 ---
 
 ## 6. Data layout
@@ -201,8 +269,8 @@ AI4I and ESPset are run separately from the main temporal pipeline:
 
 Do not describe the following as established findings:
 
-- statistically significant superiority based on the current three-seed comparison;
-- completion of the ten-seed protocol or paired group-bootstrap analysis;
+- uniform or statistically conclusive superiority based on the current three-seed comparison;
+- completion of the ten-seed protocol or confirmatory across-seed uncertainty analysis;
 - causal attribution to individual NADIP components without component-isolating experiments;
 - Nigerian operational validation from benchmark-derived simulated target data;
 - measured savings from the illustrative economic scenario;
