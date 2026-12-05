@@ -242,9 +242,9 @@ def test_industrial_pretraining_uses_source_train_only(cfg, bundle, meta, tmp_pa
     seen = {}
     original = runner.stage1_industrial_pretrain
 
-    def capture(model, data, config, rows_source, seed):
+    def capture(model, data, config, rows_source, seed, **kwargs):
         seen["rows"] = np.asarray(rows_source).copy()
-        return original(model, data, config, rows_source, seed)
+        return original(model, data, config, rows_source, seed, **kwargs)
 
     monkeypatch.setattr(runner, "stage1_industrial_pretrain", capture)
     trained = train_variant(c, bundle, meta, VARIANTS["no_xgb"], 7,
