@@ -53,21 +53,25 @@ def test_missing_checkpoint_raises(tmp_path):
     except FileNotFoundError as e:
         assert "will not train" in str(e)
 
-def test_checkpoint_path_includes_config_fingerprint(tmp_path):
+def test_checkpoint_path_supports_fingerprinted_and_legacy_layouts(tmp_path, monkeypatch):
     import hashlib
     import json
-    from src.evaluation.cpu_benchmark import required_checkpoint
-    from src.protocol import PROTOCOL_VERSION
+    import src.evaluation.cpu_benchmark as benchmark
 
     cfg = {"model": {"d_model": 8}, "seed": 42}
     meta = {"corpus_fingerprint": "fixture-123"}
+    monkeypatch.setattr(benchmark, "PROTOCOL_VERSION", "fixture-protocol-v1")
     payload = json.dumps(
-        {"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
+        {"protocol_version": "fixture-protocol-v1", "config": cfg, "corpus_meta": meta},
         sort_keys=True, separators=(",", ":"), default=str,
     )
     config_id = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
-    path = required_checkpoint(tmp_path, 42, cfg, meta)
+    path = benchmark.required_checkpoint(tmp_path, 42, cfg, meta)
     assert path == tmp_path / "full_nadip" / "seed42" / config_id / "stage4_weibull.pt"
+
+    monkeypatch.setattr(benchmark, "PROTOCOL_VERSION", None)
+    legacy = benchmark.required_checkpoint(tmp_path, 42, cfg, meta)
+    assert legacy == tmp_path / "full_nadip" / "seed42" / "stage4_weibull.pt"
 
 def test_load_existing_config_fingerprinted_checkpoint(tmp_path):
     from src.evaluation.cpu_benchmark import load_nadip_for_inference, required_checkpoint
