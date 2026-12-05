@@ -27,6 +27,25 @@ From `src/data/corpus.py`:
 
 Target windows inherit the source window’s group and therefore its train/val/test assignment. A `base` index links each target row back to its source row.
 
+**`base` vs `group`**:
+- `base` is a **source-row index** (integer into the corpus). Source rows store the sentinel `-1`. Target rows store the index of the clean parent window from which the augmented view was derived. Multiple target rows may point to different source rows that share the same group.
+- `group` is the **asset / engine / well identifier** used for split assignment. It is preserved from parent to target.
+
+**Verified target-parent integrity** (independent audit of `data/processed_candidate_v5/corpus.npz`, 2026-12-05):
+
+| Check | Result |
+|---|---|
+| Target rows | 14 000 |
+| Unique parent source rows | 7 351 |
+| All target `base` indices within bounds | PASS |
+| All parents are source-domain rows | PASS |
+| Parent and target dataset IDs match | PASS |
+| Parent and target group IDs match | PASS |
+| Parent and target split assignments match | PASS |
+| Overall | PASS |
+
+Target-domain observations are simulated, source-derived augmented views. This audit confirms internal linkage consistency only; it is **not** evidence of Nigerian field generalisation. See `docs/objective1/target_parent_integrity.md`.
+
 **Critical distinction**: the target domain is a **simulated stress condition applied to public benchmark windows**. It is **not** live Nigerian oil-and-gas facility telemetry. All thesis text must preserve this distinction (Limitation 6).
 
 ### 1.3 Group-based splits and leakage
