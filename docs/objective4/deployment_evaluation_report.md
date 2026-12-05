@@ -42,7 +42,7 @@ python scripts/benchmark_cpu_deployment.py \
   --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 ```
 
-Output: `results/nadip_mac_cpu_multiseed/cpu_deployment_benchmark.json` (field `end_to_end_cpu` contains full-pipeline latency and memory measurements).
+Output: `results/objective4_cpu_benchmark_20261205/cpu_deployment_benchmark.json` (field `end_to_end_cpu` contains full-pipeline latency and memory measurements).
 
 Any number is a measurement on the machine that runs it. It is **not** production-edge or Jetson performance.
 
@@ -66,7 +66,7 @@ python scripts/deployment_sim.py \
   --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 ```
 
-Output: `results/nadip_mac_cpu_multiseed/deployment.json`
+Output: `results/objective4_deployment_20261205/deployment.json`
 
 **Not yet archived in this environment**: the corpus and checkpoints are not present here, so no `deployment.json` was produced. The command above is the user-side run. Do not treat a smoke test as this evaluation.
 
