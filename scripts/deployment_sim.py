@@ -1,9 +1,11 @@
 #!/usr/bin/env python
-"""Held-out robustness evaluation (packet loss, outage + EWC).
+"""Held-out robustness evaluation (packet loss, supervised outage adaptation + EWC).
 
-Inference-only. Requires existing full_nadip checkpoints. Never trains.
-Primary threshold is chosen on source-validation labels only.
-ONNX export is attempted but a failure is recorded; it is not treated as success.
+Requires existing full_nadip checkpoints; does not retrain base models.
+Packet-loss evaluation is inference-only. Outage recovery fine-tunes the Transformer
+using a labelled target-validation adaptation buffer and a disjoint monitor split.
+Held-out test labels are excluded from checkpoint selection. The primary F1 threshold
+is chosen on source-validation labels only. ONNX export is recorded, not parity-validated.
 
 Usage:
     python scripts/deployment_sim.py \\
@@ -92,12 +94,15 @@ def main():
         per_seed.append(rec)
 
     result = {
-        "inference_only": True,
+        "inference_only": False,
+        "packet_loss_inference_only": True,
+        "outage_adaptation_protocol": "labelled_target_validation_buffer_supervised_with_disjoint_monitor_split",
+        "outage_checkpoint_selection": "best_disjoint_target_validation_monitor_auprc; held-out test excluded",
         "threshold_protocol": "source-validation-only",
         "seeds": seeds,
         "n_seeds": len(per_seed),
         "per_seed": per_seed,
-        "note": "Held-out test windows. Simulated packet loss and outage. Not Nigerian field telemetry. Economics are not computed here.",
+        "note": "Packet loss is inference-only. Outage recovery uses supervised labelled-buffer adaptation. Held-out test windows are used only for fixed baseline/reconnection/final selected-checkpoint evaluation. Simulated conditions, not Nigerian field telemetry. ONNX is exported but parity and latency are not measured here. Economics are not computed here.",
     }
     dump(result, output_path)
     print(json.dumps({"wrote": str(output_path), "seeds": seeds, "onnx": [r["onnx"]["status"] for r in per_seed]}))
