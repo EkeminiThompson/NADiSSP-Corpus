@@ -67,3 +67,7 @@ jobs:
               ],
           }, indent=2))
           PY
+          echo "===== GENERATED AUDIT JSON ====="
+          cat /tmp/phd_completion_audit/phd_completion_audit.json
+          echo "===== GENERATED AUDIT MARKDOWN ====="
+          cat /tmp/phd_completion_audit/phd_completion_audit.md
