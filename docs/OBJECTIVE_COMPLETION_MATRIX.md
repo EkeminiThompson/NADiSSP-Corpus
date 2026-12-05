@@ -34,9 +34,9 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 | Framework implementation | src/models/nadip.py, src/training/runner.py, src/training/variants.py | Architecture and training stages execute reproducibly |
 | Source-only and adaptation-controlled baselines | scripts/run_ablation.py; results/ablation_results.json | Compare source-only Transformer, XGBoost/LSTM baselines, and full NADiP |
 | Component ablations | GRL, SimCLR, Weibull, XGBoost and dataset-restricted variants | Report which components contribute; mark non-applicable variants honestly |
-| Target-domain benefit | Target-only summaries and paired seed comparisons | Show whether full NADiP improves over source-only Transformer on held-out target rows |
+| Target-domain benefit | `scripts/run_ten_seed_evaluation.py`; `results/.../aggregate.json` | Complete all requested matched seeds for full NADiP and source-only Transformer; report target-only paired AUPRC, F1 and RUL RMSE effects with across-seed intervals |
 
-**Still required:** complete the multi-seed ablation run and interpret target-domain paired results. A successful implementation is not itself evidence that adaptation improves predictive performance.
+**Still required:** execute the ten-seed runner on the verified corpus/checkpoints, inspect the aggregate and failure records, then complete the separate component-isolating ablation runs. The runner implementation is not evidence that ten seeds have completed. A successful implementation is not itself evidence that adaptation improves predictive performance.
 
 ## Objective 3 — Evaluate predictive, adaptation, computational and economic performance
 
@@ -46,7 +46,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 |---|---|---|
 | Fault prediction | AUPRC; primary F1 threshold selected on source validation only; secondary target-only threshold uses the retained 30% target-validation labels | Report both threshold protocols separately, with target-domain/per-dataset results and seed-level uncertainty |
 | RUL prediction | RUL RMSE using has_rul masks | State valid RUL sample count; current valid RUL evidence is CMAPSS-only |
-| Statistical comparisons | Paired comparisons across matched seeds | Compare NADiP with source-only and ablations on target test metrics; report CIs, p-values and effect sizes cautiously |
+| Statistical comparisons | `scripts/run_ten_seed_evaluation.py`; paired comparisons across matched seeds | Compare NADiP with source-only on identical target test rows; report across-seed CIs, p-values and effect sizes cautiously. Keep within-seed group-bootstrap uncertainty separate |
 | Explainability | TreeSHAP output in results/evaluation.json | Interpret feature and embedding contributions without claiming deep-model SHAP if not implemented |
 | Computational performance | Training time, ONNX parity, host latency | Report hardware, software versions, mean and p95; do not transfer host latency to Jetson/Raspberry Pi |
 | Economic scenario | scripts/run_economics.py; results/economics_summary.json | Use measured target AUPRC, propagate its seed uncertainty, disclose efficacy and cost assumptions |
