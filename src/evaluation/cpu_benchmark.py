@@ -1,6 +1,8 @@
 """Pure helpers for CPU deployment benchmarking (no training or ONNX dependency)."""
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import platform
 import sys
@@ -11,6 +13,8 @@ from typing import Dict
 import numpy as np
 import torch
 import torch.nn as nn
+
+from ..protocol import PROTOCOL_VERSION
 
 
 def host_info() -> Dict:
@@ -80,19 +84,26 @@ def benchmark_pytorch_cpu(model: nn.Module, window: int, n_channels: int,
     }
 
 
-def required_checkpoint(ckpt_root, seed: int, variant: str = "full_nadip", stage: str = "stage3_joint.pt") -> Path:
-    return Path(ckpt_root) / variant / f"seed{seed}" / stage
+def required_checkpoint(ckpt_root, seed: int, cfg: Dict, meta: Dict,
+                        variant: str = "full_nadip", stage: str = "stage3_joint.pt") -> Path:
+    """Resolve the same config-fingerprinted directory used by train_variant()."""
+    payload = json.dumps(
+        {"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
+        sort_keys=True, separators=(",", ":"), default=str,
+    )
+    config_id = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+    return Path(ckpt_root) / variant / f"seed{seed}" / config_id / stage
 
 
-def load_nadip_for_inference(cfg, bundle, seed: int, variant: str = "full_nadip"):
-    """Build NADIP and load an existing stage checkpoint. Never trains.
+def load_nadip_for_inference(cfg, bundle, meta: Dict, seed: int, variant: str = "full_nadip"):
+    """Build NADIP and load an existing config/corpus-matched checkpoint. Never trains.
 
     Raises FileNotFoundError if the required stage file is missing.
     """
     from ..config import resolve_path
     from ..models.nadip import NADIP
 
-    stage = required_checkpoint(resolve_path(cfg, "checkpoint_dir"), seed, variant)
+    stage = required_checkpoint(resolve_path(cfg, "checkpoint_dir"), seed, cfg, meta, variant)
     if not stage.is_file():
         raise FileNotFoundError(
             f"Required checkpoint missing: {stage}. "
