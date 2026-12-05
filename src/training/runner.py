@@ -473,6 +473,14 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
         from .baselines import train_baseline
         return train_baseline(cfg, bundle, variant, seed, log=log)
 
+    cpu_threads = int(cfg["training"].get("cpu_threads", 0))
+    if cpu_threads > 0:
+        torch.set_num_threads(cpu_threads)
+        try:
+            torch.set_num_interop_threads(max(1, min(cpu_threads, 2)))
+        except RuntimeError:
+            # PyTorch permits setting inter-op threads only before parallel work starts.
+            pass
     seed_everything(seed)
     cfg_payload = json.dumps({"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
                              sort_keys=True, separators=(",", ":"), default=str)
