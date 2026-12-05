@@ -1,0 +1,41 @@
+{
+  "evaluation_date": "2026-12-05",
+  "benchmark": "ONNX Runtime CPU inference",
+  "host": {
+    "os": "macOS 10.15.8",
+    "architecture": "x86_64",
+    "python": "3.11.15",
+    "pytorch": "2.2.2"
+  },
+  "input": {
+    "window_steps": 50,
+    "channels": 41,
+    "repeats": 200
+  },
+  "model_scope": "Transformer/Weibull neural component only; XGBoost excluded",
+  "seeds": {
+    "42": {
+      "mean_ms": 1.3791946,
+      "p95_ms": 2.3790006,
+      "throughput_sequences_per_second": 725.0608
+    },
+    "43": {
+      "mean_ms": 0.9169497,
+      "p95_ms": 1.3229548,
+      "throughput_sequences_per_second": 1090.5724
+    },
+    "44": {
+      "mean_ms": 1.0100675,
+      "p95_ms": 1.6495369,
+      "throughput_sequences_per_second": 990.0329
+    }
+  },
+  "host_threshold_ms": 120,
+  "result": "All three neural-component ONNX latency runs completed below the benchmark script's 120 ms host threshold.",
+  "limitations": [
+    "These are host Mac measurements, not Jetson, Raspberry Pi, A100, or production-edge measurements.",
+    "They do not include XGBoost, FastAPI/network overhead, concurrent serving, power, or thermal measurements.",
+    "Do not compare these neural-only ONNX timings directly with full PyTorch-plus-XGBoost timings as if they were the same inference path.",
+    "INT8 latency and accuracy were not measured in this run."
+  ]
+}
