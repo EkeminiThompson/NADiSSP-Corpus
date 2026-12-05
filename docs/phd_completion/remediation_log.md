@@ -31,35 +31,37 @@
 - Audit scope is explicit: assessed ref is recorded; absence on main is not treated as absence on other branches.
 - Reports regenerated from a clean working tree after the correction commit.
 
-## Cross-PR remediation recorded after this audit snapshot
+## Integration completed
 
-The following fixes are committed on their existing branches; they are not yet on `main` and have not been merged:
+The following existing PRs have been merged into `main` using merge commits (no squash merges):
 
-- **PR #3 / Objective 2** — new runs write an atomic, immutable `run_metadata.json` containing protocol version, configuration fingerprint and content, corpus metadata, seed, variant, source Git revision when available, and software versions. Existing checkpoints without metadata are marked retroactive/unverified rather than attributed to the current revision. Latest feature-branch CI passed on `999b8a7d587f1ec24ee8974fd38a3f09e7c73c37` (run 47487884049).
-- **PR #5 / Objective 4** — inference checkpoint lookup now uses the same config/corpus fingerprint as training; the full NADiP path loads the final Weibull checkpoint and XGBoost artifact. The CPU benchmark measures end-to-end `Trained.predict`, while the outage/EWC path remains explicitly transformer-only and ONNX export is labelled neural-component-only. The legacy exporter compatibility path passed the full test suite on `adac0483c2af8ab5e0de40178d821e9ec7afc0e3` (run 47488141188). Corpus/checkpoint-dependent deployment outputs remain unrun.
-- **PR #6 / Objective 1** — input-space reports are restricted to held-out test rows; a regression test records that split choice. Multi-seed input-space JSON remains unrun because the processed corpus is not available in the audit environment.
-- **PR #7 / Objectives 2–3** — methodology and held-out evaluation limitations are documented; the branch has been synchronized with the latest PR #3 feature head.
+| PR | Objective / scope | Merge commit |
+|---|---|---|
+| #2 | ESPset RUL and frequency augmentation | `fe53d36ad661ef3f7611edcd84b76aea96a30945` |
+| #3 | Industrial self-supervised pretraining, NADIP and checkpoint provenance | `a2e822f0a1ebe7c22b606768c473d6e0e5565581` |
+| #7 | Objectives 2–3 methodology and held-out evaluation audit | `de504fa4ce82a2078825a274f36a3f58fd43b341` |
+| #5 | Objective 4 inference-only benchmark, deployment and economic evidence | `ed14160a5fc4ec82d4024043c67f0e6d59a6ba61` |
+| #6 | Objective 1 domain-shift evidence and target-parent integrity | `3f3abd6c831eb9d32743c961cdacf69e43d075bd` |
 
-## CI verification
+All five were merged with GitHub merge commits. PR #8 remains open for the refreshed completion audit.
 
-The latest full GitHub Actions test workflows completed successfully on these PR heads:
-- PR #2: `f03d71374d2670cb677c6c2b0b7c0df5693a094f` — run 47315888967.
-- PR #3: `999b8a7d587f1ec24ee8974fd38a3f09e7c73c37` — run 47487884049.
-- PR #5: `adac0483c2af8ab5e0de40178d821e9ec7afc0e3` — run 47488141188.
-- PR #6: `108c60d31882c9c97557595006f06ca185ac9ecd` — run 47488144309.
-- PR #7: `aa838b298664459b0d36e3c8d98cd7468f6b5d54` — run 47487917448.
-- PR #8: `52ceb58787203fe8e00537596f1ef7df4994f8b8` — run 47488148968.
+## Verification and remaining evidence gates
 
-All remain open and unmerged. PR #5 has a subsequent documentation-only ONNX status update; the code-tested commit is unchanged.
+- **CI:** full test suites passed on the final source trees for PR #2, #3, #5, #6, and #7. The PR #5 high-loss packet-loss assertion was updated to expect the documented edge-cache strategy; the edge-cache test also covers all-missing windows.
+- **Objective 1:** the read-only multi-seed input-space report is integrated and restricted to held-out test rows. The actual multi-seed JSON still requires the user's processed corpus.
+- **Objective 2:** new runs write immutable run metadata. Historical checkpoints without sidecars remain unverified; no retroactive provenance is claimed.
+- **Objective 3:** whole-group cluster bootstrap is now on main. Its current intervals are marginal; paired group-bootstrap intervals for model differences are not implemented.
+- **Objective 4:** inference-only loading and end-to-end CPU benchmark code are integrated. The multi-seed deployment JSON and host latency JSON still require the user's existing corpus and checkpoints. The exporter CI path passes, but target-Mac export and full-pipeline parity remain unverified; XGBoost is not included in ONNX.
+- **Research limitations:** simulated target stressors are not Nigerian field telemetry. Economic results remain illustrative without operator cost data. Three-seed CPU-profile results remain exploratory and do not establish statistical superiority.
 
 ## Still outstanding before dissertation completion
 
-- Resolve the integration sequence. PR #2's head is an ancestor of the work branch underlying PR #3; do not merge PR #2 and PR #3 as independent unrelated changes. PR #3 currently targets `work/nadip-group-balanced-splits`; PR #7 targets PR #3's feature branch.
-- Archive and verify historical multi-seed evaluation/checkpoint provenance. New metadata cannot reconstruct missing historical provenance.
-- Run multi-seed held-out input-space and deployment evaluations against the user's existing processed corpus and checkpoints; do not retrain unless explicitly approved.
-- If paired model-difference uncertainty is required, implement a paired group bootstrap using identical sampled groups for both models and validate its pairing/stratification; the current intervals are marginal.
-- Fix or retain a documented fallback for ONNX; even successful current ONNX export excludes XGBoost and is not full-ensemble parity.
-- Obtain Nigerian operator cost data and Nigerian field telemetry before making operator-economics or field-generalisation claims.
-- Complete dissertation-scale evaluation on suitable compute, or formally scope the thesis around exploratory reduced-scale results.
+1. Run and archive multi-seed held-out input-space diagnostics against `data/processed_candidate_v5`.
+2. Run and archive `deployment.json` and `cpu_deployment_benchmark.json` against existing checkpoints; do not retrain unless explicitly approved.
+3. Verify run metadata against historical checkpoints and recover their original config/seed provenance where possible.
+4. If the thesis requires paired model-difference uncertainty, implement a paired group bootstrap using identical sampled groups for both models.
+5. Verify ONNX on the target Mac and retain the explicit neural-only/XGBoost exclusion; do not claim full ensemble parity.
+6. Obtain Nigerian field telemetry and operator cost data before claiming field generalisation or measured operator savings.
+7. Complete dissertation-scale evaluation on suitable compute, or formally scope the thesis around the exploratory reduced-scale evidence.
 
 No raw data, processed corpora, checkpoints or existing evaluation outputs were modified by these cross-PR fixes.
