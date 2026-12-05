@@ -82,9 +82,9 @@ def main():
             out_dir = resolve_path(cfg, "results_dir") / "onnx"
             out_dir.mkdir(parents=True, exist_ok=True)
             onnx = dp.export_onnx(trained, out_dir / f"nadip_seed{seed}.onnx", bundle.T, bundle.C)
-            rec["onnx"] = {"status": "exported", "path": str(onnx)}
+            rec["onnx"] = {"status": "exported", "path": str(onnx), "scope": "transformer_weibull_neural_component_only; XGBoost ensemble not exported"}
         except Exception as e:
-            rec["onnx"] = {"status": "failed", "error": f"{type(e).__name__}: {e}"}
+            rec["onnx"] = {"status": "failed", "error": f"{type(e).__name__}: {e}", "scope": "transformer_weibull_neural_component_only; XGBoost ensemble not exported"}
         per_seed.append(rec)
 
     result = {
