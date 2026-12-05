@@ -30,3 +30,18 @@ def test_input_space_script_fails_without_corpus(tmp_path):
     payload = json.loads(line)
     assert payload["measured"] is False
     assert "corpus" in payload["blocker"]
+
+
+def test_input_space_report_uses_heldout_test_split(monkeypatch):
+    from scripts import report_input_space_shift as report
+
+    seen = []
+
+    def fake_report(bundle, cfg, splits):
+        seen.append(splits)
+        return {"composite": {"mmd": 0.2}}
+
+    monkeypatch.setattr(report, "input_space_report", fake_report)
+    rows = report._collect_per_seed_reports(object(), {"seed": 1}, [42, 43, 44])
+    assert seen == [("test",), ("test",), ("test",)]
+    assert [row["seed"] for row in rows] == [42, 43, 44]
