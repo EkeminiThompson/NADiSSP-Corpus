@@ -363,7 +363,7 @@ def write_reports(checks: List[Check], out_dir: Path, root: Path) -> dict:
         lines.append(f"| {k} | {v} |")
     lines += [
         "",
-        "**Overall**: Implementation of the NADIP pipeline, group-wise splits, domain-shift diagnostics, robustness simulations and economic scenario model is present on the assessed ref. Archived multi-seed held-out artifacts, a verified ONNX path, and Nigerian field/operator data are not evidenced here. Group-level cluster bootstrap exists on `feat/industrial-self-supervised-pretraining` and is not yet on main. Research is **not** ready for final thesis writing.",
+        "**Overall**: The NADIP pipeline, group-wise split implementation, domain-shift diagnostics, whole-group cluster bootstrap, robustness simulations and economic scenario model are present on the assessed ref. Multi-seed held-out artifacts, historical checkpoint provenance, target-host full-pipeline deployment evidence, and Nigerian field/operator data remain unverified or unavailable. Research is **not** ready for final thesis writing.",
         "",
         "## Checks",
         "",
