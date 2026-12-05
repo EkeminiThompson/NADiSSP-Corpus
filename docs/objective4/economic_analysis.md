@@ -2,62 +2,80 @@
 
 **Code**: `src/evaluation/economic.py`, `scripts/run_economics.py`, config `economics` section of `configs/nadip.yaml`.
 
+**Status (2026-12-05)**: Recalculated against the completed Objective 3 held-out target-test AUPRC.  
+Previous figures that used validation AUPRC ≈ 0.624 are **superseded**.
+
+## Held-out performance used as input
+
+From the three-seed (42, 43, 44) Mac CPU evaluation (Objective 3, source-validation threshold):
+
+| Metric (target domain, test) | Full NADIP | Source-only Transformer |
+|---|---|---|
+| AUPRC | 0.4636 ± 0.0776 | 0.4300 ± 0.0485 |
+| F1 | 0.4827 ± 0.0308 | 0.4063 ± 0.0370 |
+| RUL RMSE | 38.53 ± 5.73 | 43.57 ± 5.92 |
+
+Overall (source+target) Full NADIP: AUPRC 0.5533 ± 0.0814, F1 0.5482 ± 0.0337, RUL RMSE 33.45 ± 3.32.
+
+These are **held-out test** numbers. Thresholds were chosen on validation only.
+
 ## Model
 
-Monte-Carlo TCO / NPV using the exact Table 4.9a distributions:
-
-- Lognormal downtime cost per major incident (mean 8.4 MUSD, SD 1.6 MUSD).
-- Poisson incidents (λ_reactive = 4.7).
-- Uniform spare premium [0.25, 0.45], normal labour rate.
-- Fixed labour and spares baselines (reactive vs NADIP).
-- 5-year horizon, 5 % discount rate, 10 000 runs.
-
-**Incident reduction mapping** (explicit assumption):
+Monte-Carlo TCO / NPV using the exact Table 4.9a distributions (10 000 runs, 5-year horizon, 5 % discount):
 
 ```
 reduction = clip(efficacy × AUPRC, 0, 0.95)
 λ_NADIP = λ_reactive × (1 - reduction)
 ```
 
-Default `intervention_efficacy = 0.70`. With AUPRC = 0.85 this yields ≈ 59.5 % reduction (λ ≈ 1.9).  
-The mapping is **not** an empirical estimate; it is a modelling choice that links measured AUPRC to the economic scenario.
+Default `intervention_efficacy = 0.70` (modelling assumption, not an empirical estimate).
 
-**Deployment costs**:
+With the measured held-out target AUPRC = 0.4636:
 
-- `deployment_capex_musd` and `deployment_opex_musd_per_year` default to **0.0**.
-- Consequently the reported NPV is **gross** of any deployment expenditure unless the user overrides the config.
-- Unit test confirms that a non-zero capex reduces NPV by exactly that amount.
+- reduction ≈ 32.5 %
+- λ_NADIP ≈ 3.175 (vs λ_reactive = 4.7)
+- Reactive annual TCO ≈ $108.4 M
+- NADIP annual TCO ≈ $75.3 M (≈ 30.6 % lower)
+- 5-year NPV ≈ $143.6 M ± $48.6 M (gross of deployment cost)
+- P(NPV > 0) ≈ 0.999
 
-## Sensitivity
+Approximate 95 % interval on AUPRC (rough, n=3) ≈ [0.38, 0.55] maps to NPV ≈ $133–154 M.
 
-- Fixed-reduction scenarios (20 %, 40 %, 60 %) via `sensitivity()`.
-- When multi-seed target-test AUPRC confidence intervals are available, the economics script also evaluates NPV at the CI bounds.
+**Deployment costs**: `deployment_capex_musd` and `deployment_opex_musd_per_year` default to **0.0**.  
+NPV above is therefore **gross**. Any real deployment cost must be subtracted by the user.
 
-## Closed-form verification
+## Sensitivity (fixed reductions, independent of AUPRC)
 
-Tests confirm that the Monte-Carlo mean NPV matches the annuity formula derived from Table 4.9a parameters (within sampling error) and that reactive annual TCO ≈ 4.7×8.4 + 42.1 + 26.8 ≈ 108 MUSD.  
-**Table 4.9b totals ($456 M TCO / $892 M NPV) are not reproduced by the 4.9a parameters**; the code reports the model that is actually implemented.
+| Incident reduction | 5-year NPV mean (MUSD) |
+|---|---|
+| 20 % | ≈ 122 |
+| 40 % | ≈ 156 |
+| 60 % | ≈ 190 |
+
+## Table 4.9b discrepancy
+
+Closed-form and Monte-Carlo both confirm that Table 4.9a parameters produce a reactive TCO of ≈ $108 M and an intervention NPV of ≈ $140–190 M (depending on reduction).  
+They do **not** reproduce the $456 M TCO / $892 M NPV figures quoted in Table 4.9b.  
+The code reports the model that is implemented. The dissertation text requires correction or additional undisclosed inputs.
 
 ## Assumptions not calibrated to Nigerian operator data
 
-| Assumption | Status | Notes |
-|---|---|---|
-| Downtime cost distribution | Literature / dissertation Table 4.9a | Not fitted to NNPC/NUPRC or operator records (Limitation 6) |
-| Incident rate λ = 4.7 | Table 4.9a | Poisson, not empirical count data |
-| Intervention efficacy 0.70 | Modelling choice | Share of detected risk converted into avoided major incidents |
-| Labour / spares baselines | Table 4.9a | Not validated against Nigerian cost data |
-| Deployment capex / opex | Explicitly 0 | Must be set by the user before any net-NPV claim |
-| Discount rate 5 % | Table 4.9a | Standard but not Nigeria-specific |
+| Assumption | Status |
+|---|---|
+| Downtime cost, λ, labour, spares | Table 4.9a / literature only (Limitation 6) |
+| Intervention efficacy 0.70 | Modelling choice |
+| Deployment capex / opex | Explicitly 0 |
+| Discount rate 5 % | Table 4.9a |
 
 ## Reproducible command
 
 ```bash
-# After scripts/evaluate.py has written evaluation.json with target AUPRC
-python scripts/run_economics.py --config configs/nadip.yaml
-
-# Or with an explicit AUPRC (exploratory)
-python scripts/run_economics.py --auprc 0.62 --config configs/mac_cpu_experiment.yaml \
+# After evaluation.json exists with target-test AUPRC
+python scripts/run_economics.py --config configs/mac_cpu_experiment.yaml \
   --set paths.results_dir=results/nadip_mac_cpu_multiseed
+
+# Or override with the measured mean
+python scripts/run_economics.py --auprc 0.4636
 ```
 
-All results remain scenario analysis. No operator savings are claimed.
+All results remain scenario analysis. No Nigerian operator savings are claimed.
