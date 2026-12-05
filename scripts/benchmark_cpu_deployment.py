@@ -22,6 +22,7 @@ import _boot  # noqa: F401
 from src.config import add_common_args, load_config, resolve_path
 from src.evaluation.cpu_benchmark import (
     benchmark_trained_cpu, host_info, load_trained_for_inference, model_size_bytes, required_checkpoint,
+    resolve_output_path,
 )
 from src.pipeline import get_bundle
 
@@ -32,6 +33,8 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--repeats", type=int, default=50)
     ap.add_argument("--threads", type=int, default=1, help="PyTorch CPU threads; XGBoost uses the saved estimator configuration")
+    ap.add_argument("--output-dir", default=None, help="Optional isolated directory for cpu_deployment_benchmark.json")
+    ap.add_argument("--overwrite-output", action="store_true", help="Allow replacing an existing benchmark JSON")
     a = ap.parse_args()
     cfg = load_config(a.config, a.overrides)
     out = {
@@ -64,9 +67,7 @@ def main():
     out["checkpoint_files_bytes"] = {p.name: p.stat().st_size for p in list(stage.glob("*.pt")) + list(stage.glob("*.joblib"))}
     out["note"] = "Host-only end-to-end NADiP CPU measurement, including XGBoost when enabled. Not ONNX/INT8 or production-edge hardware."
 
-    res_dir = resolve_path(cfg, "results_dir")
-    res_dir.mkdir(parents=True, exist_ok=True)
-    path = res_dir / "cpu_deployment_benchmark.json"
+    path = resolve_output_path(a.output_dir, resolve_path(cfg, "results_dir"), "cpu_deployment_benchmark.json", a.overwrite_output)
     with open(path, "w") as f:
         json.dump(out, f, indent=2)
     print(json.dumps(out, indent=2))
