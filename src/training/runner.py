@@ -484,10 +484,6 @@ def _stage_path(root: Path, name: str) -> Path:
     return root / f"{name}.pt"
 
 
-def _stage_path(root: Path, name: str) -> Path:
-    return root / f"{name}.pt"
-
-
 def _current_git_revision() -> Optional[str]:
     """Return the source checkout revision when Git metadata is available."""
     configured = (os.environ.get("NADIP_GIT_COMMIT")
