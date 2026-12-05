@@ -87,6 +87,19 @@ def benchmark_pytorch_cpu(model: nn.Module, window: int, n_channels: int,
     }
 
 
+def resolve_output_path(output_dir, default_dir, filename: str, overwrite: bool = False) -> Path:
+    """Create an isolated output location and refuse accidental artifact replacement."""
+    directory = Path(output_dir) if output_dir is not None else Path(default_dir)
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / filename
+    if path.exists() and not overwrite:
+        raise FileExistsError(
+            f"Refusing to overwrite existing output: {path}. "
+            "Choose a new --output-dir or pass --overwrite-output explicitly."
+        )
+    return path
+
+
 def required_checkpoint(ckpt_root, seed: int, cfg: Dict, meta: Dict,
                         variant: str = "full_nadip", stage: str | None = None) -> Path:
     """Resolve the config-fingerprinted checkpoint path used by train_variant()."""
