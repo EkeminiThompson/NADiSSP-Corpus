@@ -92,9 +92,9 @@ python scripts/deployment_sim.py \
   --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 ```
 
-Output: `results/objective4_deployment_20261205/deployment.json`
+Output: `results/objective4_deployment_corrected_20261205/deployment.json`
 
-The user-side deployment run completed for seeds 42–44 and its summary is archived in [deployment_simulation_summary_20261205.md](deployment_simulation_summary_20261205.md). The original full `results/objective4_deployment_20261205/deployment.json` remains a local experiment artifact and should be preserved with a SHA-256 checksum and exact checkpoint/config provenance; the summary is not a substitute for that raw file.
+The user-side deployment run completed for seeds 42–44 and its summary is archived in [deployment_simulation_summary_20261205.md](deployment_simulation_summary_20261205.md). The original full `results/objective4_deployment_corrected_20261205/deployment.json` remains a local experiment artifact and should be preserved with a SHA-256 checksum and exact checkpoint/config provenance; the summary is not a substitute for that raw file.
 
 ## Economics
 
