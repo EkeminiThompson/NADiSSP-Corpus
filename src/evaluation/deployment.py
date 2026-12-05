@@ -156,8 +156,10 @@ def simulate_outage(trained, bundle: Bundle, hours: float, cfg: Dict, seed: int 
         n_monitor = min(n_monitor, len(cls_idx) - 1)
         monitor_local.extend(cls_idx[:n_monitor].tolist())
         adapt_local.extend(cls_idx[n_monitor:].tolist())
-    adapt_local = np.asarray(adapt_local, dtype=int)
-    monitor_local = np.asarray(monitor_local, dtype=int)
+    adapt_set, monitor_set = set(adapt_local), set(monitor_local)
+    # Keep row indices in the same order as the drifted selected-buffer tensor.
+    adapt_local = np.asarray([v for v in selected if v in adapt_set], dtype=int)
+    monitor_local = np.asarray([v for v in selected if v in monitor_set], dtype=int)
     if len(adapt_local) < 2 or len(monitor_local) < 2:
         return {
             "outage_hours": hours, "drift_strength_std": float(strength),
@@ -173,11 +175,9 @@ def simulate_outage(trained, bundle: Bundle, hours: float, cfg: Dict, seed: int 
         bundle.dataset[rows_buf[selected]], strength, seed + 1
     )
     # Map local indices within selected[] to the drifted buffer arrays.
-    X_adapt = torch.from_numpy(X_buf_all[np.isin(selected, adapt_local)])
-    X_monitor = torch.from_numpy(X_buf_all[np.isin(selected, monitor_local)])
-    # Preserve the selected-order mapping explicitly; np.isin retains selected order.
-    adapt_order = np.asarray([i for i, v in enumerate(selected) if v in set(adapt_local.tolist())])
-    monitor_order = np.asarray([i for i, v in enumerate(selected) if v in set(monitor_local.tolist())])
+    # adapt_local and monitor_local are ordered as they occur in selected[].
+    adapt_order = np.flatnonzero(np.isin(selected, adapt_local))
+    monitor_order = np.flatnonzero(np.isin(selected, monitor_local))
     X_adapt = torch.from_numpy(X_buf_all[adapt_order])
     X_monitor = torch.from_numpy(X_buf_all[monitor_order])
     y_adapt = bundle.fail[adapt_rows]
