@@ -16,7 +16,7 @@
 
 Script: `scripts/benchmark_cpu_deployment.py`
 
-It **never trains**. It resolves the config- and corpus-fingerprinted run directory when the protocol-versioned runner is present, and supports the legacy `<variant>/seed<k>/` layout on the current main base. After the feature branch is integrated, the fingerprinted layout is selected. For `full_nadip`, it requires the final `stage4_weibull.pt` checkpoint and `stage5_xgb.joblib` ensemble; if either is missing it exits with status 2. It does not call `train_variant`.
+It **never trains**. It resolves the config- and corpus-fingerprinted run directory when the protocol-versioned runner is present, and supports the legacy `<variant>/seed<k>/` layout when protocol metadata is unavailable. For `full_nadip`, it requires the final `stage4_weibull.pt` checkpoint and `stage5_xgb.joblib` ensemble; if either is missing it exits with status 2. It does not call `train_variant`.
 
 Measured fields (host only):
 
