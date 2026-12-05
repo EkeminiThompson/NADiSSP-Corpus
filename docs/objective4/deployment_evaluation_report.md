@@ -7,7 +7,7 @@
 | Item | Status |
 |---|---|
 | Packet-loss / outage + EWC | Implemented and unit-tested; full multi-seed `deployment.json` not yet archived on main |
-| ONNX export + INT8 | Code present; export currently blocked in some environments by `torch.onnx` clamp + missing `onnxscript` |
+| ONNX export + INT8 | CI compatibility-path export/parity/INT8 smoke test passes; target-Mac export and full-pipeline parity remain unverified |
 | Latency / memory / model size | New PyTorch CPU benchmark script provided; measurements are host-only |
 | Edge-device (Jetson, RPi, A100) latency | Not measured; Table 4.10 numbers remain projections |
 | Production Nigerian facility | Not executed |
@@ -51,10 +51,10 @@ Any number is a measurement on the machine that runs it. It is **not** productio
 Script: `scripts/deployment_sim.py`
 
 - `--seeds 42 43 44` (or `--seed` for one seed)
-- Inference-only: missing checkpoint → exit 2, no training
+- Loads existing checkpoints and does not retrain the saved base model; simulated outage recovery deliberately fine-tunes an in-memory model copy with EWC, and this is an online-adaptation simulation rather than a new base-model training run.
 - Primary threshold from **source-validation labels only** (`bundle.idx("val", domain=0, labelled=True)`)
 - Held-out test windows for packet loss; packet-loss metrics use the loaded full `Trained.predict` path (Transformer/Weibull plus XGBoost when enabled).
-- Outage/EWC recovery currently evaluates the Transformer/Weibull neural component only; the XGBoost stage is not updated online, and the output labels this limitation.
+- Outage/EWC recovery currently evaluates the Transformer/Weibull neural component only; the XGBoost stage is not updated online, and the output labels this limitation. The in-memory recovery update must not be described as a production or field-observed recovery.
 - ONNX export is attempted for the Transformer/Weibull neural component only; the XGBoost ensemble is not exported. Failure is recorded and is **not** treated as success
 
 ```bash
@@ -76,7 +76,7 @@ NPV / TCO figures remain an **illustrative scenario** (zero default capex/opex, 
 
 ## ONNX status
 
-The exporter explicitly selects the legacy PyTorch ONNX exporter (`dynamo=False`) when that argument is available. On PyTorch versions without the argument (including the project's original 2.2.x environment), the legacy exporter remains the default. The full CI suite now passes the ONNX export/parity/INT8 smoke test with this compatibility path.
+The exporter explicitly selects the legacy PyTorch ONNX exporter (`dynamo=False`) when that argument is available. On PyTorch versions without the argument (including the project's original 2.2.x environment), the legacy exporter remains the default. The CI compatibility path passes the ONNX export/parity/INT8 smoke test. This is a software-level check, not target-Mac deployment evidence.
 
 Important scope limits:
 - Exported graph contains the Transformer/Weibull neural component only; the XGBoost ensemble is not exported.
