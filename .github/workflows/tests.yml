@@ -35,5 +35,6 @@ jobs:
           python scripts/evaluate.py --help
           python scripts/run_economics.py --help
           python scripts/deployment_sim.py --help
+          python scripts/benchmark_cpu_deployment.py --help
       - name: Run complete test suite
         run: python -m pytest -q
