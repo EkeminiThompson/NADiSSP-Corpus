@@ -9,10 +9,11 @@ Usage (checkpoint must already exist):
     python scripts/benchmark_cpu_deployment.py \\
         --config configs/mac_cpu_experiment.yaml \\
         --seed 42 \\
+        --output-dir results/objective4_cpu_benchmark_20261205 \\
         --set paths.processed_dir=data/processed_candidate_v5 \\
         --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 
-Does not claim ONNX/INT8 results. Does not overwrite existing evaluation outputs.
+Does not claim ONNX/INT8 results. Refuses to overwrite an existing benchmark JSON unless `--overwrite-output` is passed.
 """
 import argparse
 import json
