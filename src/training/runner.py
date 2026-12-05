@@ -20,6 +20,7 @@ import json
 import math
 import os
 import platform
+import subprocess
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -487,6 +488,25 @@ def _stage_path(root: Path, name: str) -> Path:
     return root / f"{name}.pt"
 
 
+def _current_git_revision() -> Optional[str]:
+    """Return the source checkout revision when Git metadata is available."""
+    configured = (os.environ.get("NADIP_GIT_COMMIT")
+                  or os.environ.get("GITHUB_SHA")
+                  or os.environ.get("GIT_COMMIT"))
+    if configured:
+        return configured
+    try:
+        repo_root = Path(__file__).resolve().parents[2]
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=repo_root,
+            check=True, capture_output=True, text=True,
+        )
+        revision = result.stdout.strip()
+        return revision or None
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 def _write_run_metadata(root: Path, cfg: Dict, meta: Dict, seed: int,
                         variant: Variant, config_payload: str, config_id: str) -> None:
     """Write atomic provenance metadata shared by every checkpoint in this run directory."""
@@ -499,9 +519,7 @@ def _write_run_metadata(root: Path, cfg: Dict, meta: Dict, seed: int,
         "config_fingerprint_sha256": hashlib.sha256(config_payload.encode("utf-8")).hexdigest(),
         "config": cfg,
         "corpus_meta": meta,
-        "git_commit": (os.environ.get("NADIP_GIT_COMMIT")
-                       or os.environ.get("GITHUB_SHA")
-                       or os.environ.get("GIT_COMMIT")),
+        "git_commit": _current_git_revision(),
         "python_version": platform.python_version(),
         "pytorch_version": str(torch.__version__),
         "numpy_version": str(np.__version__),
