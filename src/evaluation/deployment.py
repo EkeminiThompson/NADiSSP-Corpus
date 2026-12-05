@@ -32,7 +32,7 @@ def drop_and_impute(X: np.ndarray, rate: float, mode: str, rng: np.random.Genera
     n, T, C = X.shape
     lost = rng.random((n, T)) < rate
     out = X.copy()
-    if mode == "edge_cache":
+    if mode == "zero_fill":
         out[lost] = 0.0
         return out
     idx = np.where(~lost, np.arange(T)[None, :], -1)
@@ -43,14 +43,14 @@ def drop_and_impute(X: np.ndarray, rate: float, mode: str, rng: np.random.Genera
 
 
 def packet_loss_curve(trained, bundle: Bundle, rows: np.ndarray, thr: float, rates: List[float], seed: int = 42,
-                      edge_cache_above: float = 0.30) -> List[Dict]:
+                      zero_fill_above: float = 0.30) -> List[Dict]:
     X = bundle.X[torch.from_numpy(rows)].numpy()
     y, has, rul = bundle.fail[rows].numpy(), bundle.has_rul[rows].numpy(), bundle.rul[rows].numpy()
     res, base = [], None
     for p in rates:
         rng = np.random.default_rng(seed)
-        mode = "none" if p == 0 else ("edge_cache" if p > edge_cache_above else "ffill")
-        Xp = X if p == 0 else drop_and_impute(X, p, "edge_cache" if mode == "edge_cache" else "ffill", rng)
+        mode = "none" if p == 0 else ("zero_fill" if p > zero_fill_above else "ffill")
+        Xp = X if p == 0 else drop_and_impute(X, p, mode, rng)
         out = trained.predict(torch.from_numpy(Xp), bundle.dataset[rows])
         a = auprc(y, out["fail_prob"])
         base = a if p == 0 else base
@@ -100,7 +100,7 @@ def simulate_outage(trained, bundle: Bundle, hours: float, cfg: Dict, seed: int 
     if trained.model is None:
         return {"note": "needs a NADIP transformer"}
     rows_te = bundle.idx("test", 1)
-    rows_buf = bundle.idx("val", 1)
+    rows_buf = bundle.idx("val", 1, labelled=True)
     rows_src = bundle.idx("train", 0)
     if min(len(rows_te), len(rows_buf), len(rows_src)) == 0:
         return {"note": "needs target val/test rows and source train rows"}
@@ -160,10 +160,12 @@ def export_onnx(trained, path: Path, window: int, n_channels: int, opset: int = 
     path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
     m = _Export(copy.deepcopy(trained.model).cpu().eval(), trained.variant.use_weibull).eval()
     x = torch.randn(2, window, n_channels)
-    # dynamo= only exists on newer torch; omit for 2.2.x compatibility
+    import inspect
+    # torch >= 2.5 defaults to the dynamo exporter (needs onnxscript); torch 2.2 has no `dynamo` kwarg at all
+    extra = {"dynamo": False} if "dynamo" in inspect.signature(torch.onnx.export).parameters else {}
     torch.onnx.export(m, (x,), str(path), input_names=["window"], output_names=["rul", "fail_prob"],
                       dynamic_axes={"window": {0: "batch"}, "rul": {0: "batch"}, "fail_prob": {0: "batch"}},
-                      opset_version=opset)
+                      opset_version=opset, **extra)
     return path
 
 

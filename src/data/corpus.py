@@ -176,6 +176,16 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         requested_target = int(
             target_counts.get(name, requested_source)
         )
+        frequency_flags = [
+            str(ser.meta.get("axis", "")).lower() == "frequency"
+            for ser in series_list
+        ]
+        if any(frequency_flags) and not all(frequency_flags):
+            raise ValueError(
+                f"{name} mixes frequency-domain and non-frequency series; "
+                "separate modalities before corpus construction."
+            )
+        frequency_domain = bool(frequency_flags) and all(frequency_flags)
 
         blk = _build_domain_block(
             series_list,
@@ -244,13 +254,14 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             ),
             "label_avail": np.ones(n, dtype=np.int8),
             "n_gaps": np.zeros(n, dtype=np.int16),
+            "flags": np.zeros((n, len(STRESSORS)), dtype=np.int8),
             "group": blk["group"],
             "base": np.full(n, -1, dtype=np.int64),
         })
 
-        # Preserve the existing target sampling behaviour.
-        # Actual target count cannot exceed available source windows.
-        n_tgt = min(requested_target, n)
+        # Frequency bins are not time samples. Until frequency-domain views and
+        # stressors are implemented and validated, do not fabricate a target domain.
+        n_tgt = 0 if frequency_domain else min(requested_target, n)
 
         tgt_idx = rng.choice(
             n,
@@ -260,6 +271,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
 
         X_t_list = []
         gaps = []
+        stressor_flags = []
 
         applied_counts = {
             s: 0
@@ -285,6 +297,8 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             )
 
             gaps.append(int(info.get("n_gaps", 0)))
+            applied = set(info.get("applied", []))
+            stressor_flags.append([int(s in applied) for s in STRESSORS])
 
             for s in info.get("applied", []):
                 if s in applied_counts:
@@ -313,7 +327,9 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
 
         # Target-domain block.
         blocks.append({
-            "X": np.stack(X_t_list).astype(np.float32),
+            # n_tgt == 0 is legal (e.g. frequency-domain ESPset has no valid time-domain augmentation)
+            "X": (np.stack(X_t_list).astype(np.float32) if X_t_list
+                  else np.zeros((0,) + X_src.shape[1:], dtype=np.float32)),
             "rul": cap_rul(
                 blk["rul"][tgt_idx],
                 rul_cap,
@@ -337,6 +353,10 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                 gaps,
                 dtype=np.int16,
             ),
+            "flags": np.asarray(
+                stressor_flags,
+                dtype=np.int8,
+            ).reshape(n_tgt, len(STRESSORS)),
             "group": blk["group"][tgt_idx],
             "base": (
                 source_row_offset + tgt_idx
@@ -359,6 +379,10 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "n_target": int(n_tgt),
             "requested_source": requested_source,
             "requested_target": requested_target,
+            "input_axis": "frequency" if frequency_domain else "time_or_record",
+            "target_domain_policy": (
+                "disabled_no_time_axis" if frequency_domain else "augmented"
+            ),
             "stressor_rates_target": rates,
             "real_fraction_source": real_frac,
             "channels": [
@@ -389,6 +413,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "dataset",
             "label_avail",
             "n_gaps",
+            "flags",
             "group",
             "base",
         ]

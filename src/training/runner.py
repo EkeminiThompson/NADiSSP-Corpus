@@ -15,6 +15,7 @@ unless training.target_label_in_task_loss is set.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import math
 import time
@@ -339,7 +340,10 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
         return train_baseline(cfg, bundle, variant, seed, log=log)
 
     seed_everything(seed)
-    root = (ckpt_root / variant.name / f"seed{seed}") if ckpt_root else None
+    cfg_payload = json.dumps({"protocol_version": "nadip-objective-audit-v1", "config": cfg, "corpus_meta": meta},
+                             sort_keys=True, separators=(",", ":"), default=str)
+    cfg_id = hashlib.sha256(cfg_payload.encode("utf-8")).hexdigest()[:16]
+    root = (ckpt_root / variant.name / f"seed{seed}" / cfg_id) if ckpt_root else None
     if root:
         root.mkdir(parents=True, exist_ok=True)
     model = build_model(cfg, bundle.C)

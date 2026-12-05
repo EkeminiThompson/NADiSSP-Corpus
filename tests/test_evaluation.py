@@ -3,7 +3,7 @@ import pytest
 
 from src.evaluation.diagnostics import mmd, mmd_permutation_p, sinkhorn_w1, w1_per_dim
 from src.evaluation.economic import incident_reduction, lognormal_params, run_monte_carlo, sensitivity
-from src.evaluation.metrics import auprc, best_f1_threshold, f1_at, rul_rmse
+from src.evaluation.metrics import auprc, best_f1_threshold, f1_at, rul_rmse, validation_rows, evaluate
 from src.evaluation.stats import paired_comparison, summarise
 
 
@@ -16,6 +16,34 @@ def test_metrics_basic():
     t = best_f1_threshold(y, p)
     assert f1_at(y, p, t) >= f1_at(y, p, 0.9)
 
+
+def test_validation_rows_exclude_hidden_target_labels(bundle):
+    rows = validation_rows(bundle)
+    assert len(rows) > 0
+    assert (bundle.split[rows] == 1).all()
+    assert bundle.label_avail[rows].all()
+    hidden_target = bundle.idx("val", domain=1, labelled=False)
+    assert not np.intersect1d(rows, hidden_target).size
+
+def test_validation_evaluation_scores_only_available_labels(bundle):
+    class Dummy:
+        def predict(self, X, dataset_ids):
+            return {"rul": np.zeros(len(X)), "fail_prob": np.linspace(0.1, 0.9, len(X))}
+
+    result = evaluate(Dummy(), bundle, "val")
+    assert result["overall"]["n"] == len(validation_rows(bundle))
+    assert result["overall"]["n"] < len(bundle.idx("val"))
+
+
+def test_input_space_report_can_compute_per_stressor_diagnostics(bundle, cfg):
+    from src.evaluation.diagnostics import input_space_report
+
+    small_cfg = {**cfg, "evaluation": {**cfg["evaluation"], "max_samples": 12}}
+    report = input_space_report(bundle, small_cfg, splits=("train",))
+    assert "per_dataset" in report and "per_stressor" in report and "per_channel" in report
+    assert all("dataset" in item and "stressor" in item for item in report["per_stressor"])
+    assert all(item["method"] == "single_stressor_counterfactual" for item in report["per_stressor"])
+    assert "stressor_cooccurrence" in report
 
 def test_mmd_and_w1_detect_shift_and_not_noise():
     rng = np.random.default_rng(0)
@@ -36,6 +64,10 @@ def test_paired_test_and_effect_size():
     r = paired_comparison(a, b)
     assert r["p"] < 1e-3 and r["significant_0.05"] and r["cohens_dz"] > 5 and r["df"] == 4
     assert paired_comparison([1, 2], [1, 2])["mean_diff"] == 0
+    constant = paired_comparison([0.8, 0.8, 0.8], [0.6, 0.6, 0.6])
+    assert constant["mean_diff"] == pytest.approx(0.2)
+    assert constant["p"] == 0.0
+    assert constant["ci95_low"] == pytest.approx(0.2)
     s = summarise([1, 2, 3, 4])
     assert s["ci95_low"] < s["mean"] < s["ci95_high"]
 
@@ -44,6 +76,38 @@ ECO = dict(n_runs=20000, horizon_years=5, discount_rate=0.05, downtime_cost_mean
            lambda_reactive=4.7, spare_premium_range=[0.25, 0.45], labour_rate_mean=485, labour_rate_sd=72,
            baseline_labour_musd=42.1, baseline_spares_musd=26.8, nadip_labour_musd=31.4, nadip_spares_musd=17.3,
            intervention_efficacy=0.7, lambda_nadip_override=None, deployment_capex_musd=0.0, deployment_opex_musd_per_year=0.0)
+
+
+def test_aggregate_reports_target_domain_paired_comparisons():
+    from src.pipeline import aggregate
+
+    def record(seed, overall, target, source):
+        return {
+            "seed": seed,
+            "status": "ok",
+            "train_seconds": 1.0,
+            "test": {
+                "overall": {"auprc": overall, "f1": overall, "rul_rmse": 20.0 - overall},
+                "by_domain": {
+                    "target": {"auprc": target, "f1": target, "rul_rmse": 20.0 - target},
+                    "source": {"auprc": source, "f1": source, "rul_rmse": 20.0 - source},
+                },
+                "by_dataset": {},
+                "by_dataset_domain": {"cmapss": {
+                    "target": {"auprc": target, "f1": target, "rul_rmse": 20.0 - target},
+                    "source": {"auprc": source, "f1": source, "rul_rmse": 20.0 - source},
+                }},
+            },
+        }
+
+    runs = {
+        "full_nadip": [record(42, 0.75, 0.80, 0.90), record(43, 0.76, 0.82, 0.91)],
+        "source_only_transformer": [record(42, 0.70, 0.60, 0.90), record(43, 0.71, 0.61, 0.91)],
+    }
+    result = aggregate(runs)
+    comparison = result["paired"]["full_nadip_vs_source_only_transformer"]
+    assert comparison["target"]["auprc"]["mean_diff"] > 0.19
+    assert result["variants"]["full_nadip"]["by_dataset_domain"]["cmapss"]["target"]["auprc"]["n"] == 2
 
 
 def test_lognormal_parameterisation_hits_mean_and_sd():

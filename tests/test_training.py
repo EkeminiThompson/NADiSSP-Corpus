@@ -3,10 +3,22 @@ import json
 import numpy as np
 import torch
 
-from src.pipeline import run_one
+from src.pipeline import config_fingerprint, run_one
 from src.training.runner import train_variant
 from src.training.variants import ABLATIONS, TABLE_4_3, VARIANTS
 
+
+def test_config_fingerprint_changes_when_training_protocol_changes(cfg):
+    same = config_fingerprint(cfg)
+    changed = {
+        **cfg,
+        "training": {
+            **cfg["training"],
+            "stage3_joint": {**cfg["training"]["stage3_joint"], "epochs": cfg["training"]["stage3_joint"]["epochs"] + 1},
+        },
+    }
+    assert config_fingerprint(cfg) == same
+    assert config_fingerprint(changed) != same
 
 def test_variants_cover_tables():
     for n in TABLE_4_3 + ABLATIONS:

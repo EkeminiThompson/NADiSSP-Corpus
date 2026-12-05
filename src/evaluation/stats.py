@@ -35,10 +35,20 @@ def paired_comparison(a: Sequence[float], b: Sequence[float]) -> Dict[str, float
     if n < 2:
         return {"n": int(n), "note": "need >= 2 paired seeds"}
     diff = a - b
-    sd = diff.std(ddof=1)
-    t, p = stats.ttest_rel(a, b)
-    dz = float(diff.mean() / sd) if sd > 0 else float("inf") if diff.mean() != 0 else 0.0
-    h = float(stats.t.ppf(0.975, n - 1) * sd / np.sqrt(n))
-    return {"n": int(n), "mean_diff": float(diff.mean()), "ci95_low": float(diff.mean() - h),
-            "ci95_high": float(diff.mean() + h), "t": float(t), "p": float(p), "df": int(n - 1),
+    mean_diff = float(diff.mean())
+    sd = float(diff.std(ddof=1))
+    # Exact/near-constant paired differences make scipy's t statistic numerically unstable.
+    tol = 1e-12 * max(1.0, abs(mean_diff), float(np.max(np.abs(a))), float(np.max(np.abs(b))))
+    if sd <= tol:
+        t = float(np.sign(mean_diff) * np.inf) if mean_diff != 0 else 0.0
+        p = 0.0 if mean_diff != 0 else 1.0
+        dz = float(np.sign(mean_diff) * np.inf) if mean_diff != 0 else 0.0
+        h = 0.0
+    else:
+        t, p = stats.ttest_rel(a, b)
+        t, p = float(t), float(p)
+        dz = float(mean_diff / sd)
+        h = float(stats.t.ppf(0.975, n - 1) * sd / np.sqrt(n))
+    return {"n": int(n), "mean_diff": mean_diff, "ci95_low": float(mean_diff - h),
+            "ci95_high": float(mean_diff + h), "t": float(t), "p": float(p), "df": int(n - 1),
             "cohens_dz": dz, "significant_0.05": bool(p < 0.05)}

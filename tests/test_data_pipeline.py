@@ -2,7 +2,7 @@ import numpy as np
 
 from src.data.preprocess import Normalizer, cap_rul
 from src.data.sampling import assign_splits, sample_w3, stratified_sample
-from src.data.schema import DATASET_ID, DATASETS, N_CHANNELS
+from src.data.schema import DATASET_ID, DATASETS, N_CHANNELS, STRESSORS
 
 
 def test_normalizer_zscore_and_iqr_clip():
@@ -89,6 +89,23 @@ def test_only_matrix_stressors_fired_per_dataset(meta):
     assert rates["espset"]["sabotage"] == 0 and rates["espset"]["wave"] == 0 and rates["espset"]["sampling"] == 0
 
 
+def test_corpus_persists_stressor_flags_for_domain_diagnostics(bundle, meta):
+    c = bundle.c
+    flags = c["flags"]
+    assert flags.shape == (len(c["X"]), len(STRESSORS))
+    source = c["domain"] == 0
+    target = c["domain"] == 1
+    assert not flags[source].any()
+
+    for name, counts in meta["datasets"].items():
+        rows = target & (c["dataset"] == DATASET_ID[name])
+        expected = np.array([counts["stressor_rates_target"][s] for s in STRESSORS])
+        if rows.any():
+            assert np.allclose(flags[rows].mean(axis=0), expected)
+        else:
+            assert np.all(expected == 0)
+
+
 def test_loaders_skip_drawn_3w_and_flag_pseudo_sequences(raw_dir):
     from src.data.loaders import load_ai4i, load_w3
     series = load_w3(raw_dir, 60, 50)
@@ -128,3 +145,35 @@ def test_w3_real_format_class9_and_unlabelled_rows(tmp_path):
     assert s.fail.max() == 1                              # class 9 counts as an undesirable event
     assert set(np.unique(s.event_class)) <= set(range(10))
     assert s.meta["provenance"] == "real"
+
+
+def test_published_espset_spectra_are_rejected_with_explanation(tmp_path):
+    import pytest
+    from src.data.loaders import load_espset, DatasetNotFound
+    d = tmp_path / "ESPset"; d.mkdir()
+    (d / "spectrum.csv").write_text("0;1;2\n")
+    (d / "features.csv").write_text("esp_id,label\n1,0\n")
+    with pytest.raises(DatasetNotFound, match="frequency-domain"):
+        load_espset(tmp_path)
+
+
+def test_legacy_espset_fault_labels_do_not_create_rul(tmp_path):
+    import pandas as pd
+    from src.data.loaders import load_espset
+
+    root = tmp_path / "ESPset"
+    root.mkdir()
+    pd.DataFrame({
+        "pump_id": ["pump-1"] * 8,
+        "vib_x": np.arange(8, dtype=float),
+        "vib_y": np.arange(8, dtype=float) * 2,
+        "vib_z": np.arange(8, dtype=float) * 3,
+        "label": ["normal"] * 4 + ["rubbing"] * 4,
+    }).to_csv(root / "legacy.csv", index=False)
+
+    series = load_espset(tmp_path)
+    assert len(series) == 1
+    assert not series[0].has_rul
+    assert np.isnan(series[0].rul_raw).all()
+    assert series[0].meta["rul_source"] == "none"
+    assert series[0].fail.tolist() == [0, 0, 0, 0, 1, 1, 1, 1]

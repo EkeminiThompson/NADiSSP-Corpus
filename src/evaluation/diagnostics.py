@@ -23,6 +23,8 @@ from sklearn.metrics import silhouette_score
 from sklearn.model_selection import cross_val_score
 from sklearn.preprocessing import StandardScaler
 
+from ..data.augmentation import NigerianAugmentor
+from ..data.preprocess import Normalizer
 from ..data.schema import CHANNELS, DATASETS, DATASET_ID, N_CHANNELS, OFFSETS, STRESSORS, STRESSOR_ROLES, role_indices
 
 INTERVENTION_THRESHOLD = 0.40          # §4.2.1
@@ -93,12 +95,16 @@ def mmd_permutation_p(X: np.ndarray, Y: np.ndarray, sigma: float = 1.0, n_perm: 
 
 
 # -------------------------------------------------------------------------- feature spaces
+def _window_features(X: np.ndarray) -> np.ndarray:
+    return np.concatenate([X.mean(1), X.std(1), X[:, -1] - X[:, 0]], axis=1)
+
+
 def _own_block(bundle, rows: np.ndarray, dataset: str, channels: Optional[np.ndarray] = None) -> np.ndarray:
     o, n = OFFSETS[dataset], len(CHANNELS[dataset])
     X = bundle.X[torch.from_numpy(rows)][:, :, o:o + n].numpy()
     if channels is not None:
         X = X[:, :, channels]
-    return np.concatenate([X.mean(1), X.std(1), X[:, -1] - X[:, 0]], axis=1)
+    return _window_features(X)
 
 
 def _standardise(ref: np.ndarray, *others: np.ndarray):
@@ -121,7 +127,7 @@ def _pair_metrics(S: np.ndarray, T: np.ndarray, cfg: Dict, perm: bool = False) -
 # ------------------------------------------------------------------------ input-space report
 def input_space_report(bundle, cfg: Dict, splits: Tuple[str, ...] = ("train", "val", "test")) -> Dict:
     """Clean source vs Nigerian-adapted target, per dataset, per stressor and per channel (Table 4.1 analogue)."""
-    rep: Dict = {"per_dataset": {}, "per_stressor": [], "per_channel": []}
+    rep: Dict = {"per_dataset": {}, "per_stressor": [], "per_channel": [], "stressor_cooccurrence": {}}
     pool_s, pool_t = [], []
     for name in bundle.present_datasets():
         did = DATASET_ID[name]
@@ -136,15 +142,52 @@ def input_space_report(bundle, cfg: Dict, splits: Tuple[str, ...] = ("train", "v
         for j, (cn, role) in enumerate(CHANNELS[name]):
             Sj, Tj = _own_block(bundle, rs, name, np.array([j])), _own_block(bundle, rt, name, np.array([j]))
             rep["per_channel"].append({"dataset": name, "channel": cn, "role": role, **_pair_metrics(Sj, Tj, cfg)})
-        # per stressor (flags are stored per target row)
+        # Preserve observed co-occurrence, but estimate each stressor's effect with a controlled
+        # single-stressor counterfactual on the same clean source windows.
+        flags = bundle.c["flags"][rt]
+        rep["stressor_cooccurrence"][name] = {
+            "n_target": int(len(rt)),
+            "counts": {s: int(flags[:, i].sum()) for i, s in enumerate(STRESSORS)},
+            "pairs": {
+                f"{STRESSORS[i]}+{STRESSORS[j]}": int(np.logical_and(flags[:, i] == 1, flags[:, j] == 1).sum())
+                for i in range(len(STRESSORS)) for j in range(i + 1, len(STRESSORS))
+            },
+        }
+        normalizer = Normalizer.from_dict(bundle.meta["normalizers"][name])
+        o, n = OFFSETS[name], len(CHANNELS[name])
+        rng = np.random.default_rng(int(cfg.get("seed", 42)) + did)
+        stressor_rows = np.sort(rng.choice(rs, size=min(len(rs), cfg["evaluation"]["max_samples"]), replace=False))
+        clean_raw = normalizer.inverse(
+            bundle.X[torch.from_numpy(stressor_rows)][:, :, o:o + n].numpy()
+        )
         for si, s in enumerate(STRESSORS):
-            flagged = rt[bundle.c["flags"][rt, si] == 1]
-            ch = role_indices(name, STRESSOR_ROLES[s])
-            if len(flagged) < 8 or len(ch) == 0:
+            if s not in cfg["augmentation"]["matrix"].get(name, []):
                 continue
-            rep["per_stressor"].append({"dataset": name, "stressor": s, "channels": [CHANNELS[name][j][0] for j in ch],
-                                        **_pair_metrics(_own_block(bundle, rs, name, ch),
-                                                        _own_block(bundle, flagged, name, ch), cfg)})
+            ch = role_indices(name, STRESSOR_ROLES[s])
+            if len(ch) == 0:
+                continue
+            augmentor = NigerianAugmentor(cfg["augmentation"], seed=int(cfg.get("seed", 42)) + did * 100 + si)
+            augmented, paired_rows = [], []
+            for row, window in zip(stressor_rows, clean_raw):
+                x_aug, info = augmentor.apply(window.copy(), name, stressors=[s], force=True)
+                if s in info["applied"]:
+                    augmented.append(x_aug)
+                    paired_rows.append(row)
+            if len(augmented) < 8:
+                continue
+            augmented_raw = np.stack(augmented)
+            augmented_norm = normalizer.transform(normalizer.clip(augmented_raw))
+            source_features = _own_block(bundle, np.asarray(paired_rows, dtype=np.int64), name, ch)
+            target_features = _window_features(augmented_norm[:, :, ch])
+            rep["per_stressor"].append({
+                "dataset": name,
+                "stressor": s,
+                "channels": [CHANNELS[name][j][0] for j in ch],
+                "method": "single_stressor_counterfactual",
+                "n_source": int(len(source_features)),
+                "n_augmented": int(len(target_features)),
+                **_pair_metrics(source_features, target_features, cfg),
+            })
     if pool_s:
         # composite: per-dataset standardised features, padded to a common width (zeros elsewhere)
         width = max(p.shape[1] for p in pool_s)
@@ -197,16 +240,18 @@ def reduction(pre: float, post: float) -> float:
     return float("nan") if (pre is None or np.isnan(pre) or pre == 0) else float((pre - post) / pre)
 
 
-def domain_report(pre_trained, post_trained, bundle, cfg: Dict, split: str = "test") -> Dict:
-    """Pre-adaptation (source-only model) vs post-adaptation (adapted model) embedding shift, plus the model's own
-    discriminator accuracy. Targets are echoed from the config for comparison -- not asserted."""
+def domain_report(pre_trained, post_trained, bundle, cfg: Dict, split: str = "test",
+                  seed: int = 42, tsne: bool = True) -> Dict:
+    """Pre/post embedding shift for one seed. t-SNE is optional; the held-out split is never used for fitting."""
     rows = bundle.idx(split)
     dom = bundle.domain[rows]
-    rep: Dict = {"split": split, "n_rows": int(len(rows)), "targets": cfg["evaluation"]["targets"]}
+    rep: Dict = {"split": split, "seed": int(seed), "n_rows": int(len(rows)),
+                 "targets": cfg["evaluation"]["targets"]}
     for label, t in (("pre_source_only", pre_trained), ("post_adapted", post_trained)):
         out = t.predict(bundle.X[rows], bundle.dataset[rows])
-        rep[label] = embedding_shift(out["z"], dom, cfg)
-        if t.model is not None:
+        rep[label] = embedding_shift(out["z"], dom, cfg, seed=seed, tsne=tsne)
+        # The model's own domain head is meaningful only when trained with GRL.
+        if t.model is not None and t.variant.use_grl:
             with torch.no_grad():
                 zt = torch.from_numpy(out["z"]).to(next(t.model.parameters()).device)
                 logit = t.model.domain_disc(zt).squeeze(-1).cpu()

@@ -54,16 +54,28 @@ def score_rows(out: Dict[str, np.ndarray], bundle, rows: np.ndarray, thr: float,
     }
 
 
+def validation_rows(bundle) -> np.ndarray:
+    """Rows whose labels are legitimately available for validation-time threshold selection."""
+    return bundle.idx("val", labelled=True)
+
+
+def validation_threshold(trained, bundle) -> float:
+    """Choose the operating threshold using only retained validation labels."""
+    rows = validation_rows(bundle)
+    if len(rows) == 0:
+        return 0.5
+    out = trained.predict(bundle.X[rows], bundle.dataset[rows])
+    return best_f1_threshold(bundle.fail[rows].numpy(), out["fail_prob"])
+
+
 def evaluate(trained, bundle, split: str = "test", threshold: Optional[float] = None) -> Dict:
-    """Overall, per-domain and per-dataset scores on `split`. Threshold: best-F1 on validation."""
-    rows_val = bundle.idx("val")
+    """Overall, per-domain and per-dataset scores on split. Threshold uses available validation labels only."""
     if threshold is None:
-        ov = trained.predict(bundle.X[rows_val], bundle.dataset[rows_val]) if len(rows_val) else None
-        threshold = best_f1_threshold(bundle.fail[rows_val].numpy(), ov["fail_prob"]) if ov is not None else 0.5
-    rows = bundle.idx(split)
+        threshold = validation_threshold(trained, bundle)
+    rows = bundle.idx(split, labelled=True if split == "val" else None)
     out = trained.predict(bundle.X[rows], bundle.dataset[rows])
     res: Dict = {"split": split, "threshold": threshold, "overall": score_rows(out, bundle, rows, threshold),
-                 "by_domain": {}, "by_dataset": {}}
+                 "by_domain": {}, "by_dataset": {}, "by_dataset_domain": {}}
     for dom, nm in ((0, "source"), (1, "target")):
         m = bundle.domain[rows] == dom
         if m.any():
@@ -74,6 +86,13 @@ def evaluate(trained, bundle, split: str = "test", threshold: Optional[float] = 
         if m.any():
             sub = {k: v[m] for k, v in out.items() if hasattr(v, "__len__") and len(v) == len(rows)}
             res["by_dataset"][d] = score_rows(sub, bundle, rows[m], threshold)
+    for d in DATASETS:
+        res["by_dataset_domain"][d] = {}
+        for dom, nm in ((0, "source"), (1, "target")):
+            m = (bundle.dataset[rows] == DATASET_ID[d]) & (bundle.domain[rows] == dom)
+            if m.any():
+                sub = {k: v[m] for k, v in out.items() if hasattr(v, "__len__") and len(v) == len(rows)}
+                res["by_dataset_domain"][d][nm] = score_rows(sub, bundle, rows[m], threshold)
     if "transformer_rul" in out:                              # contribution of the XGBoost ensemble stage
         res["transformer_only"] = score_rows({"rul": out["transformer_rul"], "fail_prob": out["transformer_fail_prob"]},
                                              bundle, rows, threshold)

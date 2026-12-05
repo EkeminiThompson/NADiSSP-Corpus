@@ -18,7 +18,11 @@ paths:
 data:
   window: 50                     # Table 3.13 (sequence length, cycles)
   stride: 1                      # Table 3.13
-  datasets: [cmapss, ai4i, w3, espset]
+  # ESPset is published only as frequency-domain spectra (spectrum.csv 6032 x 12103 + features.csv), no time axis.
+  # It is therefore NOT in the default time-series corpus. Two opt-in uses (see `espset:` below and the README):
+  #   * scripts/espset_experiment.py  -- separate spectral fault-classification experiment (no config change needed)
+  #   * add `espset` to this list AND set espset.mode: bands -- unified model sees it as a 50-step frequency sweep
+  datasets: [cmapss, ai4i, w3]
   cmapss_subsets: [FD001, FD002, FD003, FD004]
   use_op_settings: false         # §3.3.1: 21 sensors only
   rul_cap: 130                   # Table 3.13 piecewise-linear RUL cap
@@ -30,7 +34,7 @@ data:
   min_cell: 30                   # §3.3.3 minimum stratum size
   # Table 3.11
   source_counts: {cmapss: 8000, ai4i: 5000, w3: 2000, espset: 4000}
-  target_counts: {cmapss: 9600, ai4i: 6000, w3: 4400, espset: 4000}
+  target_counts: {cmapss: 9600, ai4i: 6000, w3: 4400, espset: 0}
   split: {test: 0.20, val: 0.10} # §3.3.3 "minimum 20 percent" test; split is by unit/group, never by window
   target_label_fraction: 0.30    # §3.4.3: 70% of target labels stripped
   target_label_in_task_loss: false   # §3.10.1: L_task is on labelled *source* sequences
@@ -42,20 +46,19 @@ augmentation:                    # Tables 3.9a / 3.9b
     cmapss: [humidity, dropout, corrosion, sampling]
     ai4i:   [humidity, dropout, sabotage, sampling]
     w3:     [humidity, dropout, wave]
-    espset: [humidity, dropout, corrosion]
+    espset: []                  # frequency-domain ESPset has no time-domain stressor/target view
   apply_prob: {humidity: 1.0, dropout: 0.8, sabotage: 1.0, corrosion: 1.0, sampling: 0.3, wave: 1.0}
   humidity:
     sigma_range: [0.05, 0.12]    # x (RH/100)
     rh_range: [80, 95]
     drift_bound: 0.05            # slow baseline shift bound (+/-3-5%), §3.4.3(a)
-    dataset_scale: {cmapss: 1.0, ai4i: 1.0, w3: 1.4, espset: 1.0}   # w3 "highest" drift
+    dataset_scale: {cmapss: 1.0, ai4i: 1.0, w3: 1.4}   # w3 "highest" drift
   dropout:
     block_range: [5, 20]
     fraction_range:              # 25-40% missing; AI4I highest, 3W lowest (§3.3.4.1)
       cmapss: [0.30, 0.35]
       ai4i:   [0.35, 0.40]
       w3:     [0.25, 0.30]
-      espset: [0.30, 0.35]
   sabotage:
     prob: 0.03                   # per time step
     amp_range: [3.0, 8.0]        # x channel std (§3.4.3(c))
@@ -94,7 +97,7 @@ training:
     time_warp_gamma: 0.5
     jitter_sigma: 0.01
     rows_per_epoch: 4096         # target windows re-augmented (fresh physics view) each epoch
-    sampling_weight: {w3: 2.0, espset: 2.0}   # §3.4.3: 3W and ESPset weighted more heavily in positive pairs
+    sampling_weight: {w3: 2.0}   # 3W receives extra weight in time-domain positive pairs
   stage3_joint:
     epochs: 50                   # §3.10.3
     lr_start: 3.0e-4
@@ -156,4 +159,20 @@ deployment:
   recovery_lr: 1.0e-4
   cache_limit_hours: 72          # §3.9 edge layer: 72-hour cache
   drift_max_std: 0.8             # SIMULATION knob: sensor drift (std units) reached after a quarter-long outage
-  edge_cache_above_loss: 0.30    # Fig. 3.2: offline cache path above 30% packet loss
+  zero_fill_above_loss: 0.30    # Fig. 3.2: offline cache path above 30% packet loss
+
+espset:                          # frequency-domain ESPset (NINFA-UFES); only used when opted in
+  mode: "off"                    # off | bands  (bands: spectra -> n_bands frequency steps for the unified model)
+  n_bands: 50                    # must be >= data.window; steps are FREQUENCY bands, not time
+  normal_labels: [normal, healthy, ok, good, none, "0"]   # case-insensitive; set to the label(s) meaning "no fault"
+  exclude_labels: []             # rows with these labels are dropped, e.g. ["Faulty sensor"] if a sensor fault is not a pump fault
+  experiment:                    # scripts/espset_experiment.py
+    protocol: lopo               # lopo (leave-one-pump-out; recommended for 11 pumps) | repeated (random group splits)
+    bootstrap: 1000              # cluster-bootstrap resamples over pumps (lopo)
+    xgb_pool_bins: 242           # spectrum pooled to this many bins for the spectral XGBoost
+    n_jobs: -1                   # XGBoost threads
+    n_seeds: 10                  # `repeated` protocol: number of random group-wise splits by esp_id
+    split: {val: 0.15, test: 0.15}
+    pool_bins: 1210              # spectrum mean-pooled to this many bins for the CNNs
+    xgb: {n_estimators: 300, max_depth: 6, learning_rate: 0.1}
+    cnn: {epochs: 30, batch_size: 128, lr: 1.0e-3, channels: 32, patience: 5}
