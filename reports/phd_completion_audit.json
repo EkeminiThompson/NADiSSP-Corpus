@@ -1,7 +1,264 @@
 {
   "repo": "EkeminiThompson/NADiSSP-Corpus",
-  "counts": {"PASS": 13, "FAIL": 3, "WARNING": 2, "NOT RUN": 0, "NOT VERIFIABLE": 6},
-  "note": "Evidence-based. PASS means implementation supports the claim, not that the scientific result is complete.",
-  "key_fails": ["O2-04 checkpoint metadata", "O3-02 missing cluster_bootstrap_ci", "O4-03 ONNX export fails"],
-  "key_not_verifiable": ["O1-05 evaluation.json absent", "O1-06 integrity script on PR #6", "O3-03 held-out artifacts absent", "O4-04 CPU benchmark on PR #5", "O4-06 deployment.json absent"]
+  "branch": "research/comprehensive-phd-completion-audit",
+  "commit": "0572ce4152de6d5d7881d3624a63097460bde9f0",
+  "git_status_porcelain": [
+    "M docs/phd_completion/remediation_log.md",
+    " M scripts/audit_phd_completion.py",
+    " M tests/test_audit_phd_completion.py",
+    "?? results_economic_verify/"
+  ],
+  "counts": {
+    "PASS": 11,
+    "FAIL": 1,
+    "WARNING": 3,
+    "NOT RUN": 0,
+    "NOT VERIFIABLE": 7
+  },
+  "n_checks": 22,
+  "checks": [
+    {
+      "id": "X-00",
+      "objective": "all",
+      "description": "Git working-tree status recorded",
+      "result": "PASS",
+      "evidence": "branch=research/comprehensive-phd-completion-audit commit=0572ce4152de porcelain_lines=4",
+      "paths": ".git",
+      "explanation": "Status is recorded for reproducibility. Untracked user files (e.g. results_economic_verify/) are left untouched.",
+      "recommendation": "None",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O1-01",
+      "objective": "1",
+      "description": "Corpus builder and unified schema present and consistent",
+      "result": "PASS",
+      "evidence": "schema defines N_CHANNELS; corpus defines build_corpus",
+      "paths": "src/data/corpus.py, src/data/schema.py",
+      "explanation": "Both files exist and contain the expected entry points.",
+      "recommendation": "None",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O1-02",
+      "objective": "1",
+      "description": "Target domain is stressor-augmented source windows (not field telemetry)",
+      "result": "PASS",
+      "evidence": "NigerianAugmentor applied to source windows; domain flag set",
+      "paths": "src/data/corpus.py",
+      "explanation": "Target rows are derived from source windows. This is simulated, not Nigerian field data.",
+      "recommendation": "Preserve this distinction in all thesis text.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O1-03",
+      "objective": "1",
+      "description": "Splits assigned by unique group (implementation)",
+      "result": "PASS",
+      "evidence": "assign_splits shuffles unique groups and maps whole groups to train/val/test",
+      "paths": "src/data/sampling.py",
+      "explanation": "Implementation assigns by unique group. Actual 0-leakage on a corpus requires the .npz file.",
+      "recommendation": "Re-run integrity script when corpus is present.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O1-04",
+      "objective": "1",
+      "description": "Domain-shift estimators (MMD, Sinkhorn, 1-D W1) implemented",
+      "result": "PASS",
+      "evidence": "function definitions present",
+      "paths": "src/evaluation/diagnostics.py",
+      "explanation": "Estimators exist. Absolute values depend on feature space; reductions are interpretable.",
+      "recommendation": "Archive multi-seed diagnostic JSON.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O1-05",
+      "objective": "1",
+      "description": "Processed corpus available for integrity / split verification",
+      "result": "NOT VERIFIABLE",
+      "evidence": "corpus.npz not found under data/processed* in this environment",
+      "paths": "data/",
+      "explanation": "Without the corpus, group-leakage and target-parent checks cannot be re-executed here. Prior user audit reported PASS (14k targets, 7351 parents).",
+      "recommendation": "Run scripts/verify_target_parent_integrity.py against the corpus when available.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O1-06",
+      "objective": "1",
+      "description": "Held-out embedding-shift artifacts archived",
+      "result": "NOT VERIFIABLE",
+      "evidence": "no evaluation.json found under results/",
+      "paths": "results/",
+      "explanation": "User-reported held-out figures are not committed artifacts in this checkout. Absence does not prove the experiment never ran; it means the artifact is not here.",
+      "recommendation": "Archive the evaluation JSON that produced the reported numbers.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O2-01",
+      "objective": "2",
+      "description": "NADIP model and staged training runner present",
+      "result": "PASS",
+      "evidence": "NADIP class and train_variant function",
+      "paths": "src/models/nadip.py, src/training/runner.py",
+      "explanation": "Architecture and stage orchestration exist.",
+      "recommendation": "None",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O2-02",
+      "objective": "2",
+      "description": "Stage 1 is industrial self-supervised (not Kinetics-400)",
+      "result": "PASS",
+      "evidence": "stage1/pretrain present; Kinetics-400 not asserted as used",
+      "paths": "src/training/runner.py, README.md",
+      "explanation": "Stage 1 path exists. README states Kinetics-400 is not applicable.",
+      "recommendation": "Confirm pretrained_init is unset or points to a compatible industrial checkpoint.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O2-03",
+      "objective": "2",
+      "description": "Checkpoint provenance (commit, config hash, corpus fingerprint) inspectable",
+      "result": "NOT VERIFIABLE",
+      "evidence": "no .pt checkpoints under checkpoints/ in this environment",
+      "paths": "checkpoints/",
+      "explanation": "Without checkpoint files, provenance cannot be inspected. Code does not currently write a complete metadata sidecar on every save.",
+      "recommendation": "Add a metadata sidecar on future saves. Do not rewrite existing checkpoints.",
+      "safe_to_remediate": true
+    },
+    {
+      "id": "O2-04",
+      "objective": "2",
+      "description": "Dissertation-scale model config present (d_model=192, 12 layers)",
+      "result": "PASS",
+      "evidence": "configs/nadip.yaml values",
+      "paths": "configs/nadip.yaml",
+      "explanation": "Full-scale config exists. Whether a checkpoint from this config exists is separate (O2-03).",
+      "recommendation": "Label any Mac CPU reduced-profile results as exploratory.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O3-01",
+      "objective": "3",
+      "description": "F1 threshold chosen on validation, never on test",
+      "result": "PASS",
+      "evidence": "evaluate() calls best_f1_threshold on validation rows",
+      "paths": "src/evaluation/metrics.py",
+      "explanation": "Implementation selects threshold on val.",
+      "recommendation": "None",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O3-02",
+      "objective": "3",
+      "description": "Group-level cluster bootstrap exists and resamples independent groups",
+      "result": "FAIL",
+      "evidence": "no cluster_bootstrap_ci (or equivalent) in metrics.py or stats.py",
+      "paths": "src/evaluation/metrics.py, src/evaluation/stats.py",
+      "explanation": "Only seed-level summarise() and paired_comparison() exist. No resampling of engines/wells that keeps (pred, label, group) aligned.",
+      "recommendation": "Implement a cluster bootstrap or remove claims that rely on it.",
+      "safe_to_remediate": true
+    },
+    {
+      "id": "O3-03",
+      "objective": "3",
+      "description": "Configured seed count supports statistical claims",
+      "result": "WARNING",
+      "evidence": "nadip.yaml sets n_seeds: 10; reported Mac runs used 3 seeds",
+      "paths": "configs/nadip.yaml",
+      "explanation": "Config requests 10 seeds. Published intervals from n=3 are wide. Do not claim significance from n=3.",
+      "recommendation": "Prefer reporting intervals; larger seed budget if significance is required.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O3-04",
+      "objective": "3",
+      "description": "Held-out multi-seed evaluation artifacts present and consistent",
+      "result": "NOT VERIFIABLE",
+      "evidence": "no evaluation.json under results/ in this checkout",
+      "paths": "results/",
+      "explanation": "Artifact absence means the result is not archived here, not that the experiment never ran.",
+      "recommendation": "Archive evaluation.json with config fingerprint and seed list.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O4-01",
+      "objective": "4",
+      "description": "Packet-loss, outage and EWC simulation paths implemented",
+      "result": "PASS",
+      "evidence": "packet_loss_curve, simulate_outage, ewc present",
+      "paths": "src/evaluation/deployment.py",
+      "explanation": "Simulations are synthetic stress on benchmark windows, not field outages.",
+      "recommendation": "Archive multi-seed deployment.json from final checkpoints.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O4-02",
+      "objective": "4",
+      "description": "ONNX export path present (success is environment-dependent)",
+      "result": "WARNING",
+      "evidence": "export_onnx defined; prior run in this environment raised ConversionError on aten::clamp",
+      "paths": "src/evaluation/deployment.py",
+      "explanation": "Code exists. Export did not succeed in the audit environment. Do not treat as a completed deployment.",
+      "recommendation": "Fix export or document permanent PyTorch CPU fallback.",
+      "safe_to_remediate": true
+    },
+    {
+      "id": "O4-03",
+      "objective": "4",
+      "description": "Economic model defaults to zero deployment capex/opex",
+      "result": "PASS",
+      "evidence": "deployment_capex default 0 in config or economic.py",
+      "paths": "configs/nadip.yaml, src/evaluation/economic.py",
+      "explanation": "NPV is gross unless overridden. Table 4.9b figures are not reproduced by the 4.9a model.",
+      "recommendation": "Label all NPV as illustrative. Do not claim operator savings.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O4-04",
+      "objective": "4",
+      "description": "Held-out deployment / robustness artifacts archived",
+      "result": "NOT VERIFIABLE",
+      "evidence": "no deployment.json under results/",
+      "paths": "results/",
+      "explanation": "Absence means not archived here, not that the experiment never ran.",
+      "recommendation": "Run deployment_sim.py on existing checkpoints (no retrain) and archive output.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "O4-05",
+      "objective": "4",
+      "description": "PyTorch CPU benchmark script available on this branch",
+      "result": "NOT VERIFIABLE",
+      "evidence": "script not on main; lives on open PR #5",
+      "paths": "scripts/benchmark_cpu_deployment.py",
+      "explanation": "Host-only latency measurement requires the user's machine and checkpoints.",
+      "recommendation": "Merge PR #5 after review and run the script locally.",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "X-01",
+      "objective": "all",
+      "description": "results_pump_only/ not modified by this audit",
+      "result": "NOT VERIFIABLE",
+      "evidence": "directory absent in this checkout",
+      "paths": "results_pump_only/",
+      "explanation": "Audit does not touch the directory. Preservation cannot be confirmed if the directory is absent here.",
+      "recommendation": "None",
+      "safe_to_remediate": false
+    },
+    {
+      "id": "X-02",
+      "objective": "all",
+      "description": "Open PRs #5 #6 #7 status (external)",
+      "result": "WARNING",
+      "evidence": "PR #5 and #6 open against main; PR #7 open against unmerged feature branch; PR #4 merged",
+      "paths": "GitHub",
+      "explanation": "Final-evidence docs for Objectives 1 and 4 are not yet on main. Objective 2/3 audit depends on an unmerged branch.",
+      "recommendation": "Review and merge only after user approval.",
+      "safe_to_remediate": false
+    }
+  ],
+  "note": "Evidence-based. PASS = direct evidence verifies the requirement. NOT VERIFIABLE = insufficient evidence in this environment (does not prove the experiment never ran)."
 }
