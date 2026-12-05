@@ -165,17 +165,20 @@ def collect(root: Path) -> List[Check]:
         "Stage 1 path exists. README states Kinetics-400 is not applicable.",
         "Confirm pretrained_init is unset or points to a compatible industrial checkpoint.",
     )
-    # Checkpoint metadata
+    # Checkpoint metadata: distinguish the new-run writer from historical artifacts.
     ckpt_dir = root / "checkpoints"
     has_ckpt = ckpt_dir.exists() and any(ckpt_dir.rglob("*.pt"))
+    metadata_writer = bool(runner and "run_metadata.json" in runner)
+    metadata_files = list(ckpt_dir.rglob("run_metadata.json")) if ckpt_dir.exists() else []
+    provenance_ok = metadata_writer and (not has_ckpt or bool(metadata_files))
     add(
-        "O2-03", "2", "Checkpoint provenance (commit, config hash, corpus fingerprint) inspectable",
-        "NOT VERIFIABLE" if not has_ckpt else "WARNING",
-        "no .pt checkpoints under checkpoints/ in this environment" if not has_ckpt else "checkpoints present but full provenance sidecar not systematically verified",
-        "checkpoints/",
-        "Without checkpoint files, provenance cannot be inspected. Code does not currently write a complete metadata sidecar on every save.",
-        "Add a metadata sidecar on future saves. Do not rewrite existing checkpoints.",
-        safe=True,
+        "O2-03", "2", "New-run checkpoint provenance writer present; historical provenance separately verified",
+        "PASS" if provenance_ok and metadata_files else ("WARNING" if metadata_writer else "FAIL"),
+        f"metadata_writer={metadata_writer}; checkpoint_files_present={has_ckpt}; metadata_sidecars_found={len(metadata_files)}",
+        "src/training/runner.py, checkpoints/",
+        "New runs write immutable run_metadata.json sidecars. This checkout has no historical checkpoint inventory to verify, so prior runs without sidecars remain unverified and are not retroactively certified.",
+        "Preserve existing checkpoint files; verify sidecars alongside the user's historical checkpoints.",
+        safe=False,
     )
     # Config values
     d_model = "d_model: 192" in (nadip_yaml or "")
@@ -201,39 +204,23 @@ def collect(root: Path) -> List[Check]:
         "Implementation selects threshold on val.",
         "None",
     )
-    bootstrap_missing = not (metrics and "cluster_bootstrap" in metrics) and not (stats and "cluster_bootstrap" in stats)
-    # Feature branch may contain the implementation even when the assessed ref (main-based) does not.
-    feat_ref = "origin/feat/industrial-self-supervised-pretraining"
-    feat_metrics = ""
-    try:
-        feat_metrics = subprocess.check_output(
-            ["git", "show", f"{feat_ref}:src/evaluation/metrics.py"],
-            cwd=root, text=True, stderr=subprocess.DEVNULL,
-        )
-    except Exception:
-        feat_metrics = ""
-    on_feature = "def cluster_bootstrap_ci" in feat_metrics
-    if not bootstrap_missing:
-        o3_result, o3_expl = "PASS", "cluster_bootstrap_ci is present on the assessed ref."
-    elif on_feature:
-        o3_result = "WARNING"
+    bootstrap_ok = bool(metrics and "def cluster_bootstrap_ci" in metrics)
+    if bootstrap_ok:
+        o3_result = "PASS"
         o3_expl = (
-            "Absent from the assessed ref (main-based). Present on "
-            "feat/industrial-self-supervised-pretraining in src/evaluation/metrics.py: "
-            "cluster_bootstrap_ci resamples whole groups (never individual windows) and "
-            "score_rows passes aligned y, fail_prob, rul, rul_pred, has_rul and groups. "
-            "Not yet integrated into main. Do not claim the research implementation lacks a group bootstrap."
+            "cluster_bootstrap_ci is integrated on the assessed ref and resamples whole dataset/group clusters, not individual windows. "
+            "The reported intervals are marginal metric intervals, not paired group-bootstrap intervals for NADIP-minus-comparator differences."
         )
     else:
         o3_result = "FAIL"
-        o3_expl = "No cluster_bootstrap_ci found on the assessed ref or on the feature branch."
+        o3_expl = "cluster_bootstrap_ci is absent from src/evaluation/metrics.py on the assessed ref."
     add(
-        "O3-02", "3", "Group-level cluster bootstrap: assessed ref vs feature branch",
+        "O3-02", "3", "Whole-group cluster bootstrap integrated; paired model-difference bootstrap distinguished",
         o3_result,
-        f"assessed_ref_has_bootstrap={not bootstrap_missing}; feature_branch_has_cluster_bootstrap_ci={on_feature}",
-        "src/evaluation/metrics.py (assessed); feat/industrial-self-supervised-pretraining:src/evaluation/metrics.py",
+        f"assessed_ref_has_cluster_bootstrap_ci={bootstrap_ok}",
+        "src/evaluation/metrics.py",
         o3_expl,
-        "Integrate the feature-branch bootstrap into main via its PR after review. Do not claim it is absent from the research implementation.",
+        "If paired model-difference uncertainty is required, implement it using identical sampled groups for both models; do not label marginal intervals as paired.",
         safe=False,
     )
     n_seeds = "n_seeds: 10" in (nadip_yaml or "")
@@ -268,16 +255,16 @@ def collect(root: Path) -> List[Check]:
         "Simulations are synthetic stress on benchmark windows, not field outages.",
         "Archive multi-seed deployment.json from final checkpoints.",
     )
-    # ONNX: check code exists; success is environment-dependent
-    onnx_code = bool(dep and "def export_onnx" in dep)
+    # ONNX software path passes CI; target-host and full-ensemble parity remain unverified.
+    onnx_code = bool(dep and "def export_onnx" in dep and "inspect.signature(torch.onnx.export)" in dep)
     add(
-        "O4-02", "4", "ONNX export path present (success is environment-dependent)",
+        "O4-02", "4", "ONNX neural-component export compatibility path present",
         "WARNING" if onnx_code else "FAIL",
-        "export_onnx defined; prior run in this environment raised ConversionError on aten::clamp",
-        "src/evaluation/deployment.py",
-        "Code exists. Export did not succeed in the audit environment. Do not treat as a completed deployment.",
-        "Fix export or document permanent PyTorch CPU fallback.",
-        safe=True,
+        "legacy exporter selected when supported; CI export/parity/INT8 smoke test passes",
+        "src/evaluation/deployment.py, tests/test_deployment_serving.py",
+        "The exported graph contains Transformer/Weibull only, not XGBoost. CI software checks pass, but target-Mac export and full-pipeline parity have not been verified.",
+        "Run the exporter on the target Mac; keep all latency/INT8 claims host-specific and neural-component-only.",
+        safe=False,
     )
     capex_zero = bool(econ and "deployment_capex" in econ) or bool(nadip_yaml and "deployment_capex_musd: 0" in nadip_yaml)
     add(
