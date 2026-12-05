@@ -79,13 +79,13 @@ Machine-readable report: `results/paired_group_bootstrap_20261205/paired_group_b
 
 Reproduce with:
 
-    python scripts/paired_group_bootstrap.py \\
-      --config configs/mac_cpu_experiment.yaml \\
-      --seeds 42 43 44 \\
-      --bootstrap-reps 2000 \\
-      --output-dir results/paired_group_bootstrap_20261205 \\
-      --set paths.processed_dir=data/processed_candidate_v5 \\
-      --set paths.results_dir=results/nadip_mac_cpu_multiseed \\
+    python scripts/paired_group_bootstrap.py \
+      --config configs/mac_cpu_experiment.yaml \
+      --seeds 42 43 44 \
+      --bootstrap-reps 2000 \
+      --output-dir results/paired_group_bootstrap_20261205 \
+      --set paths.processed_dir=data/processed_candidate_v5 \
+      --set paths.results_dir=results/nadip_mac_cpu_multiseed \
       --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 
 ---
@@ -228,12 +228,12 @@ All three transformer-Weibull neural components exported to ONNX. The XGBoost en
 
 Reproduce with:
 
-    python scripts/deployment_sim.py \\
-      --config configs/mac_cpu_experiment.yaml \\
-      --seeds 42 43 44 \\
-      --output-dir results/objective4_deployment_corrected_20261205 \\
-      --set paths.processed_dir=data/processed_candidate_v5 \\
-      --set paths.results_dir=results/nadip_mac_cpu_multiseed \\
+    python scripts/deployment_sim.py \
+      --config configs/mac_cpu_experiment.yaml \
+      --seeds 42 43 44 \
+      --output-dir results/objective4_deployment_corrected_20261205 \
+      --set paths.processed_dir=data/processed_candidate_v5 \
+      --set paths.results_dir=results/nadip_mac_cpu_multiseed \
       --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 
 The full deployment test module passed 15/15 tests, and the full test suite passed 132/132 tests in 984.35 seconds. These tests establish tested software behaviour, not field performance.
