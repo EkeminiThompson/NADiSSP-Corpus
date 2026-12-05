@@ -64,7 +64,68 @@ def main():
         except Exception:
             return float("nan")
 
-    mmds = [_mmd(r) for r in per_seed]
+    # The composite and per-dataset measurements use fixed corpus rows.
+    # They are therefore one descriptive corpus measurement, NOT independent
+    # measurements across the requested seeds.
+    fixed_composite_mmd = _mmd(per_seed[0]) if per_seed else float("nan")
+
+    composite_summary = {
+        "n": 1,
+        "mean": fixed_composite_mmd,
+        "sd": None,
+        "ci95_low": None,
+        "ci95_high": None,
+        "interpretation": (
+            "Single descriptive measurement on the fixed corpus. "
+            "Not a multi-seed uncertainty estimate."
+        ),
+    }
+
+    # Summarise only the quantities that actually vary with the analysis seed:
+    # the single-stressor counterfactual sample selection and augmentation.
+    stressor_values = {}
+    stressor_metrics = ("mmd", "w1_sinkhorn", "w1_1d_mean")
+
+    for seed_report in per_seed:
+        seed = seed_report["seed"]
+        rows = seed_report["report"].get("per_stressor", [])
+
+        for row in rows:
+            key = (row["dataset"], row["stressor"])
+            entry = stressor_values.setdefault(key, {})
+            for metric in stressor_metrics:
+                value = row.get(metric)
+                if value is not None:
+                    try:
+                        value = float(value)
+                    except (TypeError, ValueError):
+                        continue
+                    if np.isfinite(value):
+                        entry.setdefault(metric, []).append({
+                            "seed": seed,
+                            "value": value,
+                        })
+
+    stressor_seed_summary = []
+    for (dataset, stressor), metric_values in sorted(stressor_values.items()):
+        item = {
+            "dataset": dataset,
+            "stressor": stressor,
+            "method": "single_stressor_counterfactual",
+            "metrics": {},
+        }
+        for metric, observations in metric_values.items():
+            values = [x["value"] for x in observations]
+            item["metrics"][metric] = {
+                **summarise(values),
+                "seed_values": observations,
+                "interpretation": (
+                    "Sensitivity to analysis seed, source-window sampling "
+                    "and augmentation randomness; not independent field replicates."
+                ),
+            }
+        stressor_seed_summary.append(item)
+
     result = {
         "measured": True,
         "seeds": a.seeds,
@@ -76,7 +137,22 @@ def main():
             "corpus": str(resolve_path(cfg, "processed_dir")),
         },
         "per_seed": per_seed,
-        "composite_mmd": summarise(mmds),
+        "composite_mmd": composite_summary,
+        "stressor_seed_sensitivity": stressor_seed_summary,
+        "interpretation": {
+            "composite": (
+                "Fixed-corpus descriptive measurement; not a multi-seed estimate."
+            ),
+            "per_dataset": (
+                "Fixed-corpus source-versus-target measurements; repeated "
+                "across seeds and not independent replications."
+            ),
+            "per_stressor": (
+                "Seed-sensitive single-stressor counterfactual estimates. "
+                "Their variation describes analysis sensitivity, not Nigerian "
+                "field variability."
+            ),
+        },
         "note": "Input-space only. Embedding-shift requires checkpoints and is not computed here.",
     }
     path = resolve_path(cfg, "results_dir") / "input_space_shift.json"
