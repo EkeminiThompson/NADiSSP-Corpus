@@ -67,3 +67,28 @@ def test_checkpoint_path_includes_config_fingerprint(tmp_path):
     config_id = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
     path = required_checkpoint(tmp_path, 42, cfg, meta)
     assert path == tmp_path / "full_nadip" / "seed42" / config_id / "stage3_joint.pt"
+
+def test_load_existing_config_fingerprinted_checkpoint(tmp_path):
+    from src.evaluation.cpu_benchmark import load_nadip_for_inference, required_checkpoint
+    from src.models.nadip import NADIP
+
+    cfg = {
+        "model": {
+            "d_model": 8, "nhead": 2, "num_layers": 1, "dim_feedforward": 16,
+            "dropout": 0.0, "head_hidden": 8, "rul_scale": 130.0,
+        },
+        "paths": {"checkpoint_dir": str(tmp_path)},
+    }
+    meta = {"corpus_fingerprint": "fixture-123"}
+
+    class B:
+        C = 4
+
+    model = NADIP(n_channels=4, mcfg=cfg["model"], rul_scale=130.0)
+    checkpoint = required_checkpoint(tmp_path, 42, cfg, meta)
+    checkpoint.parent.mkdir(parents=True)
+    torch.save({"model_state": model.state_dict()}, checkpoint)
+
+    loaded = load_nadip_for_inference(cfg, B(), meta, seed=42)
+    assert isinstance(loaded, NADIP)
+    assert not loaded.training
