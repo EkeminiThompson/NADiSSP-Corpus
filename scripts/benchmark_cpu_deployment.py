@@ -43,14 +43,14 @@ def main():
         "blocker": None,
     }
     try:
-        bundle, _meta = get_bundle(cfg)
+        bundle, meta = get_bundle(cfg)
     except Exception as e:
         out["blocker"] = f"corpus not loadable: {type(e).__name__}: {e}"
         print(json.dumps(out, indent=2))
         sys.exit(2)
 
     try:
-        model = load_nadip_for_inference(cfg, bundle, a.seed)
+        model = load_nadip_for_inference(cfg, bundle, meta, a.seed)
     except FileNotFoundError as e:
         out["blocker"] = str(e)
         print(json.dumps(out, indent=2))
@@ -60,7 +60,7 @@ def main():
     out["measured"] = True
     out["pytorch_cpu"] = bench
     out["model_size_bytes"] = model_size_bytes(model)
-    stage = required_checkpoint(resolve_path(cfg, "checkpoint_dir"), a.seed).parent
+    stage = required_checkpoint(resolve_path(cfg, "checkpoint_dir"), a.seed, cfg, meta).parent
     out["checkpoint_files_bytes"] = {p.name: p.stat().st_size for p in stage.glob("*.pt")}
     out["note"] = "Host-only PyTorch CPU measurement. Not ONNX/INT8. Not production-edge hardware."
 
