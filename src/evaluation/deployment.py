@@ -35,9 +35,10 @@ def drop_and_impute(X: np.ndarray, rate: float, mode: str, rng: np.random.Genera
     if mode == "zero_fill":
         out[lost] = 0.0
         return out
-    if mode == "edge_cache":
-        # Backfill leading missing telemetry from the first available value,
-        # then carry the most recent available value forward.
+    if mode in {"window_backfill_ffill", "edge_cache"}:
+        # Legacy "edge_cache" is accepted for compatibility, but this is not a
+        # persistent prior-window cache: it backfills the leading part of the
+        # current completed window from its first observed sample, then ffill.
         idx = np.where(~lost, np.arange(T)[None, :], -1)
         np.maximum.accumulate(idx, axis=1, out=idx)
         leading = idx < 0
@@ -65,7 +66,7 @@ def packet_loss_curve(trained, bundle: Bundle, rows: np.ndarray, thr: float, rat
     res, base = [], None
     for p in rates:
         rng = np.random.default_rng(seed)
-        mode = "none" if p == 0 else ("edge_cache" if p > edge_cache_above else "ffill")
+        mode = "none" if p == 0 else ("window_backfill_ffill" if p > edge_cache_above else "ffill")
         Xp = X if p == 0 else drop_and_impute(X, p, mode, rng)
         out = trained.predict(torch.from_numpy(Xp), bundle.dataset[rows])
         a = auprc(y, out["fail_prob"])
