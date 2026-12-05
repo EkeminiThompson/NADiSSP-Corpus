@@ -23,7 +23,7 @@ def _example():
     has_rul = np.ones(6, dtype=bool)
     groups = np.array(["a", "a", "b", "b", "c", "c"])
     full = _predictions([.1, .9, .2, .8, .3, .7], [10, 8, 9, 7, 11, 6])
-    source = _predictions([.4, .6, .4, .6, .4, .6], [9, 9, 8, 8, 10, 7])
+    source = _predictions([.9, .1, .8, .2, .7, .3], [9, 9, 8, 8, 10, 7])
     return y, full, source, rul, has_rul, groups
 
 
