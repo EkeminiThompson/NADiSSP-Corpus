@@ -14,7 +14,10 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from ..protocol import PROTOCOL_VERSION
+try:
+    from ..protocol import PROTOCOL_VERSION
+except ImportError:  # main may not yet contain the protocol-versioned runner
+    PROTOCOL_VERSION = None
 
 
 def host_info() -> Dict:
@@ -89,14 +92,22 @@ def required_checkpoint(ckpt_root, seed: int, cfg: Dict, meta: Dict,
     """Resolve the config-fingerprinted checkpoint path used by train_variant()."""
     from ..training.variants import VARIANTS
 
-    payload = json.dumps(
-        {"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
-        sort_keys=True, separators=(",", ":"), default=str,
-    )
-    config_id = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+    base = Path(ckpt_root) / variant / f"seed{seed}"
     if stage is None:
         stage = "stage4_weibull.pt" if VARIANTS[variant].use_weibull else "stage3_joint.pt"
-    return Path(ckpt_root) / variant / f"seed{seed}" / config_id / stage
+    if PROTOCOL_VERSION is not None:
+        payload = json.dumps(
+            {"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
+            sort_keys=True, separators=(",", ":"), default=str,
+        )
+        config_id = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+        candidate = base / config_id
+        has_fingerprinted_runs = base.is_dir() and any(
+            child.is_dir() and len(child.name) == 16 for child in base.iterdir()
+        )
+        if candidate.is_dir() or has_fingerprinted_runs or not base.exists():
+            base = candidate
+    return base / stage
 
 
 def load_nadip_for_inference(cfg, bundle, meta: Dict, seed: int, variant: str = "full_nadip"):
