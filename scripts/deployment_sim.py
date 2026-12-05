@@ -53,7 +53,7 @@ def main():
     seeds = a.seeds or ([a.seed] if a.seed is not None else [int(cfg["seed"])])
 
     try:
-        bundle, _meta = get_bundle(cfg)
+        bundle, meta = get_bundle(cfg)
     except Exception as e:
         print(json.dumps({"blocker": f"corpus not loadable: {type(e).__name__}: {e}", "measured": False}))
         sys.exit(2)
@@ -63,7 +63,7 @@ def main():
     per_seed = []
     for seed in seeds:
         try:
-            model = load_nadip_for_inference(cfg, bundle, seed)
+            model = load_nadip_for_inference(cfg, bundle, meta, seed)
         except FileNotFoundError as e:
             print(json.dumps({"seed": seed, "blocker": str(e), "measured": False}))
             sys.exit(2)
