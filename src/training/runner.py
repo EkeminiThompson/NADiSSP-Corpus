@@ -573,7 +573,7 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
 
     if variant.use_simclr and len(rows_t):
         run("stage2_simclr", lambda: stage2_simclr(model, bundle, vm, cfg, rows_t, seed, log=log))
-    run("stage3_joint", lambda: stage3_joint(model, bundle, vm, cfg, variant, rows_s, rows_t, rows_val, seed))
+    run("stage3_joint", lambda: stage3_joint(model, bundle, vm, cfg, variant, rows_s, rows_t, rows_val, seed, log=log))
     if variant.use_weibull:
         run("stage4_weibull", lambda: stage4_weibull(model, bundle, cfg, rows_s, rows_val, seed))
     if variant.use_xgb:
