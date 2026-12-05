@@ -170,6 +170,13 @@ def benchmark_trained_cpu(trained, bundle, rows=None, repeats: int = 50,
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     rss_mb = rss / (1024.0 * 1024.0) if platform.system() == "Darwin" else rss / 1024.0
     values = np.asarray(timings)
+    xgb_models = [] if trained.xgb is None else [
+        trained.xgb.get("clf"), trained.xgb.get("reg")
+    ]
+    xgb_jobs = [
+        int(model.get_params().get("n_jobs", 1))
+        for model in xgb_models if model is not None and hasattr(model, "get_params")
+    ]
     return {
         "backend": "full_nadip_cpu",
         "inference_path": "Trained.predict_including_xgboost_if_enabled",
@@ -180,7 +187,8 @@ def benchmark_trained_cpu(trained, bundle, rows=None, repeats: int = 50,
         "repeats": repeats,
         "warmup": warmup,
         "batch": 1,
-        "threads": threads,
+        "pytorch_threads": threads,
+        "xgboost_n_jobs": max(xgb_jobs) if xgb_jobs else 0,
         "peak_rss_mb": round(float(rss_mb), 2),
         "peak_python_mb": round(float(peak_py) / 1e6, 3),
         "memory_note": "Process ru_maxrss and tracemalloc peak; host-only, not edge-device memory.",
