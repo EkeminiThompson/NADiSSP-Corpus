@@ -76,14 +76,12 @@ NPV / TCO figures remain an **illustrative scenario** (zero default capex/opex, 
 
 ## ONNX status
 
-`export_onnx` in `src/evaluation/deployment.py` wraps the model and calls `torch.onnx.export`.  
-In the audit environment the export failed with:
+The exporter explicitly selects the legacy PyTorch ONNX exporter (`dynamo=False`) when that argument is available. On PyTorch versions without the argument (including the project's original 2.2.x environment), the legacy exporter remains the default. The full CI suite now passes the ONNX export/parity/INT8 smoke test with this compatibility path.
 
-- `ModuleNotFoundError: No module named 'onnxscript'`
-- subsequent `aten::clamp` type error when `onnxscript` was installed
-
-Even if neural ONNX export succeeds, it is not a full NADiP ensemble export because the XGBoost stage is excluded. Until export and ensemble parity are addressed, use the end-to-end PyTorch CPU benchmark above. Do not fabricate ONNX latency or INT8 accuracy numbers.
-
+Important scope limits:
+- Exported graph contains the Transformer/Weibull neural component only; the XGBoost ensemble is not exported.
+- CI parity/quantization tests are software checks, not production-edge latency or accuracy measurements.
+- The user's target Mac environment has not yet been rerun after this compatibility change. Do not report target-machine ONNX/INT8 metrics until that run succeeds and full-pipeline parity is assessed.
 ## Service
 
 `src/serving/app.py` implements forward-fill + normaliser preprocessing, three-tier alerts, 72 h edge-cache fallback, and a JSONL feedback buffer. Unit tests cover the happy path and offline fallback. The service never retrains in place.
