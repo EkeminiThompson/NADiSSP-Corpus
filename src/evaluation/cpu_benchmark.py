@@ -5,6 +5,7 @@ import os
 import platform
 import sys
 import time
+from pathlib import Path
 from typing import Dict
 
 import numpy as np
@@ -31,10 +32,19 @@ def model_size_bytes(model: nn.Module) -> int:
 
 def benchmark_pytorch_cpu(model: nn.Module, window: int, n_channels: int,
                           repeats: int = 50, warmup: int = 5, threads: int = 1) -> Dict:
-    """Wall-clock latency of a single forward pass on CPU, batch=1."""
+    """Wall-clock latency of a single forward pass on CPU, batch=1.
+
+    Peak memory is measured:
+    - peak_rss_mb: process maximum resident set size after the timed loop.
+    - peak_python_mb: tracemalloc peak during the timed loop.
+    """
+    import resource
+    import tracemalloc
+
     torch.set_num_threads(threads)
     model = model.cpu().eval()
     x = torch.randn(1, window, n_channels)
+    tracemalloc.start()
     with torch.no_grad():
         for _ in range(warmup):
             model(x)
@@ -43,7 +53,11 @@ def benchmark_pytorch_cpu(model: nn.Module, window: int, n_channels: int,
             t0 = time.perf_counter()
             model(x)
             ts.append((time.perf_counter() - t0) * 1000.0)
+    _, peak_py = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
     ts = np.asarray(ts)
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    rss_mb = rss / (1024.0 * 1024.0) if platform.system() == "Darwin" else rss / 1024.0
     return {
         "backend": "pytorch_cpu",
         "mean_ms": float(ts.mean()),
@@ -57,4 +71,36 @@ def benchmark_pytorch_cpu(model: nn.Module, window: int, n_channels: int,
         "model_size_mb": round(model_size_bytes(model) / 1e6, 2),
         "window": window,
         "n_channels": n_channels,
+        "peak_rss_mb": round(float(rss_mb), 2),
+        "peak_python_mb": round(float(peak_py) / 1e6, 3),
+        "memory_note": (
+            "peak_rss_mb is process RSS after the timed loop (resource.ru_maxrss). "
+            "peak_python_mb is tracemalloc peak during the loop. Neither is a production-edge measurement."
+        ),
     }
+
+
+def required_checkpoint(ckpt_root, seed: int, variant: str = "full_nadip", stage: str = "stage3_joint.pt") -> Path:
+    return Path(ckpt_root) / variant / f"seed{seed}" / stage
+
+
+def load_nadip_for_inference(cfg, bundle, seed: int, variant: str = "full_nadip"):
+    """Build NADIP and load an existing stage checkpoint. Never trains.
+
+    Raises FileNotFoundError if the required stage file is missing.
+    """
+    from ..config import resolve_path
+    from ..models.nadip import NADIP
+
+    stage = required_checkpoint(resolve_path(cfg, "checkpoint_dir"), seed, variant)
+    if not stage.is_file():
+        raise FileNotFoundError(
+            f"Required checkpoint missing: {stage}. "
+            "Inference-only path will not train. Provide an existing checkpoint for this seed."
+        )
+    model = NADIP(n_channels=bundle.C, mcfg=cfg["model"], rul_scale=cfg["model"].get("rul_scale", 130.0))
+    blob = torch.load(stage, map_location="cpu", weights_only=False)
+    state = blob["model_state"] if isinstance(blob, dict) and "model_state" in blob else blob
+    model.load_state_dict(state)
+    model.eval()
+    return model

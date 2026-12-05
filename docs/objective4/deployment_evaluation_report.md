@@ -12,19 +12,23 @@
 | Edge-device (Jetson, RPi, A100) latency | Not measured; Table 4.10 numbers remain projections |
 | Production Nigerian facility | Not executed |
 
-## PyTorch CPU benchmark (recommended when ONNX is blocked)
+## PyTorch CPU benchmark (inference-only)
 
 Script: `scripts/benchmark_cpu_deployment.py`
 
-It loads an existing checkpoint (no retraining if the stage files are present), runs a single-batch forward pass on CPU, and records:
+It **never trains**. If `checkpoints/.../full_nadip/seed<k>/stage3_joint.pt` is missing it exits with status 2 and a clear blocker. It does not call `train_variant`.
+
+Measured fields (host only):
 
 - mean / p50 / p95 latency (ms)
 - throughput (sequences/s)
 - model parameter size (MB)
+- **peak_rss_mb**: process maximum resident set size after the timed loop (`resource.ru_maxrss`)
+- **peak_python_mb**: tracemalloc peak during the timed loop
 - checkpoint file sizes
-- full host environment (Python, torch, platform, CPU count, CUDA flag)
+- host environment
 
-**Exact command for the user's Intel Mac** (uses existing checkpoints, does not touch Objective 3 artifacts):
+**Exact command** (requires existing checkpoints; does not touch Objective 3 artifacts):
 
 ```bash
 python scripts/benchmark_cpu_deployment.py \
@@ -37,11 +41,36 @@ python scripts/benchmark_cpu_deployment.py \
   --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 ```
 
-Output: `results/.../cpu_deployment_benchmark.json`
+Output: `results/nadip_mac_cpu_multiseed/cpu_deployment_benchmark.json`
 
-If the corpus or checkpoint is missing the script prints the blocker and the same command.
+Any number is a measurement on the machine that runs it. It is **not** production-edge or Jetson performance.
 
-**Important**: Any number produced by this script is a measurement on the machine that runs it. It is **not** a production-edge or Jetson result. Do not cite Mac latency as production-hardware performance.
+## Held-out robustness (packet loss, outage + EWC)
+
+Script: `scripts/deployment_sim.py`
+
+- `--seeds 42 43 44` (or `--seed` for one seed)
+- Inference-only: missing checkpoint → exit 2, no training
+- Primary threshold from **source-validation labels only** (`bundle.idx("val", domain=0, labelled=True)`)
+- Held-out test windows for packet loss; simulated outage + EWC recovery
+- ONNX export is attempted; failure is recorded and is **not** treated as success
+
+```bash
+python scripts/deployment_sim.py \
+  --config configs/mac_cpu_experiment.yaml \
+  --seeds 42 43 44 \
+  --set paths.processed_dir=data/processed_candidate_v5 \
+  --set paths.results_dir=results/nadip_mac_cpu_multiseed \
+  --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
+```
+
+Output: `results/nadip_mac_cpu_multiseed/deployment.json`
+
+**Not yet archived in this environment**: the corpus and checkpoints are not present here, so no `deployment.json` was produced. The command above is the user-side run. Do not treat a smoke test as this evaluation.
+
+## Economics
+
+NPV / TCO figures remain an **illustrative scenario** (zero default capex/opex, uncalibrated efficacy). They are not measured Nigerian operator savings.
 
 ## ONNX status
 

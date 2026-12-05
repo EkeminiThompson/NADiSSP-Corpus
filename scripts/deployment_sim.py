@@ -1,41 +1,111 @@
 #!/usr/bin/env python
-"""Objective 4 (Tables 3.20 / 4.10-4.12): packet-loss curve, outage + EWC recovery, ONNX export and latency.
+"""Held-out robustness evaluation (packet loss, outage + EWC).
 
-Writes results/deployment.json and models/nadip.onnx (+ nadip_int8.onnx).
+Inference-only. Requires existing full_nadip checkpoints. Never trains.
+Primary threshold is chosen on source-validation labels only.
+ONNX export is attempted but a failure is recorded; it is not treated as success.
+
+Usage:
+    python scripts/deployment_sim.py \\
+        --config configs/mac_cpu_experiment.yaml \\
+        --seeds 42 43 44 \\
+        --set paths.processed_dir=data/processed_candidate_v5 \\
+        --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed \\
+        --set paths.results_dir=results/nadip_mac_cpu_multiseed
+
+Writes <results_dir>/deployment.json. Does not overwrite existing evaluation
+artifacts other than that file, and never touches results_pump_only/.
 """
 import argparse
+import json
+import sys
+
 import _boot  # noqa: F401
-from src.config import ROOT, add_common_args, load_config, resolve_path
+from src.config import add_common_args, load_config, resolve_path
 from src.evaluation import deployment as dp
 from src.evaluation.metrics import best_f1_threshold
-from src.pipeline import dump, get_bundle, seeds_for
-from src.training.runner import train_variant
+from src.pipeline import dump, get_bundle
+from src.evaluation.cpu_benchmark import load_nadip_for_inference
+from src.training.runner import Trained
 from src.training.variants import VARIANTS
 
-if __name__ == "__main__":
+
+def _wrap(model, seed: int) -> Trained:
+    return Trained(variant=VARIANTS["full_nadip"], seed=seed, model=model)
+
+
+def _source_val_threshold(trained, bundle) -> float:
+    """Primary threshold: source-validation labels only. Never test labels."""
+    rows = bundle.idx("val", domain=0, labelled=True)
+    if len(rows) == 0:
+        raise RuntimeError("No labelled source-validation rows; cannot set primary threshold.")
+    out = trained.predict(bundle.X[rows], bundle.dataset[rows])
+    return best_f1_threshold(bundle.fail[rows].numpy(), out["fail_prob"])
+
+
+def main():
     ap = argparse.ArgumentParser(description=__doc__)
     add_common_args(ap)
-    ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--seed", type=int, default=None, help="single seed (deprecated; prefer --seeds)")
+    ap.add_argument("--seeds", type=int, nargs="+", default=None)
     a = ap.parse_args()
     cfg = load_config(a.config, a.overrides)
-    bundle, meta = get_bundle(cfg)
-    seed = a.seed if a.seed is not None else seeds_for(cfg)[0]
-    t = train_variant(cfg, bundle, meta, VARIANTS["full_nadip"], seed, ckpt_root=resolve_path(cfg, "checkpoint_dir"))
+    seeds = a.seeds or ([a.seed] if a.seed is not None else [int(cfg["seed"])])
+
+    try:
+        bundle, _meta = get_bundle(cfg)
+    except Exception as e:
+        print(json.dumps({"blocker": f"corpus not loadable: {type(e).__name__}: {e}", "measured": False}))
+        sys.exit(2)
+
     dep = cfg["deployment"]
-    val = bundle.idx("val")
-    thr = best_f1_threshold(bundle.fail[val].numpy(), t.predict(bundle.X[val], bundle.dataset[val])["fail_prob"])
-    rows = bundle.idx("test")
-    res = {"seed": seed, "threshold_from_validation": thr}
-    res["packet_loss"] = dp.packet_loss_curve(t, bundle, rows, thr, dep["packet_loss_rates"], cfg["seed"], dep["edge_cache_above_loss"])
-    res["outage_recovery"] = {k: dp.simulate_outage(t, bundle, h, cfg, cfg["seed"]) for k, h in dep["outage_windows"].items()}
-    out = ROOT / "models"
-    onnx = dp.export_onnx(t, out / "nadip.onnx", bundle.T, bundle.C)
-    int8 = dp.quantize_int8(onnx, out / "nadip_int8.onnx")
-    res["onnx"] = {"parity_fp32": dp.onnx_parity(t, onnx, bundle.X[:16]),
-                   "latency_fp32": dp.benchmark_onnx(onnx, bundle.T, bundle.C, dep["latency_repeats"]),
-                   "latency_int8": dp.benchmark_onnx(int8, bundle.T, bundle.C, dep["latency_repeats"]),
-                   "auprc_fp32": dp.onnx_auprc(onnx, bundle, rows), "auprc_int8": dp.onnx_auprc(int8, bundle, rows)}
-    dump(res, resolve_path(cfg, "results_dir") / "deployment.json")
-    for r in res["packet_loss"]:
-        print(f"loss {r['packet_loss']:.0%} [{r['imputation']}]: AUPRC={r['auprc']:.3f}  RMSE={r['rul_rmse']:.2f}")
-    print("latency (this host):", {k: round(res['onnx']['latency_fp32'][k], 2) for k in ('mean_ms', 'p95_ms')})
+    test_rows = bundle.idx("test")
+    per_seed = []
+    for seed in seeds:
+        try:
+            model = load_nadip_for_inference(cfg, bundle, seed)
+        except FileNotFoundError as e:
+            print(json.dumps({"seed": seed, "blocker": str(e), "measured": False}))
+            sys.exit(2)
+        trained = _wrap(model, seed)
+        thr = _source_val_threshold(trained, bundle)
+        rec = {
+            "seed": seed,
+            "threshold_source_validation": thr,
+            "threshold_protocol": "source-validation-only",
+            "packet_loss": dp.packet_loss_curve(
+                trained, bundle, test_rows, thr,
+                dep["packet_loss_rates"], seed, dep["edge_cache_above_loss"],
+            ),
+            "outage_recovery": {
+                k: dp.simulate_outage(trained, bundle, h, cfg, seed)
+                for k, h in dep["outage_windows"].items()
+            },
+            "onnx": {"status": "not_run", "note": "ONNX is not claimed unless export and benchmark both succeed."},
+        }
+        # Optional ONNX: record failure, do not claim success.
+        try:
+            from pathlib import Path
+            out_dir = resolve_path(cfg, "results_dir") / "onnx"
+            out_dir.mkdir(parents=True, exist_ok=True)
+            onnx = dp.export_onnx(trained, out_dir / f"nadip_seed{seed}.onnx", bundle.T, bundle.C)
+            rec["onnx"] = {"status": "exported", "path": str(onnx)}
+        except Exception as e:
+            rec["onnx"] = {"status": "failed", "error": f"{type(e).__name__}: {e}"}
+        per_seed.append(rec)
+
+    result = {
+        "inference_only": True,
+        "threshold_protocol": "source-validation-only",
+        "seeds": seeds,
+        "n_seeds": len(per_seed),
+        "per_seed": per_seed,
+        "note": "Held-out test windows. Simulated packet loss and outage. Not Nigerian field telemetry. Economics are not computed here.",
+    }
+    path = resolve_path(cfg, "results_dir") / "deployment.json"
+    dump(result, path)
+    print(json.dumps({"wrote": str(path), "seeds": seeds, "onnx": [r["onnx"]["status"] for r in per_seed]}))
+
+
+if __name__ == "__main__":
+    main()

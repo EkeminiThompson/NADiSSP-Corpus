@@ -1,44 +1,29 @@
 #!/usr/bin/env python
-"""CPU-only deployment benchmark for Objective 4.
+"""CPU-only, inference-only deployment benchmark for Objective 4.
 
-Measures PyTorch inference latency, throughput, peak memory, and model size on the host that runs it.
-Does not require ONNX, CUDA, or a full retraining run.
+Loads an existing checkpoint and measures PyTorch CPU latency, throughput,
+peak memory and model size on the host that runs it. Never trains.
+Fails clearly if the required checkpoint is missing.
 
-Usage (after a trained checkpoint exists):
-    python scripts/benchmark_cpu_deployment.py \
-        --config configs/mac_cpu_experiment.yaml \
-        --seed 42 \
-        --set paths.processed_dir=data/processed_candidate_v5 \
+Usage (checkpoint must already exist):
+    python scripts/benchmark_cpu_deployment.py \\
+        --config configs/mac_cpu_experiment.yaml \\
+        --seed 42 \\
+        --set paths.processed_dir=data/processed_candidate_v5 \\
         --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 
-If no checkpoint is available the script still reports environment details and the exact
-command needed to produce a measurement on the user's machine.
+Does not claim ONNX/INT8 results. Does not overwrite existing evaluation outputs.
 """
 import argparse
 import json
-import os
-import platform
 import sys
-import time
-from pathlib import Path
-
-import numpy as np
-import torch
 
 import _boot  # noqa: F401
 from src.config import add_common_args, load_config, resolve_path
-from src.evaluation.cpu_benchmark import benchmark_pytorch_cpu, host_info, model_size_bytes
+from src.evaluation.cpu_benchmark import (
+    benchmark_pytorch_cpu, host_info, load_nadip_for_inference, model_size_bytes, required_checkpoint,
+)
 from src.pipeline import get_bundle
-from src.training.runner import train_variant
-from src.training.variants import VARIANTS
-
-
-def _host_info() -> dict:
-    return host_info()
-
-
-def _model_size_bytes(model: torch.nn.Module) -> int:
-    return model_size_bytes(model)
 
 
 def main():
@@ -50,52 +35,34 @@ def main():
     a = ap.parse_args()
     cfg = load_config(a.config, a.overrides)
     out = {
-        "host": _host_info(),
+        "host": host_info(),
         "config": str(a.config),
         "seed": a.seed,
+        "inference_only": True,
         "measured": False,
         "blocker": None,
     }
     try:
-        bundle, meta = get_bundle(cfg)
+        bundle, _meta = get_bundle(cfg)
     except Exception as e:
         out["blocker"] = f"corpus not loadable: {type(e).__name__}: {e}"
-        out["command_to_run_locally"] = (
-            "python scripts/benchmark_cpu_deployment.py "
-            "--config configs/mac_cpu_experiment.yaml --seed 42 "
-            "--set paths.processed_dir=data/processed_candidate_v5 "
-            "--set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed"
-        )
         print(json.dumps(out, indent=2))
-        return
+        sys.exit(2)
 
     try:
-        trained = train_variant(
-            cfg, bundle, meta, VARIANTS["full_nadip"], a.seed,
-            ckpt_root=resolve_path(cfg, "checkpoint_dir"),
-        )
-        if trained.model is None:
-            raise RuntimeError("trained model is None")
-        bench = benchmark_pytorch_cpu(
-            trained.model, bundle.T, bundle.C,
-            repeats=a.repeats, threads=a.threads,
-        )
-        out["measured"] = True
-        out["pytorch_cpu"] = bench
-        # checkpoint size if present
-        ckpt_root = resolve_path(cfg, "checkpoint_dir")
-        stage = ckpt_root / "full_nadip" / f"seed{a.seed}"
-        if stage.exists():
-            sizes = {p.name: p.stat().st_size for p in stage.rglob("*.pt")}
-            out["checkpoint_files_bytes"] = sizes
-    except Exception as e:
-        out["blocker"] = f"{type(e).__name__}: {e}"
-        out["command_to_run_locally"] = (
-            "python scripts/benchmark_cpu_deployment.py "
-            "--config configs/mac_cpu_experiment.yaml --seed 42 "
-            "--set paths.processed_dir=data/processed_candidate_v5 "
-            "--set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed"
-        )
+        model = load_nadip_for_inference(cfg, bundle, a.seed)
+    except FileNotFoundError as e:
+        out["blocker"] = str(e)
+        print(json.dumps(out, indent=2))
+        sys.exit(2)
+
+    bench = benchmark_pytorch_cpu(model, bundle.T, bundle.C, repeats=a.repeats, threads=a.threads)
+    out["measured"] = True
+    out["pytorch_cpu"] = bench
+    out["model_size_bytes"] = model_size_bytes(model)
+    stage = required_checkpoint(resolve_path(cfg, "checkpoint_dir"), a.seed).parent
+    out["checkpoint_files_bytes"] = {p.name: p.stat().st_size for p in stage.glob("*.pt")}
+    out["note"] = "Host-only PyTorch CPU measurement. Not ONNX/INT8. Not production-edge hardware."
 
     res_dir = resolve_path(cfg, "results_dir")
     res_dir.mkdir(parents=True, exist_ok=True)

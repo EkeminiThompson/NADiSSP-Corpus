@@ -1,4 +1,4 @@
-"""Smoke test for the CPU deployment benchmark helper (no full training required)."""
+"""Tests for the CPU deployment benchmark helper (no full training required)."""
 import torch
 import torch.nn as nn
 
@@ -11,7 +11,6 @@ class Tiny(nn.Module):
         self.lin = nn.Linear(4, 2)
 
     def forward(self, x):
-        # x: (B, T, C) -> mean over time then linear
         return self.lin(x.mean(1))
 
 
@@ -30,3 +29,25 @@ def test_pytorch_cpu_benchmark_runs():
     assert b["model_size_mb"] >= 0
     assert b["threads"] == 1
     assert model_size_bytes(m) > 0
+
+
+def test_peak_memory_is_measured():
+    m = Tiny()
+    b = benchmark_pytorch_cpu(m, window=8, n_channels=4, repeats=3, warmup=1, threads=1)
+    assert "peak_rss_mb" in b and b["peak_rss_mb"] > 0
+    assert "peak_python_mb" in b and b["peak_python_mb"] >= 0
+    assert "memory_note" in b
+
+
+def test_missing_checkpoint_raises(tmp_path):
+    from src.evaluation.cpu_benchmark import load_nadip_for_inference
+    cfg = {"model": {"d_model": 8, "nhead": 2, "num_layers": 1, "dim_feedforward": 16,
+                     "dropout": 0.0, "head_hidden": 8, "rul_scale": 130.0},
+           "paths": {"checkpoint_dir": str(tmp_path)}}
+    class B:
+        C = 4
+    try:
+        load_nadip_for_inference(cfg, B(), seed=42)
+        raise AssertionError("expected FileNotFoundError")
+    except FileNotFoundError as e:
+        assert "will not train" in str(e)
