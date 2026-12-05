@@ -47,6 +47,30 @@ Output: `results/objective4_cpu_benchmark_20261205/cpu_deployment_benchmark.json
 
 Any number is a measurement on the machine that runs it. It is **not** production-edge or Jetson performance.
 
+## Measured host CPU benchmark — 5 December 2026
+
+**Status: measured on the user's Mac; host-only evidence.** The inference-only benchmark completed successfully with no blocker using the reduced CPU configuration, seed 42, 50 timed repeats, five warm-up calls, batch size 1, and one PyTorch thread. The prediction path was `Trained.predict_including_xgboost_if_enabled`, so the reported latency includes the XGBoost stage when enabled.
+
+| Measurement | Result |
+|---|---:|
+| Mean end-to-end latency | **11.735 ms/sequence** |
+| Median (p50) latency | **11.678 ms** |
+| p95 latency | **12.779 ms** |
+| Throughput | **85.22 sequences/s** |
+| Peak process RSS | **433.29 MB** |
+| Peak Python allocation (tracemalloc) | 0.241 MB |
+| Neural model parameter size | 357,448 bytes (about 0.341 MiB) |
+| PyTorch threads | 1 |
+| XGBoost workers | 2 |
+
+**Host:** macOS 10.15.8, x86_64, four reported CPUs; Python 3.11.15; PyTorch 2.2.2; CUDA unavailable.
+
+The benchmark JSON was written locally to `results/objective4_cpu_benchmark_ten_seed_20261205/cpu_deployment_benchmark.json`. The recorded checkpoint artifacts were: `stage2_simclr.pt` 376,461 bytes; `stage1_industrial_pretrain.pt` 377,394 bytes; `stage3_joint.pt` 376,724 bytes; `stage1_industrial_pretrain.progress.pt` 1,055,165 bytes; `stage4_weibull.pt` 376,710 bytes; and `stage5_xgb.joblib` 171,267 bytes.
+
+**Interpretation boundary:** these are measured single-host, batch-one inference results for this software/configuration/checkpoint combination. They are not measurements on Jetson, Raspberry Pi, A100, or a production edge device; they do not establish power consumption, thermal behaviour, long-duration throughput, concurrent-request performance, or full FastAPI/network latency. `peak_rss_mb` is process maximum RSS and `peak_python_mb` is tracemalloc allocation; they are different memory measures and should not be added. The model-size field is neural parameter size, not the complete deployed package size. The PyTorch nested-tensor warning about `norm_first=True` is a performance-path notice, not a failed benchmark.
+
+**Provenance still to archive:** the JSON is currently a local artifact. Before publication, preserve it with a SHA-256 checksum, the exact Git commit checked out during the run, the config file, and the checkpoint provenance sidecars. Until that is done, report this as a user-executed host measurement whose numeric output is recorded here, not as a fully self-contained repository reproduction.
+
 ## Held-out robustness (packet loss, outage + EWC)
 
 Script: `scripts/deployment_sim.py`
