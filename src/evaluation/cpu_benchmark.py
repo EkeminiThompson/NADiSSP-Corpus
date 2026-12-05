@@ -85,13 +85,17 @@ def benchmark_pytorch_cpu(model: nn.Module, window: int, n_channels: int,
 
 
 def required_checkpoint(ckpt_root, seed: int, cfg: Dict, meta: Dict,
-                        variant: str = "full_nadip", stage: str = "stage3_joint.pt") -> Path:
-    """Resolve the same config-fingerprinted directory used by train_variant()."""
+                        variant: str = "full_nadip", stage: str | None = None) -> Path:
+    """Resolve the config-fingerprinted checkpoint path used by train_variant()."""
+    from ..training.variants import VARIANTS
+
     payload = json.dumps(
         {"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
         sort_keys=True, separators=(",", ":"), default=str,
     )
     config_id = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+    if stage is None:
+        stage = "stage4_weibull.pt" if VARIANTS[variant].use_weibull else "stage3_joint.pt"
     return Path(ckpt_root) / variant / f"seed{seed}" / config_id / stage
 
 
@@ -115,3 +119,69 @@ def load_nadip_for_inference(cfg, bundle, meta: Dict, seed: int, variant: str = 
     model.load_state_dict(state)
     model.eval()
     return model
+
+
+def load_trained_for_inference(cfg, bundle, meta: Dict, seed: int, variant: str = "full_nadip"):
+    """Load final neural and optional XGBoost stages for inference; never trains."""
+    import joblib
+    from ..training.runner import Trained
+    from ..training.variants import VARIANTS
+    from ..config import resolve_path
+
+    variant_spec = VARIANTS[variant]
+    model = load_nadip_for_inference(cfg, bundle, meta, seed, variant)
+    xgb = None
+    if variant_spec.use_xgb:
+        xgb_path = required_checkpoint(resolve_path(cfg, "checkpoint_dir"), seed, cfg, meta,
+                                       variant, stage="stage5_xgb.joblib")
+        if not xgb_path.is_file():
+            raise FileNotFoundError(
+                f"Required XGBoost ensemble missing: {xgb_path}. Inference-only path will not train."
+            )
+        xgb = joblib.load(xgb_path)
+    return Trained(variant=variant_spec, seed=seed, model=model, xgb=xgb)
+
+
+def benchmark_trained_cpu(trained, bundle, rows=None, repeats: int = 50,
+                          warmup: int = 5, threads: int = 1) -> Dict:
+    """Benchmark end-to-end Trained.predict latency, including XGBoost when enabled."""
+    import resource
+    import tracemalloc
+
+    if rows is None:
+        rows = bundle.idx("test")[:1]
+    rows = np.asarray(rows, dtype=int)[:1]
+    if len(rows) != 1:
+        raise ValueError("end-to-end CPU benchmark requires at least one held-out row")
+    torch.set_num_threads(threads)
+    trained.model.cpu().eval()
+    x = bundle.X[torch.from_numpy(rows)]
+    dataset_ids = bundle.dataset[rows]
+    tracemalloc.start()
+    for _ in range(warmup):
+        trained.predict(x, dataset_ids)
+    timings = []
+    for _ in range(repeats):
+        started = time.perf_counter()
+        trained.predict(x, dataset_ids)
+        timings.append((time.perf_counter() - started) * 1000.0)
+    _, peak_py = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    rss_mb = rss / (1024.0 * 1024.0) if platform.system() == "Darwin" else rss / 1024.0
+    values = np.asarray(timings)
+    return {
+        "backend": "full_nadip_cpu",
+        "inference_path": "Trained.predict_including_xgboost_if_enabled",
+        "mean_ms": float(values.mean()),
+        "p50_ms": float(np.percentile(values, 50)),
+        "p95_ms": float(np.percentile(values, 95)),
+        "throughput_seq_per_s": float(1000.0 / values.mean()),
+        "repeats": repeats,
+        "warmup": warmup,
+        "batch": 1,
+        "threads": threads,
+        "peak_rss_mb": round(float(rss_mb), 2),
+        "peak_python_mb": round(float(peak_py) / 1e6, 3),
+        "memory_note": "Process ru_maxrss and tracemalloc peak; host-only, not edge-device memory.",
+    }
