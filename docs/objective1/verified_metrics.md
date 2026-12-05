@@ -12,7 +12,43 @@
 
 These are the only multi-seed embedding-shift numbers currently available. Earlier claims of 60–68 % reduction are not supported by this evaluation and must not be reused.
 
-## Input-space diagnostics (implementation status)
+## MMD reduction: 19.1 % versus 18.7 %
+
+The reported means are pre = 0.3123 and post = 0.2538.
+
+Relative reduction used by the code (`diagnostics.reduction`):
+
+\[
+\frac{\text{pre} - \text{post}}{\text{pre}} = \frac{0.3123 - 0.2538}{0.3123} = 0.18732 = 18.7\%
+\]
+
+**18.7 % is the correct relative reduction of those two means.**  
+The previously stated 19.1 % is not reproduced by this arithmetic. It must not be used unless a different, explicitly documented calculation (for example the mean of per-seed reductions, with the seed values shown) is provided. No such seed-wise reduction table is archived here.
+
+Until per-seed embedding MMDs are archived, report:
+
+- pre MMD 0.3123, post MMD 0.2538
+- relative reduction of the means: **18.7 %**
+- interval still crosses zero (from the Objective 3 seed summary)
+
+## Input-space diagnostics (not yet archived)
+
+No multi-seed input-space JSON is present in this environment (corpus not available).  
+Do not invent per-dataset, per-channel or per-stressor numbers.
+
+Read-only command (fails if the corpus is missing; does not train):
+
+```bash
+python scripts/report_input_space_shift.py \
+  --config configs/mac_cpu_experiment.yaml \
+  --seeds 42 43 44 \
+  --set paths.processed_dir=data/processed_candidate_v5 \
+  --set paths.results_dir=results/nadip_mac_cpu_multiseed
+```
+
+Output: `results/nadip_mac_cpu_multiseed/input_space_shift.json`
+
+Target domain remains simulated stressor data, not Nigerian field telemetry.
 
 The estimators in `src/evaluation/diagnostics.py` are correctly coded:
 
