@@ -27,6 +27,17 @@ from src.evaluation.stats import summarise
 from src.pipeline import dump, get_bundle
 
 
+def _collect_per_seed_reports(bundle, cfg, seeds):
+    """Collect input-space reports on the held-out test split only."""
+    per_seed = []
+    for seed in seeds:
+        cfg_s = dict(cfg)
+        cfg_s["seed"] = seed
+        rep = input_space_report(bundle, cfg_s, splits=("test",))
+        per_seed.append({"seed": seed, "report": rep})
+    return per_seed
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     add_common_args(ap)
@@ -43,14 +54,8 @@ def main():
         }))
         sys.exit(2)
 
-    per_seed = []
-    for seed in a.seeds:
-        cfg_s = dict(cfg)
-        cfg_s["seed"] = seed
-        # Objective 1 reports the held-out test population only; do not pool
-        # train/validation rows into the reported test-domain shift.
-        rep = input_space_report(bundle, cfg_s, splits=("test",))
-        per_seed.append({"seed": seed, "report": rep})
+    # Objective 1 reports the held-out test population only.
+    per_seed = _collect_per_seed_reports(bundle, cfg, a.seeds)
 
     # Aggregate overall MMD on the test split across seeds, if present.
     def _mmd(rep):
