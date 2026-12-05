@@ -37,9 +37,11 @@ def _ffill(x: np.ndarray, missing: np.ndarray) -> np.ndarray:
     n = len(x)
     idx = np.where(~missing, np.arange(n), -1)
     np.maximum.accumulate(idx, out=idx)
-    first_valid = int(np.argmax(~missing)) if (~missing).any() else 0
-    idx = np.where(idx < 0, first_valid, idx)
-    return x[idx]
+    leading = idx < 0
+    idx = np.maximum(idx, 0)
+    out = x[idx].copy()
+    out[leading] = 0.0
+    return out
 
 
 class NigerianAugmentor:

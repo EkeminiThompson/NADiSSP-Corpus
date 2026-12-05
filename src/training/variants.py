@@ -50,9 +50,8 @@ VARIANTS: Dict[str, Variant] = {v.name: v for v in [
     Variant("no_simclr", use_simclr=False, description="Ablation 2: remove SimCLR"),
     Variant("no_weibull", use_weibull=False, description="Ablation 3: linear RUL regressor instead of Weibull-PH"),
     Variant("no_pretrain", use_pretrained=False,
-            description="Ablation 4: random initialisation. Differs from the full model only when "
-                        "model.pretrained_init supplies compatible weights"),
-    Variant("no_3w_espset", datasets=("cmapss", "ai4i"), description="Ablation 5: CMAPSS + AI4I only (i.e. without 3W; ESPset is not part of this study)"),
+            description="Ablation 4: omit source industrial self-supervised pretraining; retain downstream target adaptation"),
+    Variant("no_3w_espset", datasets=("cmapss",), description="Ablation 5: CMAPSS-only temporal corpus (without 3W; AI4I and ESPset are separate modality experiments)"),
     Variant("no_xgb", use_xgb=False, description="Remove XGBoost ensemble (transformer only)"),
 ]}
 

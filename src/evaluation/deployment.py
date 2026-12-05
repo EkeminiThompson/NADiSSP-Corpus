@@ -37,9 +37,11 @@ def drop_and_impute(X: np.ndarray, rate: float, mode: str, rng: np.random.Genera
         return out
     idx = np.where(~lost, np.arange(T)[None, :], -1)
     np.maximum.accumulate(idx, axis=1, out=idx)
-    first = np.where(~lost, np.arange(T)[None, :], T).min(1)
-    idx = np.where(idx < 0, np.minimum(first, T - 1)[:, None], idx)
-    return np.take_along_axis(out, idx[:, :, None], axis=1)
+    leading = idx < 0
+    idx = np.maximum(idx, 0)
+    imputed = np.take_along_axis(out, idx[:, :, None], axis=1)
+    imputed[leading] = 0.0
+    return imputed
 
 
 def packet_loss_curve(trained, bundle: Bundle, rows: np.ndarray, thr: float, rates: List[float], seed: int = 42,

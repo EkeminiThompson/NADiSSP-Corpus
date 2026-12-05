@@ -82,15 +82,18 @@ class TimeSeriesTransformer(nn.Module):
         """Alias for tests / Table 3.15b checks (encoder stack)."""
         return self.encoder.layers
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def encode_tokens(self, x: torch.Tensor) -> torch.Tensor:
+        """Return contextualised per-time-step representations (B,T,D)."""
         h = self.input(x)
         T = h.size(1)
         if self.pe is not None:
             h = h + self.pe[:, :T]
         else:
             h = h + self.pos_emb[:, :T]
-        h = self.encoder(h)
-        return self.norm(h.mean(dim=1))
+        return self.norm(self.encoder(h))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.encode_tokens(x).mean(dim=1)
 
     def set_frozen_lower(self, fraction: float, frozen: bool) -> None:
         n = max(1, int(self.num_layers * fraction))
@@ -162,12 +165,20 @@ class WeibullPHHead(nn.Module):
         return -ll.mean()
 
     def cox_partial_nll(self, t: torch.Tensor, event: torch.Tensor, z: torch.Tensor) -> torch.Tensor:
+        """Breslow-tie Cox partial negative log-likelihood with right-censored rows."""
         r = self.risk(z)
-        order = torch.argsort(t, descending=True)
-        r_s, e_s = r[order], event[order]
-        log_risk_set = torch.logcumsumexp(r_s, dim=0)
-        n_ev = e_s.sum().clamp(min=1.0)
-        return -((r_s - log_risk_set) * e_s).sum() / n_ev
+        observed_times = torch.unique(t[event > 0], sorted=True, return_inverse=False)
+        if observed_times.numel() == 0:
+            return r.sum() * 0.0
+        log_likelihood = r.sum() * 0.0
+        n_events = event.sum().clamp(min=1.0)
+        for time in observed_times:
+            at_time = (t == time) & (event > 0)
+            at_risk = t >= time
+            d = event[at_time].sum()
+            log_denominator = torch.logsumexp(r[at_risk], dim=0)
+            log_likelihood = log_likelihood + r[at_time].sum() - d * log_denominator
+        return -log_likelihood / n_events
 
     @torch.no_grad()
     def rul_median(self, z: torch.Tensor) -> torch.Tensor:
@@ -187,7 +198,9 @@ class NADIP(nn.Module):
         self.rul_head = mlp(d, hh, 1, 2)
         self.fail_head = mlp(d, hh, 1, 2)
         self.domain_disc = mlp(d, hh, 1, int(mcfg.get("discriminator_layers", 3)))
+        self.dataset_disc = mlp(d, hh, int(mcfg.get("n_dataset_domains", 4)), int(mcfg.get("discriminator_layers", 3)))
         self.projector = mlp(d, d, 64, int(mcfg.get("projector_layers", 3)))
+        self.reconstruction_head = nn.Linear(d, n_channels)
         self.grl = GradientReversal(1.0)
         self.weibull = WeibullPHHead(d, eta_init=rul_scale * 0.75)
         self.rul_scale = rul_scale
@@ -198,6 +211,10 @@ class NADIP(nn.Module):
     def encode(self, x: torch.Tensor) -> torch.Tensor:
         return self.backbone(x)
 
+    def reconstruct(self, x: torch.Tensor) -> torch.Tensor:
+        """Reconstruct sensor values at each time step for masked modelling."""
+        return self.reconstruction_head(self.backbone.encode_tokens(x))
+
     def forward(self, x: torch.Tensor) -> Dict[str, torch.Tensor]:
         z = self.backbone(x)
         return {
@@ -205,11 +222,12 @@ class NADIP(nn.Module):
             "rul": self.rul_head(z).squeeze(-1) * self.rul_scale,
             "fail_logit": self.fail_head(z).squeeze(-1),
             "domain_logit": self.domain_disc(self.grl(z)).squeeze(-1),
+            "dataset_domain_logit": self.dataset_disc(self.grl(z)),
             "proj": self.projector(z),
         }
 
     def param_groups(self) -> Tuple[List[nn.Parameter], List[nn.Parameter]]:
-        disc = list(self.domain_disc.parameters())
+        disc = list(self.domain_disc.parameters()) + list(self.dataset_disc.parameters())
         ids = {id(p) for p in disc}
         return [p for p in self.parameters() if id(p) not in ids], disc
 

@@ -7,6 +7,17 @@ from typing import Dict
 import numpy as np
 
 
+def survival_event_from_rul(rul: np.ndarray, cap: float) -> np.ndarray:
+    """Return 1 for an observed failure time and 0 for right-censoring/no RUL.
+
+    RUL values above the configured piecewise-linear cap are top-coded at
+    that cap. Their survival contribution is therefore right-censored at
+    the cap, rather than treated as an event occurring exactly at the cap.
+    """
+    values = np.asarray(rul, dtype=np.float32)
+    return (np.isfinite(values) & (values <= float(cap))).astype(np.int8)
+
+
 def cap_rul(rul: np.ndarray, cap: float) -> np.ndarray:
     r = np.asarray(rul, dtype=np.float32).copy()
     r = np.minimum(r, float(cap))

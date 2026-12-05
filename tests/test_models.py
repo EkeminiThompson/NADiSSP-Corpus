@@ -84,6 +84,21 @@ def test_cox_partial_likelihood_matches_manual():
     assert abs(h.cox_partial_nll(t, ev, z).item() - manual / ev.sum().item()) < 1e-5
 
 
+def test_cox_partial_likelihood_uses_breslow_denominator_for_tied_events():
+    h = WeibullPHHead(1)
+    with torch.no_grad():
+        h.w.weight.fill_(1.0)
+    z = torch.tensor([[0.0], [1.0], [2.0], [3.0]])
+    t = torch.tensor([5.0, 5.0, 3.0, 2.0])
+    event = torch.tensor([1.0, 1.0, 0.0, 1.0])
+    risk = z[:, 0]
+    ll_tied = risk[:2].sum() - 2.0 * torch.logsumexp(risk[:2], dim=0)
+    ll_last = risk[3] - torch.logsumexp(risk, dim=0)
+    expected = -(ll_tied + ll_last) / 3.0
+    actual = h.cox_partial_nll(t, event, z)
+    assert torch.allclose(actual, expected, atol=1e-6)
+
+
 def test_nt_xent_prefers_matching_views():
     torch.manual_seed(0)
     z = torch.randn(16, 8)
@@ -118,3 +133,17 @@ def test_default_architecture_matches_table_3_15b():
     assert len(m.backbone.layers) == 12 and m.backbone.d_model == 192
     assert sum(isinstance(l, torch.nn.Linear) for l in m.domain_disc) == 3          # 3-layer MLP discriminator
     assert sum(isinstance(l, torch.nn.Linear) for l in m.projector) == 3            # 3-layer MLP projector
+
+
+
+def test_nadip_exposes_masked_reconstruction_and_dataset_domain_heads():
+    from src.models.nadip import NADIP
+    cfg = {"d_model": 16, "nhead": 2, "num_layers": 2, "dim_feedforward": 32,
+           "head_hidden": 8, "n_dataset_domains": 4}
+    model = NADIP(7, cfg)
+    x = torch.randn(3, 12, 7)
+    out = model(x)
+    reconstructed = model.reconstruct(x)
+    assert reconstructed.shape == x.shape
+    assert out["dataset_domain_logit"].shape == (3, 4)
+    assert out["domain_logit"].shape == (3,)

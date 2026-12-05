@@ -5,7 +5,7 @@
 
 Endpoints
   GET  /health    liveness + model/caches state (used by the Docker healthcheck)
-  POST /predict   raw sensor window of one asset -> RUL (cycles), fault probability, three-tier alert.
+  POST /predict   raw sensor window -> fault probability and three-tier alert; RUL is returned only for datasets with RUL labels.
                   The window is preprocessed exactly as in training: forward-fill, source-fitted IQR clip, z-score.
                   With "offline": true (simulated link loss) or if inference fails, the last cached prediction for
                   the asset is returned with source="edge_cache" while it is younger than the cache limit (72 h).
@@ -36,7 +36,7 @@ from ..data.schema import CHANNELS, DATASETS, OFFSETS, N_CHANNELS, to_unified
 
 class PredictRequest(BaseModel):
     asset_id: str
-    dataset: str = Field(description="asset-class analogue: one of cmapss, ai4i, w3, espset")
+    dataset: str = Field(description="dataset present in the trained corpus metadata")
     window: List[List[Optional[float]]] = Field(description="T x C_dataset raw sensor values (null = missing), schema channel order")
     offline: bool = False
 
@@ -50,8 +50,22 @@ class FeedbackRequest(BaseModel):
 
 
 def _ffill(x: np.ndarray) -> np.ndarray:
-    import pandas as pd
-    return pd.DataFrame(x).ffill().bfill().fillna(0.0).to_numpy(dtype=np.float32)
+    """Causal per-channel forward fill; leading/all-missing values are zero-initialised."""
+    values = np.asarray(x, dtype=np.float64).copy()
+    invalid = (~np.isfinite(values)) | (np.abs(values) > np.finfo(np.float32).max)
+    values[invalid] = np.nan
+    out = values.astype(np.float32)
+    for j in range(out.shape[1]):
+        valid = np.flatnonzero(np.isfinite(out[:, j]))
+        if len(valid) == 0:
+            out[:, j] = 0.0
+            continue
+        positions = np.searchsorted(valid, np.arange(len(out)), side="right") - 1
+        leading = positions < 0
+        positions = np.maximum(positions, 0)
+        out[:, j] = out[valid[positions], j]
+        out[leading, j] = 0.0
+    return out
 
 
 def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None, threshold: Optional[float] = None) -> FastAPI:
@@ -72,10 +86,10 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
 
     app = FastAPI(title="NADIP inference service", version="1.0")
 
-    def tier(rul: float, p: float) -> str:
-        if p >= thr or rul <= critical_rul:
+    def tier(rul: Optional[float], p: float) -> str:
+        if p >= thr or (rul is not None and rul <= critical_rul):
             return "red"
-        if p >= thr / 2 or rul <= early_rul:
+        if p >= thr / 2 or (rul is not None and rul <= early_rul):
             return "amber"
         return "green"
 
@@ -91,7 +105,8 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
     @app.get("/health")
     def health():
         return {"status": "ok", "model": Path(model_path).name, "window": window, "n_channels": N_CHANNELS,
-                "cache_entries": len(cache), "cache_limit_hours": cache_hours, "datasets": sorted(norms)}
+                "cache_entries": len(cache), "cache_limit_hours": cache_hours, "datasets": sorted(norms),
+                "rul_datasets": sorted(k for k, v in meta.get("datasets", {}).items() if v.get("has_rul", False))}
 
     @app.post("/predict")
     def predict(req: PredictRequest):
@@ -103,7 +118,7 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
                 raise HTTPException(503, "offline and no cached prediction younger than the cache limit")
             return hit
         try:
-            raw = np.array([[np.nan if v is None else v for v in row] for row in req.window], dtype=np.float32)
+            raw = np.array([[np.nan if v is None else v for v in row] for row in req.window], dtype=np.float64)
             n_ch = len(CHANNELS[req.dataset])
             if raw.ndim != 2 or raw.shape[1] != n_ch or raw.shape[0] != window:
                 raise HTTPException(422, f"window must be {window} x {n_ch} for dataset '{req.dataset}', got {list(raw.shape)}")
@@ -111,8 +126,11 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
             z = norm.transform(norm.clip(_ffill(raw)))
             x = to_unified(req.dataset, z[None]).astype(np.float32)
             rul, p = sess.run(None, {"window": x})
-            pred = {"rul_cycles": float(rul[0]), "fault_probability": float(p[0]), "alert": tier(float(rul[0]), float(p[0])),
-                    "source": "cloud", "missing_fraction": float(np.isnan(raw).mean())}
+            rul_available = bool(meta.get("datasets", {}).get(req.dataset, {}).get("has_rul", False))
+            rul_value = float(rul[0]) if rul_available else None
+            pred = {"rul_cycles": rul_value, "rul_available": rul_available,
+                    "fault_probability": float(p[0]), "alert": tier(rul_value, float(p[0])),
+                    "source": "cloud", "missing_fraction": float(((~np.isfinite(raw)) | (np.abs(raw) > np.finfo(np.float32).max)).mean())}
         except HTTPException:
             raise
         except Exception as e:                                   # inference failure -> edge-cache fallback

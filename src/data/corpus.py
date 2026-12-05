@@ -11,8 +11,8 @@ import numpy as np
 
 from .augmentation import NigerianAugmentor
 from .loaders import Series, load_all
-from .preprocess import Normalizer, cap_rul
-from .sampling import assign_splits, sample_w3, stratified_sample
+from .preprocess import Normalizer, cap_rul, survival_event_from_rul
+from .sampling import assign_group_balanced_splits, assign_splits, sample_w3, stratified_sample
 from .schema import (
     CHANNELS,
     DATASET_ID,
@@ -71,44 +71,61 @@ def _build_domain_block(
     is_w3,
     min_real_fraction,
 ):
-    all_X, all_rul, all_fail, all_evt, all_hr, all_grp, all_prov = (
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-    )
+    # First pass: count candidate windows without materialising them.
+    counts = []
+    total = 0
 
     for ser in series_list:
-        Xs, ruls, fails, events, hrs, groups, provs = _window_series(
-            ser,
-            window,
-            stride,
-        )
+        n = len(ser.X)
+        count = max(0, (n - window) // stride + 1)
+        counts.append(count)
+        total += count
 
-        all_X.extend(Xs)
-        all_rul.extend(ruls)
-        all_fail.extend(fails)
-        all_evt.extend(events)
-        all_hr.extend(hrs)
-        all_grp.extend(groups)
-        all_prov.extend(provs)
-
-    if not all_X:
+    if total == 0:
         return {}
 
-    X = np.stack(all_X).astype(np.float32)
-    rul = np.asarray(all_rul, dtype=np.float32)
-    fail = np.asarray(all_fail, dtype=np.int8)
-    event = np.asarray(all_evt, dtype=np.int16)
-    has_rul = np.asarray(all_hr, dtype=np.int8)
-    group = np.asarray(all_grp, dtype=object)
-    prov = np.asarray(all_prov, dtype=object)
+    # Store compact metadata for every candidate window.
+    owner = np.empty(total, dtype=np.int32)
+    starts = np.empty(total, dtype=np.int32)
+    rul = np.empty(total, dtype=np.float32)
+    fail = np.empty(total, dtype=np.int8)
+    event = np.empty(total, dtype=np.int16)
+    has_rul = np.empty(total, dtype=np.int8)
+    group = np.empty(total, dtype=object)
+    prov = np.empty(total, dtype=object)
 
-    n_keep = min(n_keep, len(X))
+    # Preserve the original candidate ordering:
+    # series_list order, followed by increasing window start.
+    offset = 0
 
+    for series_idx, ser in enumerate(series_list):
+        count = counts[series_idx]
+        if count == 0:
+            continue
+
+        stop = offset + count
+        window_starts = np.arange(count, dtype=np.int32) * stride
+        ends = window_starts + window
+
+        owner[offset:stop] = series_idx
+        starts[offset:stop] = window_starts
+
+        if ser.has_rul:
+            rul[offset:stop] = ser.rul_raw[ends - 1]
+        else:
+            rul[offset:stop] = np.nan
+
+        fail[offset:stop] = ser.fail[ends - 1]
+        event[offset:stop] = ser.event_class[ends - 1]
+        has_rul[offset:stop] = 1 if ser.has_rul else 0
+        group[offset:stop] = ser.unit
+        prov[offset:stop] = str(ser.meta.get("provenance", "unknown"))
+
+        offset = stop
+
+    n_keep = min(n_keep, total)
+
+    # Keep the existing sampling algorithms and their RNG call order.
     if is_w3:
         idx = sample_w3(
             event,
@@ -126,8 +143,19 @@ def _build_domain_block(
             min_cell=min_cell,
         )
 
+    # Materialise only the selected windows.
+    n_channels = int(series_list[0].X.shape[1])
+    X = np.empty((len(idx), window, n_channels), dtype=np.float32)
+
+    for output_idx, candidate_idx in enumerate(idx):
+        series_idx = int(owner[candidate_idx])
+        window_start = int(starts[candidate_idx])
+        X[output_idx] = series_list[series_idx].X[
+            window_start:window_start + window
+        ]
+
     return {
-        "X": X[idx],
+        "X": X,
         "rul": rul[idx],
         "fail": fail[idx],
         "event": event[idx],
@@ -204,6 +232,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             meta_ds[name] = {
                 "n_source": 0,
                 "n_target": 0,
+                "has_rul": False,
                 "requested_source": requested_source,
                 "requested_target": requested_target,
             }
@@ -212,23 +241,49 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         X_src = np.nan_to_num(
             to_unified(blk["X"], name),
             nan=0.0,
+            posinf=0.0,
+            neginf=0.0,
         ).astype(np.float32)
 
-        split_src = assign_splits(
-            blk["group"],
-            rng,
-            val_frac=float(
-                dcfg.get("split", {}).get("val", 0.10)
-            ),
-            test_frac=float(
-                dcfg.get("split", {}).get("test", 0.20)
-            ),
-        )
+        split_args = {
+            "val_frac": float(dcfg.get("split", {}).get("val", 0.10)),
+            "test_frac": float(dcfg.get("split", {}).get("test", 0.20)),
+        }
+        if name == "w3":
+            group_strata = np.empty((len(blk["event"]), 2), dtype=object)
+            group_strata[:, 0] = blk["event"].astype(str)
+            group_strata[:, 1] = blk["provenance"].astype(str)
+            split_src = assign_group_balanced_splits(
+                blk["group"],
+                group_strata,
+                blk["fail"],
+                blk["provenance"],
+                rng,
+                **split_args,
+            )
+        else:
+            split_src = assign_splits(blk["group"], rng, **split_args)
 
         group_to_split = {}
 
         for g, s in zip(blk["group"], split_src):
             group_to_split[str(g)] = int(s)
+
+        split_group_counts = {
+            label: int(len({str(g) for g, split_id in zip(blk["group"], split_src) if int(split_id) == split_value}))
+            for split_value, label in ((0, "train"), (1, "validation"), (2, "test"))
+        }
+        split_event_group_counts = {}
+        if name == "w3":
+            group_events = {}
+            for g, event_id in zip(blk["group"], blk["event"]):
+                group_events.setdefault(str(g), set()).add(int(event_id))
+            for split_value, label in ((0, "train"), (1, "validation"), (2, "test")):
+                selected_groups = [g for g, split_id in group_to_split.items() if split_id == split_value]
+                split_event_group_counts[label] = {
+                    str(event_id): int(sum(event_id in group_events[g] for g in selected_groups))
+                    for event_id in sorted({e for events in group_events.values() for e in events})
+                }
 
         n = len(X_src)
 
@@ -245,6 +300,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "fail": blk["fail"].astype(np.float32),
             "event": blk["event"],
             "has_rul": has_rul0,
+            "survival_event": survival_event_from_rul(blk["rul"], rul_cap),
             "domain": np.zeros(n, dtype=np.int8),
             "split": split_src,
             "dataset": np.full(
@@ -261,7 +317,10 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
 
         # Frequency bins are not time samples. Until frequency-domain views and
         # stressors are implemented and validated, do not fabricate a target domain.
-        n_tgt = 0 if frequency_domain else min(requested_target, n)
+        # Target-domain views are augmented observations and may outnumber
+        # source parents. Sampling with replacement preserves the requested
+        # Table 3.11 quota; every view still inherits its parent's group/split.
+        n_tgt = 0 if frequency_domain else max(0, requested_target)
 
         tgt_idx = rng.choice(
             n,
@@ -291,6 +350,8 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                     np.nan_to_num(
                         x_aug,
                         nan=0.0,
+                        posinf=0.0,
+                        neginf=0.0,
                     ).astype(np.float32),
                     name,
                 )
@@ -341,6 +402,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                 0,
                 blk["has_rul"][tgt_idx],
             ).astype(np.int8),
+            "survival_event": survival_event_from_rul(blk["rul"][tgt_idx], rul_cap),
             "domain": np.ones(n_tgt, dtype=np.int8),
             "split": split_tgt,
             "dataset": np.full(
@@ -377,9 +439,31 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         meta_ds[name] = {
             "n_source": int(n),
             "n_target": int(n_tgt),
+            "has_rul": bool(has_rul0.any()),
             "requested_source": requested_source,
             "requested_target": requested_target,
+            "target_views_per_source": float(n_tgt / n) if n else 0.0,
+            "target_sampling_policy": (
+                "disabled_no_time_axis" if frequency_domain else
+                ("with_replacement" if n_tgt > n else "without_replacement")
+            ),
             "input_axis": "frequency" if frequency_domain else "time_or_record",
+            "split_strategy": "group_balanced_multilabel_v1" if name == "w3" else "random_group",
+            "split_group_counts": split_group_counts,
+            "split_event_group_counts": split_event_group_counts,
+            "split_provenance_group_counts": (
+                {
+                    label: {
+                        provenance: int(sum(
+                            str(blk["provenance"][np.flatnonzero(blk["group"] == g)[0]]) == provenance
+                            for g in np.unique(blk["group"])
+                            if group_to_split[str(g)] == split_value
+                        ))
+                        for provenance in ("real", "simulated")
+                    }
+                    for split_value, label in ((0, "train"), (1, "validation"), (2, "test"))
+                } if name == "w3" else {}
+            ),
             "target_domain_policy": (
                 "disabled_no_time_axis" if frequency_domain else "augmented"
             ),
@@ -389,6 +473,25 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                 c
                 for c, _ in CHANNELS[name]
             ],
+            "raw_missing_fraction_by_channel": (
+                {
+                    channel: float(np.average(
+                        [ser.meta.get("missing_fraction_by_channel", {}).get(channel, 0.0)
+                         for ser in series_list],
+                        weights=[len(ser.X) for ser in series_list],
+                    ))
+                    for channel, _ in CHANNELS[name]
+                } if name == "w3" else {}
+            ),
+            "all_missing_series_count_by_channel": (
+                {
+                    channel: int(sum(
+                        channel in ser.meta.get("all_missing_channels", [])
+                        for ser in series_list
+                    ))
+                    for channel, _ in CHANNELS[name]
+                } if name == "w3" else {}
+            ),
         }
 
     if not blocks:
@@ -408,6 +511,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             "fail",
             "event",
             "has_rul",
+            "survival_event",
             "domain",
             "split",
             "dataset",
@@ -433,6 +537,9 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
     for d in DATASETS:
         o = OFFSETS[d]
         nch = len(CHANNELS[d])
+        rows_all = np.flatnonzero(corpus["dataset"] == DATASET_ID[d])
+        if len(rows_all) == 0:
+            continue
 
         rows_fit = np.flatnonzero(
             src_train
@@ -440,12 +547,10 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         )
 
         if len(rows_fit) == 0:
-            rows_fit = np.flatnonzero(
-                corpus["dataset"] == DATASET_ID[d]
+            raise ValueError(
+                f"{d}: no source-domain training rows are available for normalisation; "
+                "refusing to fit statistics on validation/test data."
             )
-
-        if len(rows_fit) == 0:
-            continue
 
         sub = X[rows_fit][:, :, o:o + nch]
 
@@ -454,10 +559,6 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         ).fit(sub)
 
         normalizers[d] = nrm.to_dict()
-
-        rows_all = np.flatnonzero(
-            corpus["dataset"] == DATASET_ID[d]
-        )
 
         clipped = nrm.clip(
             X[rows_all][:, :, o:o + nch]
@@ -521,12 +622,12 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                     f"{actual}/{requested} windows"
                 )
 
-    # Calculate failure prevalence on labelled training rows.
-    # Unlabelled target-domain windows are excluded.
+    # Calculate the primary task-training prevalence on source-domain training rows only.
     prevalence_outside_8_20pct = []
 
     labelled_train = (
-        (corpus["split"] == 0)
+        (corpus["domain"] == 0)
+        & (corpus["split"] == 0)
         & corpus["label_avail"].astype(bool)
     )
 
@@ -559,8 +660,10 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         ),
         "window": window,
         "stride": stride,
+        "survival_event_policy": "1=known residual failure time at or below RUL cap; 0=right-censored at cap or no RUL",
         "n_channels": N_CHANNELS,
         "seed": seed,
+        "target_label_fraction": float(dcfg.get("target_label_fraction", 0.0)),
         "datasets": meta_ds,
         "missing": missing,
         "missing_datasets": missing,

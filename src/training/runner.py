@@ -1,7 +1,7 @@
 """Staged training (§3.10.3) for one (variant, seed).
 
-  Stage 1  backbone initialisation: random, or compatible pretrained weights if model.pretrained_init is set
-  Stage 2  SimCLR on unlabelled Nigerian-adapted target windows           (use_simclr)
+  Stage 1  self-supervised pretraining on source-domain TRAIN windows    (use_pretrained)
+  Stage 2  SimCLR on unlabelled target-domain TRAIN windows              (use_simclr)
   Stage 3  joint adversarial + supervised (+ contrastive + survival)     (always; GRL only if use_grl)
   Stage 4  Weibull-PH head fine-tuning, encoder frozen                    (use_weibull)
   Stage 5  XGBoost on frozen embeddings + interpretable features          (use_xgb)
@@ -18,6 +18,9 @@ import copy
 import hashlib
 import json
 import math
+import os
+import platform
+import subprocess
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -29,6 +32,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from ..data.schema import DATASETS, DATASET_ID
+from ..protocol import PROTOCOL_VERSION
 from ..evaluation.features import window_features
 from ..models.nadip import NADIP, ganin_lambda, load_compatible, masked_bce, masked_mse, nt_xent_loss
 from .data import Bundle
@@ -116,8 +120,8 @@ def _task_losses(model: NADIP, out: Dict, bundle: Bundle, rows: np.ndarray, use_
     l_cls = masked_bce(out["fail_logit"], fail, ones)
     l_surv = out["z"].sum() * 0.0
     if use_weibull and m_rul.any():
-        ev = bundle.event[t].to(DEVICE)
-        l_surv = lam_surv * model.weibull.nll(rul[m_rul].clamp(min=1.0), ev[m_rul], out["z"][m_rul])
+        ev = bundle.survival_event[t].to(DEVICE)[m_rul].float()
+        l_surv = lam_surv * model.weibull.nll(rul[m_rul].clamp(min=1.0), ev, out["z"][m_rul])
     return l_rul, l_cls, l_surv
 
 
@@ -140,8 +144,117 @@ def _disc_accuracy(logits: torch.Tensor, labels: torch.Tensor) -> float:
     return float(((logits > 0).float() == labels).float().mean().item())
 
 
+# ----------------------------------------------------------------------------- stage 1: industrial self-supervised pretraining
+def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
+                               rows_source: np.ndarray, seed: int,
+                               progress_path: Optional[Path] = None, log=print) -> List[Dict]:
+    """Source-train-only hybrid pretraining with epoch progress and resumable checkpoints."""
+    c = cfg["training"].get("stage1_industrial_pretrain", {})
+    if not c.get("enabled", False):
+        return []
+    if len(rows_source) < 4:
+        raise ValueError("industrial pretraining requires at least four source-training windows")
+    if not np.all(bundle.split[rows_source] == 0) or not np.all(bundle.domain[rows_source] == 0):
+        raise ValueError("industrial pretraining accepts source-domain TRAIN rows only")
+    rng = np.random.default_rng(seed)
+    pretrain_params = (list(model.backbone.parameters()) + list(model.projector.parameters())
+                       + list(model.reconstruction_head.parameters()))
+    opt = torch.optim.Adam(pretrain_params, lr=float(c["lr"]))
+    batch_size = int(cfg["training"]["batch_size"])
+    rows_per_epoch = min(len(rows_source), int(c.get("rows_per_epoch", 4096)))
+    dataset_ids = bundle.dataset[rows_source]
+    group_keys = np.asarray([f"{int(d)}:{g}" for d, g in zip(dataset_ids, bundle.group[rows_source])])
+    _, group_inverse, group_counts = np.unique(group_keys, return_inverse=True, return_counts=True)
+    weights = 1.0 / group_counts[group_inverse].astype(np.float64)
+    for name, weight in (c.get("sampling_weight") or {}).items():
+        weights[dataset_ids == DATASET_ID[name]] *= float(weight)
+    weights /= weights.sum()
+    history: List[Dict] = []
+    first_epoch = 0
+    if progress_path is not None and progress_path.exists():
+        saved = torch.load(progress_path, map_location="cpu", weights_only=False)
+        model.load_state_dict(saved["model_state"])
+        opt.load_state_dict(saved["optimizer_state"])
+        history = list(saved.get("history", []))
+        first_epoch = int(saved.get("next_epoch", 0))
+        if "rng_state" in saved:
+            rng.bit_generator.state = saved["rng_state"]
+        log(f"[stage1] resuming at epoch {first_epoch + 1}/{int(c['epochs'])} from {progress_path.name}")
+    log(f"[stage1] source-train windows={len(rows_source)}; sampled/epoch={rows_per_epoch}; "
+        f"batch_size={batch_size}; epochs={int(c['epochs'])}; "
+        f"batches/epoch={(rows_per_epoch + batch_size - 1)//batch_size}")
+    for epoch in range(first_epoch, int(c["epochs"])):
+        epoch_started = time.time()
+        model.train()
+        sampled = rng.choice(rows_source, size=rows_per_epoch,
+                             replace=len(rows_source) < rows_per_epoch, p=weights)
+        order = rng.permutation(len(sampled))
+        losses = []
+        for start_batch in range(0, len(order), batch_size):
+            selected = order[start_batch:start_batch + batch_size]
+            if len(selected) < 4:
+                continue
+            row_ids = sampled[selected]
+            x = bundle.X[torch.from_numpy(row_ids)]
+            batch_dataset_ids = bundle.dataset[row_ids]
+            view_a = standard_augment(x, c, batch_dataset_ids).to(DEVICE)
+            view_b = standard_augment(x, c, batch_dataset_ids).to(DEVICE)
+            z_a = model(view_a)["proj"]
+            z_b = model(view_b)["proj"]
+            contrastive_loss = nt_xent_loss(z_a, z_b, float(c["temperature"]))
+            mask_ratio = float(c.get("mask_ratio", 0.30))
+            channel_ratio = float(c.get("mask_channel_ratio", 0.10))
+            if not 0.0 < mask_ratio < 1.0 or not 0.0 <= channel_ratio < 1.0:
+                raise ValueError("masked pretraining ratios must satisfy 0<mask_ratio<1 and 0<=mask_channel_ratio<1")
+            time_mask = torch.rand(x.shape[0], x.shape[1], 1) < mask_ratio
+            channel_mask = torch.rand(x.shape[0], 1, x.shape[2]) < channel_ratio
+            mask = (time_mask | channel_mask).expand_as(x)
+            if not mask.any(dim=(1, 2)).all():
+                mask[:, 0, :] = True
+            reconstruction_mask = mask & torch.isfinite(x)
+            x_masked = x.masked_fill(mask, 0.0)
+            reconstruction = model.reconstruct(x_masked.to(DEVICE))
+            target = torch.nan_to_num(x.to(DEVICE), nan=0.0, posinf=0.0, neginf=0.0)
+            valid_mask = reconstruction_mask.to(DEVICE)
+            if valid_mask.any():
+                reconstruction_loss = ((reconstruction - target).pow(2)[valid_mask]).mean()
+            else:
+                reconstruction_loss = reconstruction.sum() * 0.0
+            loss = contrastive_loss + float(c.get("reconstruction_weight", 1.0)) * reconstruction_loss
+            opt.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_(pretrain_params, 5.0)
+            opt.step()
+            losses.append((float(loss.item()), float(contrastive_loss.item()),
+                           float(reconstruction_loss.item())))
+        if not losses:
+            raise RuntimeError("industrial pretraining produced no valid contrastive batches; increase rows_per_epoch or reduce batch_size")
+        record = {
+            "epoch": epoch + 1,
+            "total_loss": float(np.mean([v[0] for v in losses])),
+            "nt_xent": float(np.mean([v[1] for v in losses])),
+            "masked_reconstruction_mse": float(np.mean([v[2] for v in losses])),
+            "n_source_train_windows": int(rows_per_epoch),
+            "n_batches": len(losses),
+            "epoch_seconds": float(time.time() - epoch_started),
+        }
+        history.append(record)
+        if progress_path is not None:
+            progress_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = progress_path.with_suffix(progress_path.suffix + ".tmp")
+            torch.save({"model_state": model.state_dict(), "optimizer_state": opt.state_dict(),
+                        "history": history, "next_epoch": epoch + 1, "seed": int(seed),
+                        "rng_state": rng.bit_generator.state}, tmp_path)
+            tmp_path.replace(progress_path)
+        log(f"[stage1] epoch {epoch + 1}/{int(c['epochs'])} "
+            f"loss={record['total_loss']:.5f} nt_xent={record['nt_xent']:.5f} "
+            f"masked_mse={record['masked_reconstruction_mse']:.5f} "
+            f"batches={record['n_batches']} time={record['epoch_seconds']:.1f}s")
+    return history
+
+
 # ---------------------------------------------------------------------------- stage 2
-def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t: np.ndarray, seed: int) -> List[Dict]:
+def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t: np.ndarray, seed: int, log=print) -> List[Dict]:
     c = cfg["training"]["stage2_simclr"]
     rng = np.random.default_rng(seed)
     opt = torch.optim.Adam(list(model.backbone.parameters()) + list(model.projector.parameters()), lr=c["lr"])
@@ -153,6 +266,7 @@ def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t
     per_epoch = min(len(rows_t), int(c.get("rows_per_epoch", 4096)))
     hist = []
     for ep in range(c["epochs"]):
+        epoch_started = time.time()
         model.train()
         rows = rng.choice(rows_t, size=per_epoch, replace=len(rows_t) < per_epoch, p=weights)
         vb = vm.view_b(rows)                                                  # fresh physics views, refreshed every epoch
@@ -162,19 +276,24 @@ def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t
             sel = order[i:i + bs]
             if len(sel) < 4:
                 continue
-            xa = standard_augment(bundle.X[torch.from_numpy(rows[sel])], c)
-            xb = standard_augment(vb[sel], c)
+            xa = standard_augment(bundle.X[torch.from_numpy(rows[sel])], c, bundle.dataset[rows[sel]])
+            xb = standard_augment(vb[sel], c, bundle.dataset[rows[sel]])
             za = model(xa.to(DEVICE))["proj"]; zb = model(xb.to(DEVICE))["proj"]
             loss = nt_xent_loss(za, zb, c["temperature"])
             opt.zero_grad(); loss.backward(); opt.step()
             losses.append(loss.item())
-        hist.append({"epoch": ep + 1, "nt_xent": float(np.mean(losses)) if losses else float("nan")})
+        record = {"epoch": ep + 1, "nt_xent": float(np.mean(losses)) if losses else float("nan"),
+                  "n_target_train_windows": int(per_epoch), "n_batches": len(losses),
+                  "epoch_seconds": float(time.time() - epoch_started)}
+        hist.append(record)
+        log(f"[stage2] epoch {ep + 1}/{int(c['epochs'])} nt_xent={record['nt_xent']:.5f} "
+            f"batches={record['n_batches']} time={record['epoch_seconds']:.1f}s")
     return hist
 
 
 # ---------------------------------------------------------------------------- stage 3
 def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dict, variant: Variant,
-                 rows_s: np.ndarray, rows_t: np.ndarray, rows_val: np.ndarray, seed: int) -> List[Dict]:
+                 rows_s: np.ndarray, rows_t: np.ndarray, rows_val: np.ndarray, seed: int, log=print) -> List[Dict]:
     c, tr = cfg["training"]["stage3_joint"], cfg["training"]
     rng = np.random.default_rng(seed + 1)
     main_p, disc_p = model.param_groups()
@@ -185,8 +304,12 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
     total = c["epochs"] * steps_per_epoch
     step, best, best_state, bad, hist = 0, float("inf"), None, 0, []
     use_target = variant.uses_target and len(rows_t) > 0
-    pre = cfg["model"].get("pretrained_init") and variant.use_pretrained
+    pre = variant.use_pretrained and (
+        bool(cfg["model"].get("pretrained_init"))
+        or bool(cfg["training"].get("stage1_industrial_pretrain", {}).get("enabled", False))
+    )
     for ep in range(c["epochs"]):
+        epoch_started = time.time()
         lr = c["lr_end"] + 0.5 * (c["lr_start"] - c["lr_end"]) * (1 + math.cos(math.pi * ep / max(c["epochs"] - 1, 1)))
         for o in (opt, opt_d):
             for g in o.param_groups:
@@ -198,7 +321,7 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
         if variant.use_simclr and use_target:
             sub = rng.choice(rows_t, size=min(len(rows_t), steps_per_epoch * bs), replace=False)
             vb_cache = (sub, vm.view_b(sub))
-        agg = {"task_rul": 0.0, "task_cls": 0.0, "domain": 0.0, "contrastive": 0.0, "survival": 0.0, "disc_acc": 0.0}
+        agg = {"task_rul": 0.0, "task_cls": 0.0, "domain": 0.0, "dataset_domain": 0.0, "contrastive": 0.0, "survival": 0.0, "disc_acc": 0.0}
         nb = 0
         for b_s in _batches(rows_s, bs, rng):
             lam = ganin_lambda(step / max(total, 1), c["lambda_d_max"]) if variant.use_grl else 0.0
@@ -219,13 +342,19 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
             if use_target and variant.use_grl:
                 dl = torch.cat([torch.zeros(n_s), torch.ones(len(x) - n_s)]).to(DEVICE)
                 l_dom = F.binary_cross_entropy_with_logits(out["domain_logit"], dl)
-                loss = loss + l_dom
+                dataset_ids = np.concatenate([bundle.dataset[b_s], bundle.dataset[b_t]])
+                dataset_targets = torch.as_tensor(dataset_ids, dtype=torch.long, device=DEVICE)
+                l_dataset = F.cross_entropy(out["dataset_domain_logit"], dataset_targets)
+                loss = loss + l_dom + float(c.get("lambda_heterogeneous", 0.1)) * l_dataset
                 acc = _disc_accuracy(out["domain_logit"].detach(), dl)
+            else:
+                l_dataset = torch.zeros((), device=DEVICE)
             if use_target and variant.use_simclr and vb_cache is not None:
                 sel = rng.choice(len(vb_cache[0]), size=min(len(b_s), len(vb_cache[0])), replace=False)
                 sc = cfg["training"]["stage2_simclr"]
-                xa = standard_augment(bundle.X[torch.from_numpy(vb_cache[0][sel])], sc).to(DEVICE)
-                xb = standard_augment(vb_cache[1][sel], sc).to(DEVICE)
+                rows_con = vb_cache[0][sel]
+                xa = standard_augment(bundle.X[torch.from_numpy(rows_con)], sc, bundle.dataset[rows_con]).to(DEVICE)
+                xb = standard_augment(vb_cache[1][sel], sc, bundle.dataset[rows_con]).to(DEVICE)
                 l_con = nt_xent_loss(model(xa)["proj"], model(xb)["proj"], sc["temperature"])
                 loss = loss + c["lambda_c"] * l_con
             opt.zero_grad(); opt_d.zero_grad()
@@ -233,13 +362,19 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
             nn.utils.clip_grad_norm_(model.parameters(), 5.0)
             opt.step(); opt_d.step()
             step += 1; nb += 1
-            for k, v in (("task_rul", l_rul), ("task_cls", l_cls), ("domain", l_dom), ("contrastive", l_con),
+            for k, v in (("task_rul", l_rul), ("task_cls", l_cls), ("domain", l_dom),
+                         ("dataset_domain", l_dataset), ("contrastive", l_con),
                          ("survival", l_surv)):
                 agg[k] += float(v.item())
             agg["disc_acc"] += acc
         rec = {"epoch": ep + 1, "lr": lr, "grl_lambda": lam if nb else 0.0, **{k: v / max(nb, 1) for k, v in agg.items()}}
         rec["val_source"] = _eval_source_val(model, bundle, rows_val, variant.use_weibull)
+        rec["epoch_seconds"] = float(time.time() - epoch_started)
         hist.append(rec)
+        log(f"[stage3] epoch {ep + 1}/{int(c['epochs'])} task_cls={rec['task_cls']:.5f} "
+            f"task_rul={rec['task_rul']:.5f} domain={rec['domain']:.5f} "
+            f"heterogeneous={rec['dataset_domain']:.5f} val_source={rec['val_source']:.5f} "
+            f"batches={nb} time={rec['epoch_seconds']:.1f}s")
         v = rec["val_source"]
         if not math.isnan(v):
             if v < best - 1e-6:
@@ -266,23 +401,40 @@ def stage4_weibull(model: NADIP, bundle: Bundle, cfg: Dict, rows_s: np.ndarray, 
         z_tr = predict(model, bundle.X[torch.from_numpy(tr)], True)["z"]
         z_va = predict(model, bundle.X[torch.from_numpy(va)], True)["z"] if len(va) else None
     z_tr = torch.from_numpy(z_tr).to(DEVICE)
-    t_tr, e_tr = bundle.rul[torch.from_numpy(tr)].to(DEVICE), bundle.event[torch.from_numpy(tr)].to(DEVICE)
+    t_tr = bundle.rul[torch.from_numpy(tr)].to(DEVICE)
+    e_tr = bundle.survival_event[torch.from_numpy(tr)].to(DEVICE).float()
     params = list(model.weibull.parameters())
     opt = torch.optim.Adam(params, lr=c["lr"])
     loss_fn = model.weibull.nll if c["loss"] == "weibull" else (lambda t, e, z: model.weibull.cox_partial_nll(t, e, z))
     hist, rng, bs = [], np.random.default_rng(seed + 2), cfg["training"]["batch_size"]
     for ep in range(c["epochs"]):
         losses = []
-        for b in _batches(np.arange(len(tr)), bs, rng, drop_last=False):
-            l = loss_fn(t_tr[b].clamp(min=1.0), e_tr[b], z_tr[b])
-            opt.zero_grad(); l.backward(); opt.step(); losses.append(l.item())
-        rec = {"epoch": ep + 1, "nll": float(np.mean(losses)), "beta": float(model.weibull.beta.item()),
-               "eta": float(model.weibull.eta.item())}
+        if c["loss"] == "cox":
+            # Cox partial likelihood uses each observation's complete risk set;
+            # it is not a valid objective when computed on arbitrary mini-batches.
+            l = loss_fn(t_tr.clamp(min=1.0), e_tr, z_tr)
+            opt.zero_grad(); l.backward(); opt.step()
+            losses.append(float(l.item()))
+        else:
+            # The independent Weibull likelihood is additive and can be minibatched.
+            for b in _batches(np.arange(len(tr)), bs, rng, drop_last=False):
+                l = loss_fn(t_tr[b].clamp(min=1.0), e_tr[b], z_tr[b])
+                opt.zero_grad(); l.backward(); opt.step(); losses.append(float(l.item()))
+        mean_loss = float(np.mean(losses)) if losses else float("nan")
+        rec = {"epoch": ep + 1, "loss_name": c["loss"], "train_loss": mean_loss}
+        if c["loss"] == "weibull":
+            rec.update({"nll": mean_loss, "beta": float(model.weibull.beta.item()),
+                        "eta": float(model.weibull.eta.item())})
+        else:
+            rec["partial_nll"] = mean_loss
         if z_va is not None:
             with torch.no_grad():
                 tv = bundle.rul[torch.from_numpy(va)].to(DEVICE).clamp(min=1.0)
-                ev = bundle.event[torch.from_numpy(va)].to(DEVICE)
-                rec["val_nll"] = float(model.weibull.nll(tv, ev, torch.from_numpy(z_va).to(DEVICE)).item())
+                ev = bundle.survival_event[torch.from_numpy(va)].to(DEVICE).float()
+                val_loss = float(loss_fn(tv, ev, torch.from_numpy(z_va).to(DEVICE)).item())
+                rec["val_loss"] = val_loss
+                if c["loss"] == "weibull":
+                    rec["val_nll"] = val_loss
         hist.append(rec)
     return hist
 
@@ -332,6 +484,64 @@ def _stage_path(root: Path, name: str) -> Path:
     return root / f"{name}.pt"
 
 
+def _current_git_revision() -> Optional[str]:
+    """Return the source checkout revision when Git metadata is available."""
+    configured = (os.environ.get("NADIP_GIT_COMMIT")
+                  or os.environ.get("GITHUB_SHA")
+                  or os.environ.get("GIT_COMMIT"))
+    if configured:
+        return configured
+    try:
+        repo_root = Path(__file__).resolve().parents[2]
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=repo_root,
+            check=True, capture_output=True, text=True,
+        )
+        revision = result.stdout.strip()
+        return revision or None
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def _write_run_metadata(root: Path, cfg: Dict, meta: Dict, seed: int,
+                        variant: Variant, config_payload: str, config_id: str) -> None:
+    """Write atomic provenance metadata shared by every checkpoint in this run directory."""
+    metadata = {
+        "schema_version": 1,
+        "protocol_version": PROTOCOL_VERSION,
+        "variant": variant.name,
+        "seed": int(seed),
+        "config_id": config_id,
+        "config_fingerprint_sha256": hashlib.sha256(config_payload.encode("utf-8")).hexdigest(),
+        "config": cfg,
+        "corpus_meta": meta,
+        "git_commit": _current_git_revision(),
+        "python_version": platform.python_version(),
+        "pytorch_version": str(torch.__version__),
+        "numpy_version": str(np.__version__),
+    }
+    path = root / "run_metadata.json"
+    # Provenance is immutable once written. Never relabel resumed checkpoints as
+    # having been produced by the current source revision.
+    if path.exists():
+        return
+    existing_artifacts = sorted(
+        p.name for p in root.iterdir()
+        if p.is_file() and p.suffix in {".pt", ".joblib"}
+    )
+    metadata["provenance_status"] = (
+        "added_after_existing_artifacts_detected"
+        if existing_artifacts else "written_before_new_training"
+    )
+    metadata["existing_artifacts_at_metadata_creation"] = existing_artifacts
+    if existing_artifacts:
+        metadata["git_commit"] = None
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(metadata, indent=2, sort_keys=True, default=str) + "\n",
+                         encoding="utf-8")
+    temporary.replace(path)
+
+
 def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed: int, ckpt_root: Optional[Path] = None,
                   force: bool = False, log=print) -> Trained:
     """Train one variant for one seed. Baselines are dispatched to src/training/baselines.py."""
@@ -339,16 +549,26 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
         from .baselines import train_baseline
         return train_baseline(cfg, bundle, variant, seed, log=log)
 
+    cpu_threads = int(cfg["training"].get("cpu_threads", 0))
+    if cpu_threads > 0:
+        torch.set_num_threads(cpu_threads)
+        try:
+            torch.set_num_interop_threads(max(1, min(cpu_threads, 2)))
+        except RuntimeError:
+            # PyTorch permits setting inter-op threads only before parallel work starts.
+            pass
     seed_everything(seed)
-    cfg_payload = json.dumps({"protocol_version": "nadip-objective-audit-v1", "config": cfg, "corpus_meta": meta},
+    cfg_payload = json.dumps({"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
                              sort_keys=True, separators=(",", ":"), default=str)
     cfg_id = hashlib.sha256(cfg_payload.encode("utf-8")).hexdigest()[:16]
     root = (ckpt_root / variant.name / f"seed{seed}" / cfg_id) if ckpt_root else None
     if root:
         root.mkdir(parents=True, exist_ok=True)
+        _write_run_metadata(root, cfg, meta, seed, variant, cfg_payload, cfg_id)
     model = build_model(cfg, bundle.C)
     t = Trained(variant, seed, model=model)
     ds = list(variant.datasets) if variant.datasets else None
+    rows_pretrain = bundle.idx("train", 0, ds)
     rows_s = bundle.idx("train", 0, ds)
     rows_val = bundle.idx("val", 0, ds)
     rows_t = bundle.idx("train", 1, ds) if variant.uses_target else np.empty(0, dtype=int)
@@ -356,7 +576,8 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
     if cfg["data"].get("target_label_in_task_loss") and len(rows_t):
         # optional: the 30% of target windows whose labels were retained join the supervised loss (default: off, §3.10.1)
         rows_s = np.concatenate([rows_s, rows_t[bundle.label_avail[rows_t]]])
-    t.info = {"n_source_train": n_source_only, "n_supervised_train": int(len(rows_s)), "n_target_train": int(len(rows_t)), "n_source_val": int(len(rows_val)),
+    t.info = {"n_source_train": n_source_only, "n_supervised_train": int(len(rows_s)), "n_target_train": int(len(rows_t)),
+              "n_source_val": int(len(rows_val)), "n_pretrain_source_train": int(len(rows_pretrain)),
               "pretrained": False}
     if len(rows_s) == 0:
         raise RuntimeError(f"{variant.name}: no labelled source training rows")
@@ -380,8 +601,8 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
         t.info["pretrained_report"] = rep
         log(f"[{variant.name}] stage 1: loaded {rep['loaded']} tensors from {pre} ({rep['shape_mismatch']} shape mismatches)")
     elif variant.use_pretrained:
-        log(f"[{variant.name}] stage 1: model.pretrained_init is not set -> random initialisation "
-            f"(no Kinetics-400 weights are used)")
+        log(f"[{variant.name}] stage 1: no external checkpoint; "
+            f"initialising randomly before configured self-supervised pretraining")
     vm = ViewMaker(bundle, meta, cfg["augmentation"], seed) if variant.use_simclr and len(rows_t) else None
 
     def run(name, fn):
@@ -397,9 +618,24 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
         if p is not None:
             torch.save({"model_state": model.state_dict(), "history": t.history[name]}, p)
 
+    pre_cfg = cfg["training"].get("stage1_industrial_pretrain", {})
+    if variant.use_pretrained and pre_cfg.get("enabled", False):
+        progress_path = (root / "stage1_industrial_pretrain.progress.pt") if root else None
+        run("stage1_industrial_pretrain",
+            lambda: stage1_industrial_pretrain(
+                model, bundle, cfg, rows_pretrain, seed, progress_path=progress_path, log=log
+            ))
+        t.info["pretrained"] = True
+        t.info["pretraining"] = {
+            "method": "source_domain_hybrid_masked_reconstruction_plus_nt_xent",
+            "data_scope": "source_train_only",
+            "n_windows": int(len(rows_pretrain)),
+            "epochs": int(pre_cfg["epochs"]),
+        }
+
     if variant.use_simclr and len(rows_t):
-        run("stage2_simclr", lambda: stage2_simclr(model, bundle, vm, cfg, rows_t, seed))
-    run("stage3_joint", lambda: stage3_joint(model, bundle, vm, cfg, variant, rows_s, rows_t, rows_val, seed))
+        run("stage2_simclr", lambda: stage2_simclr(model, bundle, vm, cfg, rows_t, seed, log=log))
+    run("stage3_joint", lambda: stage3_joint(model, bundle, vm, cfg, variant, rows_s, rows_t, rows_val, seed, log=log))
     if variant.use_weibull:
         run("stage4_weibull", lambda: stage4_weibull(model, bundle, cfg, rows_s, rows_val, seed))
     if variant.use_xgb:

@@ -20,6 +20,9 @@ class Bundle:
         self.X = torch.from_numpy(corpus["X"]).float()
         self.rul = torch.from_numpy(corpus["rul"]).float()
         self.has_rul = torch.from_numpy(corpus["has_rul"].astype(bool))
+        if "survival_event" not in corpus:
+            raise ValueError("Processed corpus is missing survival_event; rebuild it with the current pipeline.")
+        self.survival_event = torch.from_numpy(corpus["survival_event"].astype(bool))
         self.event = torch.from_numpy(corpus["event"].astype(np.float32))
         self.fail = torch.from_numpy(corpus["fail"]).float()
         self.domain = corpus["domain"].astype(int)

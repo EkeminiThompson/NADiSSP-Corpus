@@ -3,7 +3,7 @@ import pytest
 
 from src.evaluation.diagnostics import mmd, mmd_permutation_p, sinkhorn_w1, w1_per_dim
 from src.evaluation.economic import incident_reduction, lognormal_params, run_monte_carlo, sensitivity
-from src.evaluation.metrics import auprc, best_f1_threshold, f1_at, rul_rmse, validation_rows, evaluate
+from src.evaluation.metrics import auprc, best_f1_threshold, f1_at, rul_rmse, validation_rows, validation_threshold, evaluate
 from src.evaluation.stats import paired_comparison, summarise
 
 
@@ -24,6 +24,28 @@ def test_validation_rows_exclude_hidden_target_labels(bundle):
     assert bundle.label_avail[rows].all()
     hidden_target = bundle.idx("val", domain=1, labelled=False)
     assert not np.intersect1d(rows, hidden_target).size
+
+def test_primary_threshold_is_source_only_and_target_calibration_is_secondary(bundle):
+    class Dummy:
+        def predict(self, X, dataset_ids):
+            return {"rul": np.zeros(len(X)), "fail_prob": np.linspace(0.05, 0.95, len(X))}
+
+    trained = Dummy()
+    source_rows = validation_rows(bundle, source_only=True)
+    target_rows = validation_rows(bundle, target_only=True)
+    assert len(source_rows) > 0 and len(target_rows) > 0
+    assert (bundle.domain[source_rows] == 0).all()
+    assert (bundle.domain[target_rows] == 1).all()
+
+    source_prob = trained.predict(bundle.X[source_rows], bundle.dataset[source_rows])["fail_prob"]
+    target_prob = trained.predict(bundle.X[target_rows], bundle.dataset[target_rows])["fail_prob"]
+    source_expected = best_f1_threshold(bundle.fail[source_rows].numpy(), source_prob)
+    target_expected = best_f1_threshold(bundle.fail[target_rows].numpy(), target_prob)
+
+    assert validation_threshold(trained, bundle) == pytest.approx(source_expected)
+    assert validation_threshold(trained, bundle, source_only=False, target_only=True) == pytest.approx(target_expected)
+    assert evaluate(trained, bundle, "test")["threshold"] == pytest.approx(source_expected)
+
 
 def test_validation_evaluation_scores_only_available_labels(bundle):
     class Dummy:
@@ -98,6 +120,15 @@ def test_aggregate_reports_target_domain_paired_comparisons():
                     "source": {"auprc": source, "f1": source, "rul_rmse": 20.0 - source},
                 }},
             },
+            "test_target_calibrated": {
+                "overall": {"auprc": overall - 0.01, "f1": overall - 0.01, "rul_rmse": 20.0 - overall},
+                "by_domain": {
+                    "target": {"auprc": target - 0.01, "f1": target - 0.01, "rul_rmse": 20.0 - target},
+                    "source": {"auprc": source - 0.01, "f1": source - 0.01, "rul_rmse": 20.0 - source},
+                },
+                "by_dataset": {},
+                "by_dataset_domain": {},
+            },
         }
 
     runs = {
@@ -108,6 +139,7 @@ def test_aggregate_reports_target_domain_paired_comparisons():
     comparison = result["paired"]["full_nadip_vs_source_only_transformer"]
     assert comparison["target"]["auprc"]["mean_diff"] > 0.19
     assert result["variants"]["full_nadip"]["by_dataset_domain"]["cmapss"]["target"]["auprc"]["n"] == 2
+    assert result["variants"]["full_nadip"]["target_calibrated"]["target"]["auprc"]["n"] == 2
 
 
 def test_lognormal_parameterisation_hits_mean_and_sd():
@@ -143,3 +175,35 @@ def test_incident_mapping_follows_measured_auprc():
         run_monte_carlo(ECO, auprc=None)
     s = sensitivity({**ECO, "n_runs": 3000})
     assert s["20%"]["mean"] < s["40%"]["mean"] < s["60%"]["mean"]
+
+
+def test_group_cluster_bootstrap_resamples_independent_groups():
+    from src.evaluation.metrics import cluster_bootstrap_ci
+
+    # Two groups, with deliberately unequal row counts. The bootstrap unit is the group.
+    y = np.array([0, 1, 1, 0, 0, 0])
+    p = np.array([0.1, 0.8, 0.7, 0.2, 0.3, 0.4])
+    rul = np.array([10., 20., 30., 40., 50., 60.])
+    pred = rul + 1.0
+    has = np.ones(6, dtype=bool)
+    groups = np.array(["well-a"] * 3 + ["well-b"] * 3)
+
+    a = cluster_bootstrap_ci(y, p, rul, pred, has, groups, 0.5, n_boot=100, seed=7)
+    b = cluster_bootstrap_ci(y, p, rul, pred, has, groups, 0.5, n_boot=100, seed=7)
+    assert a == b
+    assert a["n_groups"] == 2
+    assert a["n_boot"] == 100
+    assert a["method"] == "percentile_group_cluster_bootstrap"
+    assert a["rul_rmse"]["ci95_low"] == pytest.approx(1.0)
+    assert a["rul_rmse"]["ci95_high"] == pytest.approx(1.0)
+
+
+def test_evaluation_reports_group_counts_and_provenance(bundle):
+    class Dummy:
+        def predict(self, X, dataset_ids):
+            return {"rul": np.zeros(len(X)), "fail_prob": np.linspace(0.1, 0.9, len(X))}
+
+    result = evaluate(Dummy(), bundle, "test", bootstrap_reps=30)
+    assert result["overall"]["n_groups"] >= 1
+    assert result["overall"]["group_cluster_bootstrap"]["method"] == "percentile_group_cluster_bootstrap"
+    assert "by_provenance" in result

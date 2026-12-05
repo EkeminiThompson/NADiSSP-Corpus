@@ -15,14 +15,31 @@ from src.evaluation.metrics import best_f1_threshold, evaluate
 def test_drop_and_impute_ffill_and_zero_fill():
     X = np.arange(2 * 10 * 3, dtype=np.float32).reshape(2, 10, 3)
     rng = np.random.default_rng(0)
+    lost = np.random.default_rng(0).random((2, 10)) < 0.5
     out = dp.drop_and_impute(X, 0.5, "ffill", rng)
     assert np.isfinite(out).all()
-    for i in range(2):                                                    # every imputed value equals a value seen earlier/at start
+    for i in range(2):
+        last = None
         for t in range(10):
-            assert any(np.array_equal(out[i, t], X[i, s]) for s in range(10))
+            if not lost[i, t]:
+                last = X[i, t]
+                assert np.array_equal(out[i, t], X[i, t])
+            elif last is None:
+                assert np.array_equal(out[i, t], np.zeros(3))
+            else:
+                assert np.array_equal(out[i, t], last)
     assert np.array_equal(dp.drop_and_impute(X, 0.0, "ffill", rng), X)
     z = dp.drop_and_impute(X, 1.0, "zero_fill", rng)
     assert (z == 0).all()
+    z_ffill = dp.drop_and_impute(X, 1.0, "ffill", rng)
+    assert (z_ffill == 0).all()
+
+
+def test_serving_forward_fill_does_not_backfill_from_future_samples():
+    from src.serving.app import _ffill
+    raw = np.array([[np.nan, np.nan], [np.nan, np.nan], [5.0, np.nan], [np.nan, 8.0], [1e300, -1e300]], dtype=np.float64)
+    out = _ffill(raw)
+    np.testing.assert_array_equal(out, [[0.0, 0.0], [0.0, 0.0], [5.0, 0.0], [5.0, 8.0], [5.0, 8.0]])
 
 
 def test_packet_loss_curve_shape_and_baseline(full_model, bundle):
@@ -107,15 +124,26 @@ def _req(bundle, asset="A1", offline=False, nan=False):
 def test_service_health_predict_and_validation(client):
     c, bundle = client
     h = c.get("/health").json()
-    assert h["status"] == "ok" and h["window"] == bundle.T
+    assert h["status"] == "ok" and h["window"] == bundle.T and h["rul_datasets"] == ["cmapss"]
     r = c.post("/predict", json=_req(bundle, nan=True))
     assert r.status_code == 200
     j = r.json()
     assert j["source"] == "cloud" and 0 <= j["fault_probability"] <= 1 and j["alert"] in ("green", "amber", "red")
+    assert j["rul_cycles"] is None and j["rul_available"] is False
     assert j["missing_fraction"] > 0
     bad = _req(bundle); bad["window"] = bad["window"][:10]
     assert c.post("/predict", json=bad).status_code == 422
     assert c.post("/predict", json={**_req(bundle), "dataset": "nope"}).status_code == 422
+
+
+def test_service_only_reports_rul_for_cmapss(client):
+    c, bundle = client
+    n = len(CHANNELS["cmapss"])
+    w = np.random.default_rng(4).normal(100, 5, size=(bundle.T, n))
+    req = {"asset_id": "CMAPSS-1", "dataset": "cmapss", "window": w.tolist()}
+    result = c.post("/predict", json=req).json()
+    assert result["rul_available"] is True
+    assert isinstance(result["rul_cycles"], float)
 
 
 def test_service_edge_cache_fallback(client):

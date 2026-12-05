@@ -22,7 +22,7 @@ data:
   # It is therefore NOT in the default time-series corpus. Two opt-in uses (see `espset:` below and the README):
   #   * scripts/espset_experiment.py  -- separate spectral fault-classification experiment (no config change needed)
   #   * add `espset` to this list AND set espset.mode: bands -- unified model sees it as a 50-step frequency sweep
-  datasets: [cmapss, ai4i, w3]
+  datasets: [cmapss, w3]
   cmapss_subsets: [FD001, FD002, FD003, FD004]
   use_op_settings: false         # §3.3.1: 21 sensors only
   rul_cap: 130                   # Table 3.13 piecewise-linear RUL cap
@@ -33,8 +33,8 @@ data:
   iqr_k: 1.5                     # Table 3.13
   min_cell: 30                   # §3.3.3 minimum stratum size
   # Table 3.11
-  source_counts: {cmapss: 8000, ai4i: 5000, w3: 2000, espset: 4000}
-  target_counts: {cmapss: 9600, ai4i: 6000, w3: 4400, espset: 0}
+  source_counts: {cmapss: 8000, w3: 2000, espset: 4000}
+  target_counts: {cmapss: 9600, w3: 4400, espset: 0}
   split: {test: 0.20, val: 0.10} # §3.3.3 "minimum 20 percent" test; split is by unit/group, never by window
   target_label_fraction: 0.30    # §3.4.3: 70% of target labels stripped
   target_label_in_task_loss: false   # §3.10.1: L_task is on labelled *source* sequences
@@ -44,9 +44,12 @@ augmentation:                    # Tables 3.9a / 3.9b
   # Table 3.9b is the explicit matrix, so it is used here.
   matrix:
     cmapss: [humidity, dropout, corrosion, sampling]
+    # Retained as a reference mapping for the separate static AI4I corruption work;
+    # AI4I is not loaded into the temporal corpus and this row is not executed there.
     ai4i:   [humidity, dropout, sabotage, sampling]
     w3:     [humidity, dropout, wave]
     espset: []                  # frequency-domain ESPset has no time-domain stressor/target view
+  # The sabotage row in the dissertation's matrix is assigned only to static AI4I; it is not part of this temporal protocol.
   apply_prob: {humidity: 1.0, dropout: 0.8, sabotage: 1.0, corrosion: 1.0, sampling: 0.3, wave: 1.0}
   humidity:
     sigma_range: [0.05, 0.12]    # x (RH/100)
@@ -83,12 +86,28 @@ model:
   head_hidden: 64
   discriminator_layers: 3        # Table 3.15b: 3-layer MLP
   projector_layers: 3
-  pretrained_init: null          # path to a *compatible* checkpoint, or null. See README: Kinetics-400 weights
-  freeze_lower_fraction: 0.5     # only used when pretrained_init is set (§3.10.2)
+  n_dataset_domains: 4
+  pretrained_init: null          # optional shape-compatible external industrial checkpoint; Kinetics-400 is not compatible
+  freeze_lower_fraction: 0.5     # lower encoder fraction frozen during early fine-tuning after pretraining
   freeze_epochs: 5
 
 training:
   batch_size: 64                 # Table 3.18
+  stage1_industrial_pretrain:    # source-only self-supervised representation learning
+    enabled: true
+    epochs: 50
+    lr: 1.0e-3
+    temperature: 0.5
+    rows_per_epoch: 4096
+    sampling_weight: {w3: 2.0}
+    # Standard contrastive-view augmentation (required by standard_augment).
+    mask_channel_frac: 0.10
+    time_warp_gamma: 0.5
+    jitter_sigma: 0.01
+    # Hybrid masked time-series reconstruction + contrastive learning.
+    mask_ratio: 0.30
+    mask_channel_ratio: 0.10
+    reconstruction_weight: 1.0
   stage2_simclr:
     epochs: 100                  # §3.10.3
     lr: 1.0e-3
@@ -102,7 +121,8 @@ training:
     epochs: 50                   # §3.10.3
     lr_start: 3.0e-4
     lr_end: 1.0e-5
-    lambda_d_max: 1.0            # Ganin sigmoid ramp 0 -> 1 (eq. 3)
+    lambda_d_max: 1.0            # binary source/target adversarial alignment
+    lambda_heterogeneous: 0.1     # dataset-conditioned adversarial alignment across CMAPSS/3W/AI4I/ESPset
     lambda_c: 0.1
     lambda_survival: 1.0
     rul_weight: 1.0

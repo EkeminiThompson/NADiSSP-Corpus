@@ -59,6 +59,14 @@ def test_stressors_outside_the_matrix_never_applied():
             assert np.array_equal(out, window(d))
 
 
+def test_dropout_forward_fill_zero_initialises_leading_gaps():
+    from src.data.augmentation import _ffill
+    x = np.arange(10, dtype=np.float32) + 10.0
+    missing = np.array([True, True, False, True, False, False, True, False, False, False])
+    out = _ffill(x, missing)
+    np.testing.assert_array_equal(out, [0, 0, 12, 12, 14, 15, 15, 17, 18, 19])
+
+
 def test_dropout_fraction_and_forward_fill():
     cfg = CFG["augmentation"]
     a = NigerianAugmentor(cfg, 3)

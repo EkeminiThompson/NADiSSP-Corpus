@@ -10,7 +10,7 @@ import _boot  # noqa: F401
 from src.config import add_common_args, load_config, resolve_path
 from src.evaluation.diagnostics import domain_report, input_space_report, tsne_embed
 from src.evaluation.explain import ensemble_shap
-from src.evaluation.metrics import evaluate
+from src.evaluation.metrics import evaluate, validation_threshold, validation_rows
 from src.evaluation.stats import summarise
 from src.pipeline import dump, get_bundle, seeds_for
 from src.training.runner import train_variant
@@ -33,12 +33,26 @@ if __name__ == "__main__":
         print(f"=== evaluation seed {seed} ({i + 1}/{len(seeds)})")
         full = train_variant(cfg, bundle, meta, VARIANTS["full_nadip"], seed, ckpt_root=ck)
         src = train_variant(cfg, bundle, meta, VARIANTS["source_only_transformer"], seed, ckpt_root=ck)
-        full_eval = evaluate(full, bundle, "test")
-        src_eval = evaluate(src, bundle, "test")
+        full_source_threshold = validation_threshold(full, bundle, source_only=True)
+        src_source_threshold = validation_threshold(src, bundle, source_only=True)
+        full_target_threshold = validation_threshold(full, bundle, source_only=False, target_only=True)
+        src_target_threshold = validation_threshold(src, bundle, source_only=False, target_only=True)
+        full_eval = evaluate(full, bundle, "test", threshold=full_source_threshold)
+        src_eval = evaluate(src, bundle, "test", threshold=src_source_threshold)
+        full_target_cal = evaluate(full, bundle, "test", threshold=full_target_threshold)
+        src_target_cal = evaluate(src, bundle, "test", threshold=src_target_threshold)
         shift = domain_report(src, full, bundle, cfg, seed=seed, tsne=(i == 0))
         per_seed[str(seed)] = {
             "full_nadip": full_eval,
             "source_only_transformer": src_eval,
+            "full_nadip_target_calibrated": full_target_cal,
+            "source_only_transformer_target_calibrated": src_target_cal,
+            "thresholds": {
+                "full_source_only": full_source_threshold,
+                "full_target_calibrated": full_target_threshold,
+                "source_only_transformer_source_only": src_source_threshold,
+                "source_only_transformer_target_calibrated": src_target_threshold,
+            },
             "embedding_shift": shift,
             "stage_history": {k: (h[-1] if h else None) for k, h in full.history.items()},
         }
@@ -87,6 +101,15 @@ if __name__ == "__main__":
             "n_seeds": len(seeds),
             "full_nadip": model_summary("full_nadip"),
             "source_only_transformer": model_summary("source_only_transformer"),
+            "full_nadip_target_calibrated": model_summary("full_nadip_target_calibrated"),
+            "source_only_transformer_target_calibrated": model_summary("source_only_transformer_target_calibrated"),
+            "threshold_protocol": {
+                "primary": "source-validation-only",
+                "secondary": "target-validation-only using retained target labels",
+                "target_label_fraction": float(cfg["data"].get("target_label_fraction", 0.0)),
+                "n_source_validation_labels": int(len(validation_rows(bundle, source_only=True))),
+                "n_target_validation_labels": int(len(validation_rows(bundle, target_only=True))),
+            },
             "embedding_shift": embedding_summary,
         },
         # Preserve first-seed fields for older downstream readers; use summary for thesis tables.

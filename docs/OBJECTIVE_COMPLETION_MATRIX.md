@@ -5,7 +5,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 ## Scope and interpretation rules
 
 - The Nigerian target domain is a **simulated benchmark-derived domain** produced by configured perturbations. It is not live Nigerian operational telemetry.
-- CMAPSS is the current valid run-to-failure RUL source. AI4I is a tabular snapshot grouped into marked pseudo-sequences for classification; tool-wear values and machine-failure labels are not converted into RUL. 3W and ESPset are event/fault-classification datasets.
+- CMAPSS is the temporal corpus's valid run-to-failure RUL source; 3W provides event classification. AI4I is a static tabular product-instance benchmark evaluated separately with XGBoost, not pseudo-sequences or a NADiP adaptation domain. ESPset is a separate frequency-domain fault-classification experiment.
 - ESPset is frequency-domain vibration spectra. It is evaluated separately for fault classification. It is not given a fabricated time axis, time-domain stressors, or RUL labels.
 - Kinetics-400 initialisation is not claimed unless a compatible checkpoint is actually supplied and the load report confirms compatible tensors.
 - Economic outputs are scenario projections using explicit assumptions, not operator-calibrated financial forecasts.
@@ -18,7 +18,8 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 | Evidence | Implementation / output | Completion condition |
 |---|---|---|
 | Input-space shift by dataset | src/evaluation/diagnostics.py::input_space_report; results/evaluation.json | Report MMD, Sinkhorn W1 and per-channel W1 for each dataset; record sample counts |
-| Shift by channel and stressor | Persisted corpus.npz["flags"]; controlled single-stressor counterfactuals; observed co-occurrence counts | Each stressor effect is isolated by applying it alone to the same clean source windows; mixed-target co-occurrence is reported separately |
+| External static benchmark | src/ai4i_experiment.py; results/ai4i_tabular.json | Report AI4I classification separately; do not combine it with temporal domain-shift or RUL claims |
+| Shift by channel and stressor | Persisted corpus.npz["flags"]; controlled single-stressor counterfactuals; observed co-occurrence counts | Each of the five configured temporal stressors is isolated by applying it alone to the same clean source windows; mixed-target co-occurrence is reported separately. The AI4I-only sabotage stressor is excluded until a separate static-row protocol is specified |
 | Representation shift before/after adaptation | domain_report; embedding_shift in results/evaluation.json | Compare source-only and adapted embeddings on the same held-out rows; report MMD/W1 reductions and a fresh domain-classifier score |
 | Reproducibility | Configuration fingerprint, fixed seeds, corpus metadata | Preserve exact config, seed list and corpus metadata with outputs |
 
@@ -43,7 +44,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 
 | Evidence | Implementation / output | Completion condition |
 |---|---|---|
-| Fault prediction | AUPRC, F1 and threshold selected using only available validation labels | Report target-domain and per-dataset results, with seed-level uncertainty |
+| Fault prediction | AUPRC; primary F1 threshold selected on source validation only; secondary target-only threshold uses the retained 30% target-validation labels | Report both threshold protocols separately, with target-domain/per-dataset results and seed-level uncertainty |
 | RUL prediction | RUL RMSE using has_rul masks | State valid RUL sample count; current valid RUL evidence is CMAPSS-only |
 | Statistical comparisons | Paired comparisons across matched seeds | Compare NADiP with source-only and ablations on target test metrics; report CIs, p-values and effect sizes cautiously |
 | Explainability | TreeSHAP output in results/evaluation.json | Interpret feature and embedding contributions without claiming deep-model SHAP if not implemented |
@@ -70,14 +71,15 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 Run from the repository root with the project virtual environment active:
 
 1. Verify raw-data inventory and checksums; do not add raw datasets or credentials to Git.
-2. python scripts/prepare_corpus.py
-3. python scripts/run_ablation.py --seeds 10
-4. python scripts/evaluate.py — evaluates all configured seeds unless --seed is supplied.
-5. python scripts/run_economics.py
-6. python scripts/deployment_sim.py
-7. python scripts/espset_experiment.py — separate pump-level LOPO spectral experiment.
-8. python scripts/make_figures.py
-9. python -m pytest -q
+2. Build a candidate without overwriting the existing corpus: python scripts/prepare_corpus.py --set paths.processed_dir=data/processed_candidate_v2.
+3. Audit it: python scripts/audit_corpus.py --processed-dir data/processed_candidate_v2. Resolve every ERROR before training.
+4. Run the separate static-tabular AI4I benchmark when its CSV is present: python scripts/ai4i_experiment.py.
+5. Run temporal ablations against the candidate corpus: python scripts/run_ablation.py --seeds 10 --set paths.processed_dir=data/processed_candidate_v2.
+6. Run final evaluation against the same corpus: python scripts/evaluate.py --set paths.processed_dir=data/processed_candidate_v2.
+7. Run economic scenarios and deployment simulations from the newly generated results.
+8. Run the separate pump-level LOPO ESPset spectral experiment when ESPset is present: python scripts/espset_experiment.py.
+9. Regenerate figures from the new result artifacts: python scripts/make_figures.py.
+10. Run python -m pytest -q. Smoke-config metrics must never be reported as dissertation results.
 
 configs/smoke.yaml is for plumbing checks only; its metrics must never be reported as dissertation results.
 

@@ -9,8 +9,8 @@ data:
   stride: 5
   min_cell: 4
   w3_half_width: 60
-  source_counts: {cmapss: 240, ai4i: 120, w3: 90, espset: 120}
-  target_counts: {cmapss: 288, ai4i: 144, w3: 132, espset: 120}
+  source_counts: {cmapss: 240, w3: 90, espset: 120}
+  target_counts: {cmapss: 288, w3: 132, espset: 120}
 
 model:
   d_model: 32
@@ -21,6 +21,7 @@ model:
 
 training:
   batch_size: 32
+  stage1_industrial_pretrain: {enabled: false}
   stage2_simclr: {epochs: 2}
   stage3_joint: {epochs: 3, early_stop_patience: 3}
   stage4_weibull: {epochs: 3}
