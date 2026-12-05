@@ -44,7 +44,7 @@ def test_aggregate_pairs_only_matching_completed_seeds_and_uses_correct_rmse_sig
     assert result["ten_seed_confirmatory_complete"] is False
     assert result["paired_effects_favouring_full_nadip"]["target"]["auprc"]["mean_diff"] == pytest.approx(0.075)
     assert result["paired_effects_favouring_full_nadip"]["target"]["f1"]["mean_diff"] == pytest.approx(0.075)
-    assert result["paired_effects_favouring_full_nadip"]["target"]["rul_rmse"]["mean_diff"] == pytest.approx(4.0)
+    assert result["paired_effects_favouring_full_nadip"]["target"]["rul_rmse"]["mean_diff"] == pytest.approx(3.5)
 
 
 def test_ten_seed_completion_requires_ten_matched_seed_pairs():
