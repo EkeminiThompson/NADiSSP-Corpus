@@ -229,6 +229,7 @@ def simulate_outage(trained, bundle: Bundle, hours: float, cfg: Dict, seed: int 
         "outage_hours": hours,
         "drift_strength_std": float(strength),
         "adaptation_buffer_rows": int(len(sel)),
+        "buffer_rows": int(len(sel)),  # backward-compatible alias used by deployment audit/tests
         "adaptation_groups": int(len(adapt_groups)),
         "selection_groups": int(len(select_groups)),
         "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
