@@ -31,7 +31,7 @@ def main():
     add_common_args(ap)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--repeats", type=int, default=50)
-    ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--threads", type=int, default=1, help="PyTorch CPU threads; XGBoost uses the saved estimator configuration")
     a = ap.parse_args()
     cfg = load_config(a.config, a.overrides)
     out = {
