@@ -25,9 +25,9 @@ The quarter-outage scenario illustrates the variability:
 
 | Seed | Clean validation AUPRC | Reconnection validation AUPRC | Best selected validation AUPRC | Selected epoch | Selected test AUPRC | Clean test AUPRC |
 |---|---:|---:|---:|---:|---:|---:|
-| 42 | 0.81852 | 0.77449 | 0.77639 | 3 | 0.47084 | 0.53328 |
-| 43 | 0.57549 | 0.49485 | 0.54524 | 2 | 0.41010 | 0.37359 |
-| 44 | 0.63065 | 0.59561 | 0.72447 | 10 | 0.39037 | 0.40082 |
+| 42 | 0.81852 | 0.77449 | 0.77667 | 4 | 0.47155 | 0.53328 |
+| 43 | 0.57549 | 0.49485 | 0.54524 | 2 | 0.40849 | 0.37359 |
+| 44 | 0.63065 | 0.59561 | 0.72495 | 10 | 0.39022 | 0.40082 |
 
 Seed 42 and seed 43 did not meet the defined validation recovery tolerance within the adaptation schedule; seed 44 met it at epoch 2. The selected checkpoint is chosen on the disjoint validation groups, not on test AUPRC. The mixed test results do not support a claim of reliable recovery across all seeds.
 
@@ -49,6 +49,6 @@ Seed 42 and seed 43 did not meet the defined validation recovery tolerance withi
 4. The ONNX timing is neural-only and excludes API/network overhead.
 5. No INT8 accuracy/latency result is claimed here.
 6. The outage procedure uses labelled target-validation data and only updates the neural component; its feasibility depends on availability and governance of labelled feedback.
-7. The exact raw `deployment.json` remains a local experiment output and is not reproduced by this summary. Preserve that original artifact and its checksum alongside the local configuration/checkpoint provenance before final archival.
+7. The corrected raw artifact is `results/objective4_deployment_corrected_20261205/deployment.json`. It remains a local experiment output and is not reproduced by this summary. Preserve that original artifact and its checksum alongside the local configuration/checkpoint provenance before final archival.
 
 The results support a bounded software/deployment robustness demonstration, not production readiness or external ecological validity.
