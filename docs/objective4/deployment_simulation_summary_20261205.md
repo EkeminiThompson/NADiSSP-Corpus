@@ -17,6 +17,8 @@ Packet loss was evaluated using the full loaded prediction path (Transformer/Wei
 
 These results show a modest degradation under the tested simulated packet-loss/imputation conditions. They do not establish performance under real telemetry outages.
 
+The higher-loss condition uses `window_backfill_ffill`: missing leading positions are filled from the first observed sample in the completed window, then later gaps are forward-filled. This is not a persistent cache from a prior window and is not the same as the serving API's cached-prediction fallback.
+
 ## Outage and reconnection
 
 Outage recovery is **supervised buffered adaptation**, not unsupervised or inference-only recovery. It fine-tunes an in-memory Transformer/Weibull model using labelled target-validation adaptation groups and EWC; disjoint target-validation groups select the checkpoint. Held-out test labels are not used for epoch selection. The XGBoost stage is not updated online.
