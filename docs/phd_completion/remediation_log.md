@@ -1,6 +1,6 @@
 # Remediation Log — Comprehensive PhD Completion Audit
 
-**Branch**: research/comprehensive-phd-completion-audit  
+**Assessed source branch**: `research/comprehensive-phd-completion-audit` (merged into `main` through PR #8).  
 **Date**: 2026-12-05 (updated)
 
 ## Safe fixes completed
@@ -42,6 +42,8 @@ The following existing PRs have been merged into `main` using merge commits (no 
 | #7 | Objectives 2–3 methodology and held-out evaluation audit | `de504fa4ce82a2078825a274f36a3f58fd43b341` |
 | #5 | Objective 4 inference-only benchmark, deployment and economic evidence | `ed14160a5fc4ec82d4024043c67f0e6d59a6ba61` |
 | #6 | Objective 1 domain-shift evidence and target-parent integrity | `3f3abd6c831eb9d32743c961cdacf69e43d075bd` |
+| #8 | Comprehensive PhD completion audit and remediation checks | `6db45ecb195b3387893ad7c4afe266421ecbdb6e` |
+| #9 | Final consistency corrections across objective documentation | `8529da3cb233630f6ee635186593d37960cb6f1d` |
 
 All six PRs listed above, including PR #8 (comprehensive completion audit), were merged with GitHub merge commits. PR #8 merged on 2026-12-05; there are no outstanding PRs from this integration sequence.
 
