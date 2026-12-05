@@ -287,7 +287,7 @@ def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t
 
 # ---------------------------------------------------------------------------- stage 3
 def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dict, variant: Variant,
-                 rows_s: np.ndarray, rows_t: np.ndarray, rows_val: np.ndarray, seed: int) -> List[Dict]:
+                 rows_s: np.ndarray, rows_t: np.ndarray, rows_val: np.ndarray, seed: int, log=print) -> List[Dict]:
     c, tr = cfg["training"]["stage3_joint"], cfg["training"]
     rng = np.random.default_rng(seed + 1)
     main_p, disc_p = model.param_groups()
@@ -303,6 +303,7 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
         or bool(cfg["training"].get("stage1_industrial_pretrain", {}).get("enabled", False))
     )
     for ep in range(c["epochs"]):
+        epoch_started = time.time()
         lr = c["lr_end"] + 0.5 * (c["lr_start"] - c["lr_end"]) * (1 + math.cos(math.pi * ep / max(c["epochs"] - 1, 1)))
         for o in (opt, opt_d):
             for g in o.param_groups:
@@ -362,7 +363,12 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
             agg["disc_acc"] += acc
         rec = {"epoch": ep + 1, "lr": lr, "grl_lambda": lam if nb else 0.0, **{k: v / max(nb, 1) for k, v in agg.items()}}
         rec["val_source"] = _eval_source_val(model, bundle, rows_val, variant.use_weibull)
+        rec["epoch_seconds"] = float(time.time() - epoch_started)
         hist.append(rec)
+        log(f"[stage3] epoch {ep + 1}/{int(c['epochs'])} task_cls={rec['task_cls']:.5f} "
+            f"task_rul={rec['task_rul']:.5f} domain={rec['domain']:.5f} "
+            f"heterogeneous={rec['dataset_domain']:.5f} val_source={rec['val_source']:.5f} "
+            f"batches={nb} time={rec['epoch_seconds']:.1f}s")
         v = rec["val_source"]
         if not math.isnan(v):
             if v < best - 1e-6:
