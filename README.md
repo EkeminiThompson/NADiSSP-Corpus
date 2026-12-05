@@ -77,16 +77,7 @@ Difference conventions: AUPRC and F1 are full NADIP minus source-only; RUL RMSE 
 
 Machine-readable report: `results/paired_group_bootstrap_20261205/paired_group_bootstrap.json`.
 
-Reproduce with:
-
-    python scripts/paired_group_bootstrap.py \
-      --config configs/mac_cpu_experiment.yaml \
-      --seeds 42 43 44 \
-      --bootstrap-reps 2000 \
-      --output-dir results/paired_group_bootstrap_20261205 \
-      --set paths.processed_dir=data/processed_candidate_v5 \
-      --set paths.results_dir=results/nadip_mac_cpu_multiseed \
-      --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
+Machine-readable report: `results/paired_group_bootstrap_20261205/paired_group_bootstrap.json`. The analysis script used for this run (`scripts/paired_group_bootstrap.py`) is currently present in the local working tree but is not yet tracked on this branch; commit the script and its regression tests before treating the command as reproducible from a clean repository checkout.
 
 ---
 
