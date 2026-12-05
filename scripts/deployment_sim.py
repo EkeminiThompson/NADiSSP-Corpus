@@ -9,12 +9,12 @@ Usage:
     python scripts/deployment_sim.py \\
         --config configs/mac_cpu_experiment.yaml \\
         --seeds 42 43 44 \\
+        --output-dir results/objective4_deployment_20261205 \\
         --set paths.processed_dir=data/processed_candidate_v5 \\
         --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed \\
         --set paths.results_dir=results/nadip_mac_cpu_multiseed
 
-Writes <results_dir>/deployment.json. Does not overwrite existing evaluation
-artifacts other than that file, and never touches results_pump_only/.
+Writes <output-dir>/deployment.json (or <results_dir>/deployment.json when omitted). Refuses to overwrite an existing output unless `--overwrite-output` is passed. Never touches results_pump_only/.
 """
 import argparse
 import json
