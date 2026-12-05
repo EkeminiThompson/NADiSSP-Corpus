@@ -37,6 +37,7 @@ python scripts/benchmark_cpu_deployment.py \
   --seed 42 \
   --repeats 50 \
   --threads 1 \
+  --output-dir results/objective4_cpu_benchmark_20261205 \
   --set paths.processed_dir=data/processed_candidate_v5 \
   --set paths.results_dir=results/nadip_mac_cpu_multiseed \
   --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
@@ -61,6 +62,7 @@ Script: `scripts/deployment_sim.py`
 python scripts/deployment_sim.py \
   --config configs/mac_cpu_experiment.yaml \
   --seeds 42 43 44 \
+  --output-dir results/objective4_deployment_20261205 \
   --set paths.processed_dir=data/processed_candidate_v5 \
   --set paths.results_dir=results/nadip_mac_cpu_multiseed \
   --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
