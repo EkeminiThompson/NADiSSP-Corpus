@@ -51,7 +51,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 | Computational performance | Training time, ONNX parity, host latency | Report hardware, software versions, mean and p95; do not transfer host latency to Jetson/Raspberry Pi |
 | Economic scenario | scripts/run_economics.py; results/economics_summary.json | Use measured target AUPRC, propagate its seed uncertainty, disclose efficacy and cost assumptions |
 
-**Recorded:** the reduced CPU-profile ten-seed paired comparison is documented in `docs/TEN_SEED_CPU_PILOT_20261205.md`. **Still required:** run the dissertation-scale configuration; archive raw aggregate and per-seed records with exact code/checkpoint provenance; complete component ablations; reconcile all dissertation tables against saved outputs; and complete measured computational results. Economic outputs must be presented as sensitivity/scenario analysis unless primary operator cost data are available.
+**Recorded:** the reduced CPU-profile ten-seed paired comparison is documented in `docs/TEN_SEED_CPU_PILOT_20261205.md`. A host-only batch-one PyTorch-plus-XGBoost CPU inference benchmark was also measured on macOS (mean 11.735 ms, p95 12.779 ms, 85.22 sequences/s, peak process RSS 433.29 MB); see `docs/objective4/deployment_evaluation_report.md`. **Still required:** run the dissertation-scale configuration; archive raw aggregate/per-seed and benchmark JSON files with checksums and exact code/checkpoint provenance; complete component ablations; reconcile all dissertation tables against saved outputs; and assess deployment on the intended edge hardware. Economic outputs must be presented as sensitivity/scenario analysis unless primary operator cost data are available.
 
 ## Objective 4 — Robustness and generalisability
 
@@ -62,7 +62,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 | Packet loss | scripts/deployment_sim.py; target-only test rows | Report forward-fill and zero-fill imputation explicitly; do not label zero-fill as an edge cache |
 | Connectivity outage and recovery | simulate_outage; retained target validation labels only | Report drift assumptions, buffer size, recovery curve and limitations |
 | Serving behaviour | FastAPI service tests and ONNX parity | Demonstrate service validation and cached-prediction fallback separately from sensor-imputation tests |
-| Deployment latency | ONNX benchmark | Report only the hardware actually measured |
+| Deployment latency | `scripts/benchmark_cpu_deployment.py`; `docs/objective4/deployment_evaluation_report.md` | Host Mac CPU inference measured: mean 11.735 ms, p95 12.779 ms, 85.22 sequences/s, peak RSS 433.29 MB. Target-edge hardware, ONNX/INT8, and full API/network latency remain unmeasured |
 | Cross-asset generalisability | Group-wise held-out units/wells within each dataset | Describe this as within-dataset unseen-group evaluation; do not claim leave-one-dataset-out transfer unless that experiment is run |
 | Nigerian ecological validity | Public benchmarks plus documented perturbations | Explicitly state that live Nigerian facility validation remains future work without approved local telemetry |
 
