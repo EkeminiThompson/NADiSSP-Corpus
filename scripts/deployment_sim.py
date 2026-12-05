@@ -25,13 +25,7 @@ from src.config import add_common_args, load_config, resolve_path
 from src.evaluation import deployment as dp
 from src.evaluation.metrics import best_f1_threshold
 from src.pipeline import dump, get_bundle
-from src.evaluation.cpu_benchmark import load_nadip_for_inference
-from src.training.runner import Trained
-from src.training.variants import VARIANTS
-
-
-def _wrap(model, seed: int) -> Trained:
-    return Trained(variant=VARIANTS["full_nadip"], seed=seed, model=model)
+from src.evaluation.cpu_benchmark import load_trained_for_inference
 
 
 def _source_val_threshold(trained, bundle) -> float:
@@ -63,11 +57,10 @@ def main():
     per_seed = []
     for seed in seeds:
         try:
-            model = load_nadip_for_inference(cfg, bundle, meta, seed)
+            trained = load_trained_for_inference(cfg, bundle, meta, seed)
         except FileNotFoundError as e:
             print(json.dumps({"seed": seed, "blocker": str(e), "measured": False}))
             sys.exit(2)
-        trained = _wrap(model, seed)
         thr = _source_val_threshold(trained, bundle)
         rec = {
             "seed": seed,
