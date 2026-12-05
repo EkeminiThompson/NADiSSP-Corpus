@@ -128,3 +128,16 @@ def test_load_trained_inference_includes_xgboost_artifact(tmp_path):
     trained = load_trained_for_inference(cfg, B(), meta, seed=42)
     assert trained.variant.name == "full_nadip"
     assert trained.xgb["weight"] == 0.5
+
+def test_edge_cache_imputation_backfills_leading_and_forward_fills():
+    import numpy as np
+    from src.evaluation.deployment import drop_and_impute
+
+    class FixedRng:
+        def random(self, shape):
+            assert shape == (1, 4)
+            return np.array([[0.1, 0.1, 0.9, 0.1]])
+
+    x = np.arange(4, dtype=np.float32).reshape(1, 4, 1)
+    got = drop_and_impute(x, 0.5, "edge_cache", FixedRng())
+    assert np.array_equal(got[:, :, 0], np.array([[2.0, 2.0, 2.0, 2.0]]))
