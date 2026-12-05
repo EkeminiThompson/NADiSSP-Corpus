@@ -1,0 +1,111 @@
+{
+  "experiment": "AI4I 2020 independent static-tabular classification",
+  "protocol": "stratified 70/10/20 product-instance split; validation-selected F1 threshold; test bootstrap",
+  "seed": 46,
+  "data": {
+    "n_rows": 10000,
+    "n_features": 8,
+    "feature_names": [
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]",
+      "Type_L",
+      "Type_M",
+      "Type_H"
+    ],
+    "n_failures": 339,
+    "failure_prevalence": 0.0339,
+    "unique_udi": 10000,
+    "unique_product_id": 10000,
+    "predictor_policy": "numeric process measurements plus one-hot Type; excludes UDI, Product ID, and failure-mode columns",
+    "input_axis": "static_tabular_instance",
+    "has_rul": false,
+    "split_counts": {
+      "train": 7000,
+      "val": 1000,
+      "test": 2000
+    },
+    "split_failure_counts": {
+      "train": 237,
+      "val": 34,
+      "test": 68
+    }
+  },
+  "model": {
+    "family": "XGBoost classifier",
+    "best_iteration": 420,
+    "scale_pos_weight": 28.535864978902953,
+    "feature_importance": [
+      {
+        "feature": "Rotational speed [rpm]",
+        "importance": 0.23463492095470428
+      },
+      {
+        "feature": "Torque [Nm]",
+        "importance": 0.22844386100769043
+      },
+      {
+        "feature": "Tool wear [min]",
+        "importance": 0.21441158652305603
+      },
+      {
+        "feature": "Air temperature [K]",
+        "importance": 0.11388923227787018
+      },
+      {
+        "feature": "Process temperature [K]",
+        "importance": 0.07433921843767166
+      },
+      {
+        "feature": "Type_M",
+        "importance": 0.05246303975582123
+      },
+      {
+        "feature": "Type_H",
+        "importance": 0.043524064123630524
+      },
+      {
+        "feature": "Type_L",
+        "importance": 0.038294143974781036
+      }
+    ]
+  },
+  "threshold_from_validation": 0.7375295758247375,
+  "test": {
+    "n_test": 2000,
+    "n_test_failures": 68,
+    "fail_prevalence": 0.034,
+    "auprc": 0.8419911051597004,
+    "roc_auc": 0.9905005480453051,
+    "f1": 0.8082191780821918,
+    "precision": 0.7564102564102564,
+    "recall": 0.8676470588235294,
+    "confusion_matrix_tn_fp_fn_tp": [
+      1913,
+      19,
+      9,
+      59
+    ],
+    "bootstrap_ci": {
+      "auprc_percentile_95": [
+        0.7565883180451055,
+        0.9177961893216396
+      ],
+      "f1_percentile_95": [
+        0.7310125889436234,
+        0.8760677152759263
+      ],
+      "requested_resamples": 1000,
+      "valid_resamples": 1000,
+      "unit": "individual held-out product instances"
+    }
+  },
+  "interpretation": [
+    "AI4I rows are static product-instance snapshots, not temporal sensor sequences.",
+    "This experiment is an external tabular classification benchmark, not a NADiP time-series adaptation result.",
+    "AI4I supplies no RUL target; no RUL metric is reported.",
+    "Bootstrap intervals quantify test-instance sampling uncertainty conditional on this split and fitted model."
+  ]
+}

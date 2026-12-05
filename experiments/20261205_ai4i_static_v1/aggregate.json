@@ -1,0 +1,78 @@
+{
+  "data_source": {
+    "note": "third-party mirror; UCI was unreachable, so bytes are not verified against the publisher (10000 rows, 339 failures match)",
+    "repository": "https://github.com/lingchenlijing/AI4I-2020-Predictive-Maintenance-Dataset",
+    "sha256": "59db4f1d9c34c58136d89e5a006ec190dcea19e9dbea74f6b3b0c6f22a44d183"
+  },
+  "environment": {
+    "cpu_count": 2,
+    "cuda": false,
+    "gpu": null,
+    "machine": "x86_64",
+    "numpy": "2.5.5",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1",
+    "torch": "2.15.0+cu132",
+    "xgboost": "3.4.1"
+  },
+  "experiment": "AI4I static tabular XGBoost (separate from temporal NADiP; no RUL, no ablations applicable)",
+  "failure_prevalence": 0.0339,
+  "git": {
+    "commit": "155d04c0ced864348ce5861ac871441dfa88470c",
+    "dirty": false
+  },
+  "metrics": {
+    "auprc": {
+      "ci95_high": 0.7861978643908935,
+      "ci95_low": 0.6657998326759403,
+      "mean": 0.7259988485334169,
+      "n": 10,
+      "sd": 0.08415242147665121
+    },
+    "f1": {
+      "ci95_high": 0.7427781967804115,
+      "ci95_low": 0.6468921321280838,
+      "mean": 0.6948351644542476,
+      "n": 10,
+      "sd": 0.06701973787631234
+    },
+    "precision": {
+      "ci95_high": 0.8043199811450874,
+      "ci95_low": 0.668347792095543,
+      "mean": 0.7363338866203152,
+      "n": 10,
+      "sd": 0.09503800684292289
+    },
+    "recall": {
+      "ci95_high": 0.7289151602281707,
+      "ci95_low": 0.6034377809482998,
+      "mean": 0.6661764705882353,
+      "n": 10,
+      "sd": 0.08770264062077594
+    },
+    "roc_auc": {
+      "ci95_high": 0.9780572159078782,
+      "ci95_low": 0.9626039398587762,
+      "mean": 0.9703305778833272,
+      "n": 10,
+      "sd": 0.010801095173697628
+    }
+  },
+  "missing_values_in_predictors": 0,
+  "n_rows": 10000,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "variation": "each seed draws a new stratified 70/10/20 split and model"
+}

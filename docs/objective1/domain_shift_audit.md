@@ -1,3 +1,5 @@
+> **Superseded (5 December 2026):** numbers below come from earlier 3-seed or pilot runs. Current evidence: [EVIDENCE_20261205.md](../EVIDENCE_20261205.md).
+
 # Objective 1 Technical Audit — Quantification of Domain Shifts
 
 **Repository**: EkeminiThompson/NADiSSP-Corpus  

@@ -1,0 +1,56 @@
+{
+  "batch_size": 64,
+  "device": "cpu",
+  "environment": {
+    "cpu_count": 2,
+    "cuda": false,
+    "gpu": null,
+    "machine": "x86_64",
+    "numpy": "2.5.5",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1",
+    "torch": "2.15.0+cu132",
+    "xgboost": "3.4.1"
+  },
+  "git": {
+    "commit": "dd4e1ba75dc328c964f8cf0fe729e2f39e32eed7",
+    "dirty": false
+  },
+  "hours_full_variant_set_one_seed": 114.0964267110383,
+  "hours_full_variant_set_ten_seeds": 1140.964267110383,
+  "hours_headline_pair_ten_seeds": 150.08238210377317,
+  "hours_per_run": {
+    "full_nadip": 13.36454757468568,
+    "grl_only": 6.197289142205759,
+    "grl_weibull": 6.197289142205759,
+    "no_3w_espset": 12.029892564923674,
+    "no_grl": 13.36454757468568,
+    "no_pretrain": 10.454639703863197,
+    "no_simclr": 6.197289142205759,
+    "no_weibull": 13.36454757468568,
+    "no_xgb": 13.36454757468568,
+    "simclr_only": 13.36454757468568,
+    "source_only_transformer": 1.6436906356916383,
+    "source_pretrained_transformer": 4.5535985065141205
+  },
+  "kind": "planning_estimate_not_a_result",
+  "parameters": 5499570,
+  "sample_passes_per_run": {
+    "full_nadip": 2821800,
+    "grl_only": 1308500,
+    "grl_weibull": 1308500,
+    "no_3w_espset": 2540000,
+    "no_grl": 2821800,
+    "no_pretrain": 2207400,
+    "no_simclr": 1308500,
+    "no_weibull": 2821800,
+    "no_xgb": 2821800,
+    "simclr_only": 2821800,
+    "source_only_transformer": 347050,
+    "source_pretrained_transformer": 961450
+  },
+  "seconds_per_training_sample_pass": 0.017050241430600483,
+  "torch_threads": 2
+}

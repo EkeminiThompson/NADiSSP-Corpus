@@ -18,6 +18,9 @@
 | Economics | Table 4.9b totals vs Table 4.9a parameters | Table 4.9a simulated as written (lognormal downtime cost, Poisson incidents drawn per year, 5% discount, 5-year horizon). 4.9b totals are not reproduced; see below | `economics.*` |
 | Incident SD | "4.7 +/- 1.2" | Poisson SD is about 2.2 for the same mean; the simulation uses Poisson | `economics.*` |
 | Device latency | Table 4.10 | Measured on the host only; device rows are projections | n/a |
+| 3W as "primary real-facility target domain" | earlier draft text | Not what the code does: 3W is split into source windows and their simulated perturbations; the target domain is simulated for every dataset | `src/data/corpus.py` |
+| Domain adaptation drives transfer | §4 / abstract draft | Not supported by the reduced-scale ablation (docs/EVIDENCE_20261205.md) | n/a |
+| 3W window scale | 50-sample windows | Almost constant after global normalisation; open issue | `data.window` |
 
 ### Table 4.9a vs 4.9b
 

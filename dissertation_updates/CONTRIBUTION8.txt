@@ -1,4 +1,10 @@
-SECTION 5.5 – NEW CONTRIBUTION 8
+SECTION 5.5, CONTRIBUTION 8 (replacement)
 
-8. Empirical demonstration of successful transfer to a real industrial facility dataset.  
-This study provides the first published multi-asset domain-adaptation results for predictive maintenance that explicitly include genuine oil-well event data from the Petrobras 3W Dataset 2.0.0. By treating 3W as the primary real-facility target domain (rather than merely another benchmark), the work supplies concrete evidence that a hybrid architecture trained on international controlled datasets and physics-informed Nigerian augmentations can generalise to real offshore production environments. This strengthens the ecological validity of the reported performance claims and offers a reproducible template for future studies that seek to bridge the gap between laboratory benchmarks and operational oil-and-gas assets.
+8. A reproducible, component-isolating evaluation protocol for transfer learning in predictive maintenance:
+group-disjoint splits, source-validation thresholds, matched seeds, single-factor ablations and separate
+training-seed and test-asset uncertainty, applied to C-MAPSS and Petrobras 3W with a simulated target domain.
+At reduced scale it shows which components contribute (Weibull head, pretraining, XGBoost) and which do not yet
+show a benefit (adversarial and contrastive adaptation).
+
+The earlier claim of demonstrated transfer to a real industrial facility is withdrawn: no experiment used a real
+facility as a held-out target domain, and no "first published" claim has been checked against the literature.

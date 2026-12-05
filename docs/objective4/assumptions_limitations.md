@@ -1,3 +1,5 @@
+> **Superseded (5 December 2026):** numbers below come from earlier 3-seed or pilot runs. Current evidence: [EVIDENCE_20261205.md](../EVIDENCE_20261205.md).
+
 # Explicit Assumptions, Limitations and Recommendations (updated)
 
 **Updated**: 2026-12-05 after Objective 3 held-out evaluation (seeds 42–44).

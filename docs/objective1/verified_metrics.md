@@ -1,3 +1,5 @@
+> **Superseded (5 December 2026):** numbers below come from earlier 3-seed or pilot runs. Current evidence: [EVIDENCE_20261205.md](../EVIDENCE_20261205.md).
+
 # Verified Domain-Shift Metrics and Thesis-Ready Tables
 
 **Source of numbers**: completed Objective 3 Mac CPU evaluation (seeds 42, 43, 44) plus code inspection.  

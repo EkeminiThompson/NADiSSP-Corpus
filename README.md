@@ -8,135 +8,42 @@ Research code and reproducible experiments for the dissertation:
 
 This repository implements a transfer-learning and domain-adaptation pipeline for heterogeneous industrial time-series data, alongside separate experiments for datasets with different modalities.
 
-**Research status: 5 December 2026.** Corpus integrity work, Objective 1 diagnostics, a three-seed exploratory comparison, and a completed ten-seed paired evaluation under the reduced Mac CPU profile are recorded. The ten-seed result is promising pilot evidence, not the full dissertation-scale experiment. Component ablations, complete deployment evidence, external Nigerian field validation, and final provenance archival remain outstanding. Software implementation is not, by itself, evidence that every research objective is empirically complete.
+**Research status: 5 December 2026.** A matched 10-seed component ablation (140 runs) and Objective 1 diagnostics are
+complete at **reduced scale**. The dissertation-scale experiment has **not** been run (no GPU), there is no Nigerian
+field validation, and edge hardware is unmeasured. A passing test suite is not evidence that a research objective is met.
 
 ---
 
-## 1. Evidence recorded to date
+## 1. Current evidence (reduced scale)
 
-### Corpus and integrity
+Full record: [docs/EVIDENCE_20261205.md](docs/EVIDENCE_20261205.md). Tables and figures:
+[experiments/20261205_reduced_report_v1](experiments/20261205_reduced_report_v1/tables.md).
 
-- Candidate corpus: **24,000 windows** — 10,000 source and 14,000 target.
-- Window length: **50 steps**; unified input schema: **41 slots**.
-- Verified processed-corpus content fingerprint for the 24,000-window ten-seed pilot: **b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d**. Configuration/run fingerprints are separate identifiers and must not be substituted for the corpus fingerprint.
-- Target-parent audit covered all 14,000 target rows and identified 7,351 unique source-parent rows. Parent-index range and dataset/group/split consistency checks passed.
-- Augmented target windows are repeated views of source-parent observations, not additional independent assets. Parent reuse must be accounted for in analysis.
-
-### Objective 1: input-space shift
-
-- Recorded composite MMD: **0.4101081572**. This is a descriptive measurement on the fixed corpus, not a multi-seed uncertainty estimate.
-- Seven seed-dependent stressor summaries are recorded.
-- The reported MMD change from 0.3123 to 0.2538 is an **18.7% reduction**.
-
-### Objectives 2–3: framework and exploratory evaluation
-
-The earlier exploratory evaluation below covers three seeds; it is distinct from the completed ten-seed reduced-CPU paired pilot documented in the next section:
-
-| Held-out target metric | Full NADIP (mean ± SD) | Source-only (mean) |
-|---|---:|---:|
-| AUPRC | 0.464 ± 0.078 | 0.430 |
-| F1 | 0.483 ± 0.031 | 0.406 |
-| RUL RMSE | 38.53 ± 5.73 | 43.57 |
-
-RUL RMSE is evaluated on the valid CMAPSS RUL subset only. 3W does not provide RUL labels.
-
-The earlier across-seed paired confidence intervals include zero for all three full-NADIP versus source-only comparisons. These across-seed intervals and the conditional within-seed group-bootstrap intervals answer different uncertainty questions. Taken together, the evidence is exploratory and **does not establish uniform superiority**. The comparison also changes multiple framework components; it is not a component-isolating causal ablation.
-
-
-### Ten-seed paired confirmatory evaluation
-
-`scripts/run_ten_seed_evaluation.py` evaluates full NADIP against the source-only Transformer on identical explicit seed IDs. It uses the existing configured checkpoint root and the same configuration/corpus fingerprint as training, so completed stages can be resumed. Per-seed outputs are written to a separate directory; the existing exploratory and paired-bootstrap artifacts are not overwritten.
-
-The primary fault-classification threshold is selected on source-validation labels and frozen before held-out test evaluation. Target-test labels are not used for threshold selection. The aggregate reports matched-seed paired comparisons for overall and target-domain AUPRC, F1, and RUL RMSE. Positive effects in `paired_effects_favouring_full_nadip` favour full NADIP; for RUL RMSE this is source-only RMSE minus full NADIP RMSE.
-
-Check progress without training:
-
-    python scripts/run_ten_seed_evaluation.py \
-      --config configs/mac_cpu_experiment.yaml \
-      --seeds 42 43 44 45 46 47 48 49 50 51 \
-      --status-only \
-      --set paths.processed_dir=data/processed_candidate_v5 \
-      --set paths.results_dir=results/nadip_mac_cpu_multiseed \
-      --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed \
-      --output-dir results/nadip_mac_cpu_multiseed/ten_seed_confirmatory_20261205
-
-Run or resume the evaluation:
-
-    python scripts/run_ten_seed_evaluation.py \
-      --config configs/mac_cpu_experiment.yaml \
-      --seeds 42 43 44 45 46 47 48 49 50 51 \
-      --set paths.processed_dir=data/processed_candidate_v5 \
-      --set paths.results_dir=results/nadip_mac_cpu_multiseed \
-      --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed \
-      --output-dir results/nadip_mac_cpu_multiseed/ten_seed_confirmatory_20261205
-
-Outputs include one JSON file per variant/seed, `aggregate.partial.json` during execution, and `aggregate.json` at completion. `ten_seed_confirmatory_complete` is true only when all ten requested seeds have valid paired results for both variants. A run using `mac_cpu_experiment.yaml` is a resource-constrained CPU-profile experiment and must be labelled accordingly; it is not equivalent to the full dissertation-scale configuration.
-
-### Ten-seed paired evaluation: reduced CPU-profile pilot
-
-A ten-seed paired evaluation (seeds 42–51) is complete for full NADIP versus the source-only Transformer using `configs/mac_cpu_experiment.yaml`. All 20 per-variant/per-seed records completed with matching corpus and configuration fingerprints. The run reports 4,898 overall test observations, including 2,859 target observations across 307 groups. Threshold selection used source-validation labels and was frozen before test evaluation.
-
-| Held-out target metric | Full NADIP mean | Source-only mean | Paired benefit (95% CI) | Holm-adjusted p |
-|---|---:|---:|---:|---:|
-| AUPRC | **0.4657** | 0.4028 | +0.0629 [0.0308, 0.0949] | 0.0065 |
-| F1 | **0.4732** | 0.4003 | +0.0730 [0.0276, 0.1183] | 0.0163 |
-| RUL RMSE | **40.90** | 46.99 | +6.09 [1.07, 11.11] | 0.0254 |
-
-The six overall/target paired comparisons also remain below 0.05 after Holm correction. Full results, confidence intervals, effect sizes, protocol details, and limitations are documented in [docs/TEN_SEED_CPU_PILOT_20261205.md](docs/TEN_SEED_CPU_PILOT_20261205.md).
-
-**Interpretation:** this supports a repeatable mean benefit under the tested reduced CPU profile. That profile uses a 2-layer, 64-dimensional Transformer and short training schedules; it is explicitly exploratory and is not the dissertation-scale protocol. The comparison is full framework versus source-only Transformer, not a component-isolating ablation. The target domain is simulated from benchmark data, not Nigerian operator telemetry.
-
-The raw per-seed JSON records and aggregate remain in the local experiment output directory and have not yet been archived in Git. Preserve them and archive exact code/checkpoint provenance before final publication.
-
-### Paired group-bootstrap comparison: NADIP vs source-only — 5 December 2026
-
-A paired group-bootstrap evaluation compared full NADIP with the source-only transformer using existing checkpoints for seeds 42, 43, and 44. No model retraining was performed.
-
-**Evaluation protocol**
-
-- Target held-out test set: **2,859 rows across 307 groups**.
-- Corpus fingerprint: `93a3b0c4ba5d6413`.
-- **2,000 paired group-bootstrap replicates per seed**; all replicates were valid for every metric and seed.
-- Both models were evaluated on identical test rows and shared group resamples.
-- Each model used its own frozen threshold selected on source-validation data.
-- Target-test labels were not used for threshold selection.
-- Existing full NADIP stages 1–5 and source-only stage 3 checkpoints were resumed.
-
-Difference conventions: AUPRC and F1 are full NADIP minus source-only; RUL RMSE benefit is source-only minus full NADIP. Positive values favour NADIP.
-
-| Seed | AUPRC difference (95% CI) | F1 difference (95% CI) | RUL RMSE benefit (95% CI) |
+| Held-out simulated target | Full NADIP | Source-only Transformer | Paired benefit [95% CI across seeds] |
 |---|---:|---:|---:|
-| 42 | +0.0602 [0.0118, 0.1089] | +0.0474 [-0.0101, 0.1094] | -2.2617 [-2.8888, -1.6663] |
-| 43 | +0.0168 [-0.0853, 0.1171] | +0.0518 [0.0158, 0.0925] | +4.7472 [4.0830, 5.3873] |
-| 44 | +0.0364 [-0.0190, 0.1009] | +0.1340 [0.0646, 0.2128] | +12.5981 [10.1640, 14.7852] |
+| AUPRC | 0.462 | 0.397 | +0.065 [+0.015, +0.115] |
+| F1 | 0.445 | 0.395 | +0.050 [-0.013, +0.113] |
+| RUL RMSE | 40.40 | 45.96 | +5.56 [-0.61, +11.73] |
 
-**Interpretation and limits**
+- The Weibull head improves target AUPRC; pretraining improves RUL; XGBoost improves RUL (its AUPRC gain is not
+  robust to test-group resampling).
+- **GRL and SimCLR show no demonstrated benefit at this scale.**
+- Source and target stay linearly separable in the learned representation.
+- Several variants detect 3W failures no better than chance.
 
-- AUPRC intervals exclude zero for seed 42 only.
-- F1 intervals exclude zero for seeds 43 and 44.
-- RUL RMSE favours source-only for seed 42 and NADIP for seeds 43 and 44.
-- Performance direction and magnitude vary across seeds and metrics.
-- These intervals quantify group-resampling uncertainty conditional on each trained seed. They are not uncertainty intervals over random initialisations and do not replace across-seed uncertainty analysis.
-- The results do not establish uniform superiority across seeds or metrics.
-- The target data are benchmark-derived and stressor-simulated; this is not validation on Nigerian operator field telemetry.
+The target domain is benchmark-derived and stressor-simulated. It is not Nigerian operator telemetry.
 
-Machine-readable report: `results/paired_group_bootstrap_20261205/paired_group_bootstrap.json`. The analysis script used for this run (`scripts/paired_group_bootstrap.py`) is currently present in the local working tree but is not yet tracked on this branch; commit the script and its regression tests before treating the command as reproducible from a clean repository checkout.
+## 2. Reproducing the evidence
 
----
+    python scripts/run_experiment.py --config configs/reduced_cpu_ablation.yaml \
+      --processed-dir data/processed_candidate_v5 --output-dir experiments/<new-dir> --checkpoint-dir checkpoints/<new-dir>
 
-## 2. What is not yet established
+The command resumes if rerun; add `--shard 0/2` and `--shard 1/2` for two workers, then `--aggregate-only`.
+Diagnostics: `scripts/run_objective1_diagnostics.py`; test-group intervals: `scripts/analyse_group_bootstrap.py`;
+tables and figures: `scripts/make_experiment_report.py`. Full scale: [docs/FULL_SCALE_RUNBOOK.md](docs/FULL_SCALE_RUNBOOK.md).
 
-The following items remain open and must not be described as completed:
-
-1. **Full dissertation-scale evaluation:** the reduced CPU-profile ten-seed pilot is complete, but the full dissertation-scale architecture, training schedule, and compute protocol remain unrun.
-2. **Complementary uncertainty analysis:** the ten-seed paired across-seed comparison is complete for full NADIP versus source-only Transformer. Component-isolating ablations and paired group-bootstrap intervals remain separate requirements; across-seed intervals and within-seed group-resampling intervals answer different questions.
-3. **Component ablations:** the current three-seed comparison does not isolate the causal contribution of each component. The planned multi-variant evaluation must be completed and interpreted.
-4. **Objective 4 deployment evidence:** the corrected three-seed deployment simulation, neural-component ONNX software checks, and host-only CPU inference measurement are recorded in `docs/objective4/deployment_evaluation_report.md`. On the Mac, batch-one end-to-end PyTorch-plus-XGBoost inference measured 11.735 ms mean, 12.779 ms p95, 85.22 sequences/s, and 433.29 MB peak process RSS. Intended edge hardware, target-Mac ONNX/INT8 parity, full FastAPI/network latency, and full neural-plus-XGBoost ONNX serving remain outstanding. ONNX export covers the Transformer-Weibull neural component only; the XGBoost ensemble is not exported.
-5. **Checkpoint provenance:** not every historical checkpoint has a provenance sidecar. A matching corpus/config fingerprint does not prove the exact Git commit that produced every historical weight file.
-6. **Nigerian field validity:** the target domain is benchmark-derived and stressor-simulated. No ethics-approved, operator-supplied Nigerian facility telemetry has yet established external field validity.
-7. **Economics:** the economic analysis is a scenario model. Zero default deployment CAPEX/OPEX and assumed incident-reduction efficacy are not measured commercial savings.
-
-The objective-by-objective evidence gate is in [docs/OBJECTIVE_COMPLETION_MATRIX.md](docs/OBJECTIVE_COMPLETION_MATRIX.md). Implementation choices and dissertation inconsistencies are documented in [docs/ALIGNMENT.md](docs/ALIGNMENT.md).
+Earlier pilots (kept for history, superseded where they differ):
+[ten-seed Mac pilot](docs/TEN_SEED_CPU_PILOT_20261205.md); deployment measurements in [docs/objective4](docs/objective4/deployment_evaluation_report.md).
 
 ---
 
@@ -321,15 +228,15 @@ AI4I and ESPset are run separately from the main temporal pipeline:
 
 Do not describe the following as established findings:
 
-- uniform or statistically conclusive superiority based on the current three-seed comparison;
-- completion of the full dissertation-scale ten-seed protocol: the reduced CPU-profile ten-seed pilot is complete, but the intended full-scale architecture/schedule and its confirmatory results remain outstanding;
-- causal attribution to individual NADIP components without component-isolating experiments;
+- uniform superiority over the source-only Transformer (only the target AUPRC benefit excludes zero);
+- completion of the full dissertation-scale protocol (not run);
+- a benefit from GRL or SimCLR (none demonstrated);
 - Nigerian operational validation from benchmark-derived simulated target data;
 - measured savings from the illustrative economic scenario;
 - measured edge-device latency when only host-device measurements or projections are available;
 - Kinetics-400 pretraining or ESPset temporal/RUL evidence.
 
-The economics discrepancy between dissertation Tables 4.9a and 4.9b is documented in docs/ALIGNMENT.md; the current implementation does not reproduce the larger figures quoted in the draft. Earlier text in dissertation_updates/ is draft material and must be reconciled with archived experiment outputs before being used in the dissertation.
+The economics discrepancy between dissertation Tables 4.9a and 4.9b is documented in docs/ALIGNMENT.md; the current implementation does not reproduce the larger figures quoted in the draft. Text in dissertation_updates/ was rewritten to match docs/EVIDENCE_20261205.md and must be updated again after any new run.
 
 Before declaring the research complete, use docs/OBJECTIVE_COMPLETION_MATRIX.md as the release gate. A passing test suite establishes software behaviour under its tests; it does not, by itself, establish empirical completion of the PhD objectives.
 

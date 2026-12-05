@@ -1,3 +1,5 @@
+> **Superseded (5 December 2026):** numbers below come from earlier 3-seed or pilot runs. Current evidence: [EVIDENCE_20261205.md](../EVIDENCE_20261205.md).
+
 # Objective 3 — Three-seed held-out evaluation audit
 
 **Evidence source:** the user's supplied per-seed output from `results/nadip_mac_cpu_multiseed/evaluation.json`, seeds 42, 43 and 44. The output reports the same held-out test population for each seed.
