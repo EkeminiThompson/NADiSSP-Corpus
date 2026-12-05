@@ -21,7 +21,7 @@ import sys
 import _boot  # noqa: F401
 from src.config import add_common_args, load_config, resolve_path
 from src.evaluation.cpu_benchmark import (
-    benchmark_pytorch_cpu, host_info, load_nadip_for_inference, model_size_bytes, required_checkpoint,
+    benchmark_trained_cpu, host_info, load_trained_for_inference, model_size_bytes, required_checkpoint,
 )
 from src.pipeline import get_bundle
 
@@ -50,18 +50,18 @@ def main():
         sys.exit(2)
 
     try:
-        model = load_nadip_for_inference(cfg, bundle, meta, a.seed)
+        trained = load_trained_for_inference(cfg, bundle, meta, a.seed)
     except FileNotFoundError as e:
         out["blocker"] = str(e)
         print(json.dumps(out, indent=2))
         sys.exit(2)
 
-    bench = benchmark_pytorch_cpu(model, bundle.T, bundle.C, repeats=a.repeats, threads=a.threads)
+    bench = benchmark_trained_cpu(trained, bundle, bundle.idx('test')[:1], repeats=a.repeats, threads=a.threads)
     out["measured"] = True
     out["pytorch_cpu"] = bench
-    out["model_size_bytes"] = model_size_bytes(model)
+    out["model_size_bytes"] = model_size_bytes(trained.model)
     stage = required_checkpoint(resolve_path(cfg, "checkpoint_dir"), a.seed, cfg, meta).parent
-    out["checkpoint_files_bytes"] = {p.name: p.stat().st_size for p in stage.glob("*.pt")}
+    out["checkpoint_files_bytes"] = {p.name: p.stat().st_size for p in list(stage.glob("*.pt")) + list(stage.glob("*.joblib"))}
     out["note"] = "Host-only PyTorch CPU measurement. Not ONNX/INT8. Not production-edge hardware."
 
     res_dir = resolve_path(cfg, "results_dir")
