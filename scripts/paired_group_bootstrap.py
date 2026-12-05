@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -18,6 +19,7 @@ from sklearn.metrics import average_precision_score, f1_score
 from src.config import add_common_args, load_config, resolve_path
 from src.evaluation.metrics import validation_threshold
 from src.pipeline import get_bundle
+from src.protocol import PROTOCOL_VERSION
 from src.training.runner import train_variant
 from src.training.variants import VARIANTS
 
@@ -121,12 +123,25 @@ def main():
     bundle, meta = get_bundle(cfg)
     ckpt_root = resolve_path(cfg, "checkpoint_dir")
 
-    fingerprint = "93a3b0c4ba5d6413"
+    # Match train_variant() exactly: this identifier is the run/config directory,
+    # not the corpus fingerprint.
+    config_payload = json.dumps(
+        {"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
+        sort_keys=True, separators=(",", ":"), default=str,
+    )
+    checkpoint_config_id = hashlib.sha256(
+        config_payload.encode("utf-8")
+    ).hexdigest()[:16]
+    corpus_fingerprint = meta.get("fingerprint")
+    if not corpus_fingerprint:
+        raise RuntimeError("Loaded corpus metadata has no fingerprint; refusing to report unverified provenance.")
+
     required = []
+    run_metadata_paths = []
     for seed in args.seeds:
-        full_root = ckpt_root / "full_nadip" / f"seed{seed}" / fingerprint
+        full_root = ckpt_root / "full_nadip" / f"seed{seed}" / checkpoint_config_id
         source_root = (
-            ckpt_root / "source_only_transformer" / f"seed{seed}" / fingerprint
+            ckpt_root / "source_only_transformer" / f"seed{seed}" / checkpoint_config_id
         )
         required.extend([
             full_root / "stage1_industrial_pretrain.pt",
@@ -136,12 +151,47 @@ def main():
             full_root / "stage5_xgb.joblib",
             source_root / "stage3_joint.pt",
         ])
+        run_metadata_paths.extend([
+            (full_root / "run_metadata.json", "full_nadip", seed),
+            (source_root / "run_metadata.json", "source_only_transformer", seed),
+        ])
 
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
         raise FileNotFoundError(
             "Required checkpoint(s) missing. No training was started:\n"
             + "\n".join(missing)
+        )
+
+    # Refuse to load checkpoints whose recorded provenance does not match the
+    # current corpus, config, variant, and seed.
+    provenance_errors = []
+    for path, expected_variant, expected_seed in run_metadata_paths:
+        if not path.is_file():
+            provenance_errors.append(f"{path}: missing run_metadata.json")
+            continue
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            provenance_errors.append(f"{path}: unreadable metadata ({exc})")
+            continue
+        expected = {
+            "variant": expected_variant,
+            "seed": int(expected_seed),
+            "config_id": checkpoint_config_id,
+            "corpus_fingerprint": corpus_fingerprint,
+        }
+        mismatches = {
+            key: {"expected": value, "found": saved.get(key)}
+            for key, value in expected.items()
+            if saved.get(key) != value
+        }
+        if mismatches:
+            provenance_errors.append(f"{path}: {json.dumps(mismatches, sort_keys=True)}")
+    if provenance_errors:
+        raise RuntimeError(
+            "Checkpoint provenance verification failed; no predictions were run:\n"
+            + "\n".join(provenance_errors)
         )
 
     rows = bundle.idx("test", 1)
@@ -166,7 +216,9 @@ def main():
         "threshold_protocol": "separate frozen source-validation threshold per model",
         "test_labels_used_for_threshold_selection": False,
         "checkpoint_retraining_requested": False,
-        "corpus_fingerprint": fingerprint,
+        "corpus_fingerprint": corpus_fingerprint,
+        "checkpoint_config_id": checkpoint_config_id,
+        "checkpoint_provenance_verified": True,
         "per_seed": {},
     }
 
