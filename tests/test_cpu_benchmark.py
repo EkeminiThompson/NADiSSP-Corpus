@@ -67,7 +67,7 @@ def test_checkpoint_path_includes_config_fingerprint(tmp_path):
     )
     config_id = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
     path = required_checkpoint(tmp_path, 42, cfg, meta)
-    assert path == tmp_path / "full_nadip" / "seed42" / config_id / "stage3_joint.pt"
+    assert path == tmp_path / "full_nadip" / "seed42" / config_id / "stage4_weibull.pt"
 
 def test_load_existing_config_fingerprinted_checkpoint(tmp_path):
     from src.evaluation.cpu_benchmark import load_nadip_for_inference, required_checkpoint
@@ -95,3 +95,32 @@ def test_load_existing_config_fingerprinted_checkpoint(tmp_path):
     assert isinstance(loaded, NADIP)
     assert not loaded.training
     assert loaded.rul_scale == 130.0
+
+def test_load_trained_inference_includes_xgboost_artifact(tmp_path):
+    import joblib
+    from src.evaluation.cpu_benchmark import load_trained_for_inference, required_checkpoint
+    from src.models.nadip import NADIP
+
+    cfg = {
+        "model": {
+            "d_model": 8, "nhead": 2, "num_layers": 1, "dim_feedforward": 16,
+            "dropout": 0.0, "head_hidden": 8, "rul_scale": 130.0,
+        },
+        "data": {"rul_cap": 130.0},
+        "paths": {"checkpoint_dir": str(tmp_path)},
+    }
+    meta = {"corpus_fingerprint": "fixture-123"}
+
+    class B:
+        C = 4
+
+    model = NADIP(n_channels=4, mcfg=cfg["model"], rul_scale=130.0)
+    checkpoint = required_checkpoint(tmp_path, 42, cfg, meta)
+    checkpoint.parent.mkdir(parents=True)
+    torch.save({"model_state": model.state_dict()}, checkpoint)
+    xgb_path = required_checkpoint(tmp_path, 42, cfg, meta, stage="stage5_xgb.joblib")
+    joblib.dump({"weight": 0.5, "reg": None, "clf": None}, xgb_path)
+
+    trained = load_trained_for_inference(cfg, B(), meta, seed=42)
+    assert trained.variant.name == "full_nadip"
+    assert trained.xgb["weight"] == 0.5
