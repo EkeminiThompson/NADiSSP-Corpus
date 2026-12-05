@@ -288,7 +288,7 @@ def collect(root: Path) -> List[Check]:
     add(
         "O4-05", "4", "PyTorch CPU benchmark script available on this branch",
         "NOT VERIFIABLE" if not cpu_bench else "PASS",
-        "script not on main; lives on open PR #5" if not cpu_bench else "script present",
+        "script not present on assessed ref" if not cpu_bench else "script present on assessed ref",
         "scripts/benchmark_cpu_deployment.py",
         "Host-only latency measurement requires the user's machine and checkpoints.",
         "Run the script on the target host with existing checkpoints; do not retrain.",

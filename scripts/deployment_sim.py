@@ -9,12 +9,12 @@ Usage:
     python scripts/deployment_sim.py \\
         --config configs/mac_cpu_experiment.yaml \\
         --seeds 42 43 44 \\
+        --output-dir results/objective4_deployment_20261205 \\
         --set paths.processed_dir=data/processed_candidate_v5 \\
         --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed \\
         --set paths.results_dir=results/nadip_mac_cpu_multiseed
 
-Writes <results_dir>/deployment.json. Does not overwrite existing evaluation
-artifacts other than that file, and never touches results_pump_only/.
+Writes <output-dir>/deployment.json (or <results_dir>/deployment.json when omitted). Refuses to overwrite an existing output unless `--overwrite-output` is passed. Never touches results_pump_only/.
 """
 import argparse
 import json
@@ -25,7 +25,7 @@ from src.config import add_common_args, load_config, resolve_path
 from src.evaluation import deployment as dp
 from src.evaluation.metrics import best_f1_threshold
 from src.pipeline import dump, get_bundle
-from src.evaluation.cpu_benchmark import load_trained_for_inference
+from src.evaluation.cpu_benchmark import load_trained_for_inference, resolve_output_path
 
 
 def _source_val_threshold(trained, bundle) -> float:
@@ -42,8 +42,11 @@ def main():
     add_common_args(ap)
     ap.add_argument("--seed", type=int, default=None, help="single seed (deprecated; prefer --seeds)")
     ap.add_argument("--seeds", type=int, nargs="+", default=None)
+    ap.add_argument("--output-dir", default=None, help="Optional isolated directory for deployment.json")
+    ap.add_argument("--overwrite-output", action="store_true", help="Allow replacing an existing deployment.json")
     a = ap.parse_args()
     cfg = load_config(a.config, a.overrides)
+    output_path = resolve_output_path(a.output_dir, resolve_path(cfg, "results_dir"), "deployment.json", a.overwrite_output)
     seeds = a.seeds or ([a.seed] if a.seed is not None else [int(cfg["seed"])])
 
     try:
@@ -95,9 +98,8 @@ def main():
         "per_seed": per_seed,
         "note": "Held-out test windows. Simulated packet loss and outage. Not Nigerian field telemetry. Economics are not computed here.",
     }
-    path = resolve_path(cfg, "results_dir") / "deployment.json"
-    dump(result, path)
-    print(json.dumps({"wrote": str(path), "seeds": seeds, "onnx": [r["onnx"]["status"] for r in per_seed]}))
+    dump(result, output_path)
+    print(json.dumps({"wrote": str(output_path), "seeds": seeds, "onnx": [r["onnx"]["status"] for r in per_seed]}))
 
 
 if __name__ == "__main__":

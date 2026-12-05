@@ -16,7 +16,7 @@
 
 Script: `scripts/benchmark_cpu_deployment.py`
 
-It **never trains**. It resolves the config- and corpus-fingerprinted run directory when the protocol-versioned runner is present, and supports the legacy `<variant>/seed<k>/` layout on the current main base. After the feature branch is integrated, the fingerprinted layout is selected. For `full_nadip`, it requires the final `stage4_weibull.pt` checkpoint and `stage5_xgb.joblib` ensemble; if either is missing it exits with status 2. It does not call `train_variant`.
+It **never trains**. It resolves the config- and corpus-fingerprinted run directory when the protocol-versioned runner is present, and supports the legacy `<variant>/seed<k>/` layout when protocol metadata is unavailable. For `full_nadip`, it requires the final `stage4_weibull.pt` checkpoint and `stage5_xgb.joblib` ensemble; if either is missing it exits with status 2. It does not call `train_variant`.
 
 Measured fields (host only):
 
@@ -37,12 +37,13 @@ python scripts/benchmark_cpu_deployment.py \
   --seed 42 \
   --repeats 50 \
   --threads 1 \
+  --output-dir results/objective4_cpu_benchmark_20261205 \
   --set paths.processed_dir=data/processed_candidate_v5 \
   --set paths.results_dir=results/nadip_mac_cpu_multiseed \
   --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 ```
 
-Output: `results/nadip_mac_cpu_multiseed/cpu_deployment_benchmark.json` (field `end_to_end_cpu` contains full-pipeline latency and memory measurements).
+Output: `results/objective4_cpu_benchmark_20261205/cpu_deployment_benchmark.json` (field `end_to_end_cpu` contains full-pipeline latency and memory measurements).
 
 Any number is a measurement on the machine that runs it. It is **not** production-edge or Jetson performance.
 
@@ -61,12 +62,13 @@ Script: `scripts/deployment_sim.py`
 python scripts/deployment_sim.py \
   --config configs/mac_cpu_experiment.yaml \
   --seeds 42 43 44 \
+  --output-dir results/objective4_deployment_20261205 \
   --set paths.processed_dir=data/processed_candidate_v5 \
   --set paths.results_dir=results/nadip_mac_cpu_multiseed \
   --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 ```
 
-Output: `results/nadip_mac_cpu_multiseed/deployment.json`
+Output: `results/objective4_deployment_20261205/deployment.json`
 
 **Not yet archived in this environment**: the corpus and checkpoints are not present here, so no `deployment.json` was produced. The command above is the user-side run. Do not treat a smoke test as this evaluation.
 

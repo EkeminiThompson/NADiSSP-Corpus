@@ -148,3 +148,26 @@ def test_edge_cache_imputation_backfills_leading_and_forward_fills():
 
     all_lost = drop_and_impute(x, 1.0, "edge_cache", AllLostRng())
     assert np.array_equal(all_lost, np.zeros_like(x))
+
+
+def test_output_path_isolated_and_refuses_accidental_overwrite(tmp_path):
+    import pytest
+    from src.evaluation.cpu_benchmark import resolve_output_path
+
+    default_dir = tmp_path / "default"
+    isolated_dir = tmp_path / "objective4-final"
+    path = resolve_output_path(isolated_dir, default_dir, "deployment.json")
+    assert path == isolated_dir / "deployment.json"
+    assert isolated_dir.is_dir()
+    path.write_text("{}")
+    with pytest.raises(FileExistsError, match="Refusing to overwrite"):
+        resolve_output_path(isolated_dir, default_dir, "deployment.json")
+    allowed = resolve_output_path(isolated_dir, default_dir, "deployment.json", overwrite=True)
+    assert allowed == path
+
+
+def test_output_path_uses_default_results_directory_when_not_supplied(tmp_path):
+    from src.evaluation.cpu_benchmark import resolve_output_path
+
+    path = resolve_output_path(None, tmp_path / "results", "cpu_deployment_benchmark.json")
+    assert path == tmp_path / "results" / "cpu_deployment_benchmark.json"
