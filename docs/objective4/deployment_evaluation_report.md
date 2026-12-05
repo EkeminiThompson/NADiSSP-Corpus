@@ -16,13 +16,13 @@
 
 Script: `scripts/benchmark_cpu_deployment.py`
 
-It **never trains**. If `checkpoints/.../full_nadip/seed<k>/stage3_joint.pt` is missing it exits with status 2 and a clear blocker. It does not call `train_variant`.
+It **never trains**. It resolves the config- and corpus-fingerprinted run directory used by training. For `full_nadip`, it requires the final `stage4_weibull.pt` checkpoint and `stage5_xgb.joblib` ensemble; if either is missing it exits with status 2. It does not call `train_variant`.
 
 Measured fields (host only):
 
-- mean / p50 / p95 latency (ms)
+- end-to-end `Trained.predict` mean / p50 / p95 latency (ms), including XGBoost when enabled
 - throughput (sequences/s)
-- model parameter size (MB)
+- neural model parameter size (MB); XGBoost artifact size is included in checkpoint file sizes
 - **peak_rss_mb**: process maximum resident set size after the timed loop (`resource.ru_maxrss`)
 - **peak_python_mb**: tracemalloc peak during the timed loop
 - checkpoint file sizes
@@ -41,7 +41,7 @@ python scripts/benchmark_cpu_deployment.py \
   --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 ```
 
-Output: `results/nadip_mac_cpu_multiseed/cpu_deployment_benchmark.json`
+Output: `results/nadip_mac_cpu_multiseed/cpu_deployment_benchmark.json` (field `end_to_end_cpu` contains full-pipeline latency and memory measurements).
 
 Any number is a measurement on the machine that runs it. It is **not** production-edge or Jetson performance.
 
