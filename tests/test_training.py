@@ -111,6 +111,9 @@ def test_checkpoint_run_metadata_records_provenance(cfg, bundle, meta, full_mode
     assert metadata["corpus_meta"] == meta
     assert metadata["pytorch_version"]
     assert metadata["numpy_version"]
+    if metadata["git_commit"] is not None:
+        assert len(metadata["git_commit"]) == 40
+        assert all(ch in "0123456789abcdef" for ch in metadata["git_commit"].lower())
     assert metadata["provenance_status"] == "written_before_new_training"
     original_metadata = metadata_paths[0].read_text(encoding="utf-8")
     # Resuming the run must not rewrite its original provenance.
