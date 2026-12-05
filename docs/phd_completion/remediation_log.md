@@ -25,7 +25,11 @@
    - Temporary fixtures only.  
    - Assert exit status, report consistency, missing bootstrap, missing files, unavailable corpus, and that committed reports are not modified.
 
-## Issues requiring human approval or new experiments
+## Correction (final)
+
+- **O3-02**: `cluster_bootstrap_ci` is absent from `main` / this assessed ref, but present on `feat/industrial-self-supervised-pretraining` (`src/evaluation/metrics.py`). It resamples whole groups and receives aligned metric inputs via `score_rows`. Recorded as WARNING (not integrated), not as a claim that the research implementation lacks a group bootstrap.
+- Audit scope is explicit: assessed ref is recorded; absence on main is not treated as absence on other branches.
+- Reports regenerated from a clean working tree after the correction commit.
 
 - Merge of open PRs #5, #6, #7.
 - Implementation of a true cluster bootstrap.

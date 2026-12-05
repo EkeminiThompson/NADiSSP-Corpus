@@ -202,14 +202,39 @@ def collect(root: Path) -> List[Check]:
         "None",
     )
     bootstrap_missing = not (metrics and "cluster_bootstrap" in metrics) and not (stats and "cluster_bootstrap" in stats)
+    # Feature branch may contain the implementation even when the assessed ref (main-based) does not.
+    feat_ref = "origin/feat/industrial-self-supervised-pretraining"
+    feat_metrics = ""
+    try:
+        feat_metrics = subprocess.check_output(
+            ["git", "show", f"{feat_ref}:src/evaluation/metrics.py"],
+            cwd=root, text=True, stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        feat_metrics = ""
+    on_feature = "def cluster_bootstrap_ci" in feat_metrics
+    if not bootstrap_missing:
+        o3_result, o3_expl = "PASS", "cluster_bootstrap_ci is present on the assessed ref."
+    elif on_feature:
+        o3_result = "WARNING"
+        o3_expl = (
+            "Absent from the assessed ref (main-based). Present on "
+            "feat/industrial-self-supervised-pretraining in src/evaluation/metrics.py: "
+            "cluster_bootstrap_ci resamples whole groups (never individual windows) and "
+            "score_rows passes aligned y, fail_prob, rul, rul_pred, has_rul and groups. "
+            "Not yet integrated into main. Do not claim the research implementation lacks a group bootstrap."
+        )
+    else:
+        o3_result = "FAIL"
+        o3_expl = "No cluster_bootstrap_ci found on the assessed ref or on the feature branch."
     add(
-        "O3-02", "3", "Group-level cluster bootstrap exists and resamples independent groups",
-        "FAIL" if bootstrap_missing else "PASS",
-        "no cluster_bootstrap_ci (or equivalent) in metrics.py or stats.py",
-        "src/evaluation/metrics.py, src/evaluation/stats.py",
-        "Only seed-level summarise() and paired_comparison() exist. No resampling of engines/wells that keeps (pred, label, group) aligned.",
-        "Implement a cluster bootstrap or remove claims that rely on it.",
-        safe=True,
+        "O3-02", "3", "Group-level cluster bootstrap: assessed ref vs feature branch",
+        o3_result,
+        f"assessed_ref_has_bootstrap={not bootstrap_missing}; feature_branch_has_cluster_bootstrap_ci={on_feature}",
+        "src/evaluation/metrics.py (assessed); feat/industrial-self-supervised-pretraining:src/evaluation/metrics.py",
+        o3_expl,
+        "Integrate the feature-branch bootstrap into main via its PR after review. Do not claim it is absent from the research implementation.",
+        safe=False,
     )
     n_seeds = "n_seeds: 10" in (nadip_yaml or "")
     add(
@@ -332,8 +357,8 @@ def write_reports(checks: List[Check], out_dir: Path, root: Path) -> dict:
     lines = [
         "# PhD Completion Audit",
         "",
-        f"**Branch**: {branch}  ",
-        f"**Commit**: {commit}  ",
+        f"**Assessed ref**: `{branch}` @ `{commit}`  ",
+        f"**Scope**: This audit inspects the working tree of the assessed ref. Absence on this ref is not treated as absence on other research branches.  ",
         f"**Checks**: {len(checks)}  ",
         "",
         "## Summary counts",
@@ -345,7 +370,7 @@ def write_reports(checks: List[Check], out_dir: Path, root: Path) -> dict:
         lines.append(f"| {k} | {v} |")
     lines += [
         "",
-        "**Overall**: Implementation of the NADIP pipeline, group-wise splits, domain-shift diagnostics, robustness simulations and economic scenario model is present. Archived multi-seed held-out artifacts, a group-level cluster bootstrap, a verified ONNX path, and Nigerian field/operator data are not evidenced in this environment. Research is **not** ready for final thesis writing.",
+        "**Overall**: Implementation of the NADIP pipeline, group-wise splits, domain-shift diagnostics, robustness simulations and economic scenario model is present on the assessed ref. Archived multi-seed held-out artifacts, a verified ONNX path, and Nigerian field/operator data are not evidenced here. Group-level cluster bootstrap exists on `feat/industrial-self-supervised-pretraining` and is not yet on main. Research is **not** ready for final thesis writing.",
         "",
         "## Checks",
         "",
