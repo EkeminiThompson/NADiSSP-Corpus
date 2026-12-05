@@ -1,217 +1,229 @@
-# NADiSSP-Corpus: NADIP (Nigerian-Adapted Domain-Invariant Prognostics)
+# NADiSSP-Corpus
 
-Code for the dissertation's methodology (Chapters 3-4). **Nothing in this repository hard-codes a result.**
-Every number in a table is produced by running the pipeline; `docs/ALIGNMENT.md` maps each dissertation
-section/table to the code that implements it and lists where the document disagrees with itself.
+**NADIP — Nigerian-Adapted Domain-Invariant Prognostics**
 
-## Current research and execution status (5 December 2026)
+Research code and reproducible experiments for the dissertation:
 
-The repository is in an evidence-consolidation and deployment-validation phase. The results below are
-the current recorded results, not a claim that every dissertation objective or validation gate is complete.
+> **Development of a Transfer Learning and Domain Adaptation Framework for Predictive Maintenance in Nigeria’s Heterogeneous Oil and Gas Assets**
 
-### Completed and recorded
+This repository implements a transfer-learning and domain-adaptation pipeline for heterogeneous industrial time-series data, alongside separate experiments for datasets with different modalities.
 
-- **Corpus integrity:** the candidate corpus contains 24,000 windows (10,000 source; 14,000 target),
-  with 50-step windows and 41 input slots. The reconstructed corpus/config fingerprint was checked
-  against the recorded expected fingerprint and matched.
-- **Target-parent audit:** all 14,000 target rows were checked; 7,351 unique source-parent rows were
-  identified, with parent indices and dataset/group/split consistency checks passing.
-- **Objective 1 input-space diagnostic:** the composite MMD diagnostic is 0.4101081572. It is one
-  fixed-corpus descriptive measurement, not a multi-seed estimate. The separately reported
-  stressor-seed sensitivity contains seven seed-dependent summaries. The reported MMD reduction
-  from 0.3123 to 0.2538 is 18.7%.
-- **Three-seed held-out evaluation:** the current exploratory full-NADIP target results are AUPRC
-  0.464 (SD 0.078), F1 0.483 (SD 0.031), and CMAPSS-only RUL RMSE 38.53 (SD 5.73).
-  Source-only comparison results are AUPRC 0.430, F1 0.406, and RUL RMSE 43.57.
-  The paired three-seed confidence intervals include zero for all three comparisons; these results
-  do not establish a statistically reliable improvement.
-- **Implementation safeguards:** CPU benchmark and deployment-simulation outputs can be directed
-  to isolated output directories. Existing files are not overwritten unless the explicit
-  `--overwrite-output` flag is supplied.
+**Research status: 5 December 2026.** Corpus integrity work, Objective 1 input-shift diagnostics, and an exploratory three-seed evaluation are recorded. The ten-seed evaluation and several confirmatory statistical and deployment checks are not complete. Software implementation is not, by itself, evidence that every research objective is empirically complete.
 
-### Still in progress / limitations
+---
 
-- The protocol configures ten seeds, but only three completed evaluation seeds are currently
-  recorded. Treat the results as exploratory; the ten-seed evaluation is not complete.
-- Paired group-bootstrap confidence intervals for model differences remain outstanding. Existing
-  marginal/cluster summaries are not a substitute for a paired group-bootstrap comparison.
-- The three-seed NADIP-versus-source-only comparison changes multiple components; it is not a
-  component-isolating causal ablation.
-- Objective 4 deployment simulation, host CPU latency/memory measurement, and ONNX export/parity
-  still require successful execution and archived outputs on the target host. ONNX export covers
-  the neural component, not the complete XGBoost-plus-neural pipeline.
-- Historical checkpoint files do not all have provenance sidecars. A matching reconstructed
-  corpus/config fingerprint does not independently prove the exact Git commit that produced every
-  historical weight file.
-- The Nigerian target domain is benchmark-derived and stressor-simulated. No ethics-approved,
-  operator-supplied Nigerian facility telemetry has yet established external field validity.
-  Simulated robustness is not field validation.
-- The economic model remains a scenario analysis; zero default deployment CAPEX/OPEX and assumed
-  incident-reduction efficacy must not be presented as measured commercial savings.
+## 1. Evidence recorded to date
 
-### Next reproducible deployment check
+### Corpus and integrity
 
-After pulling the current `main` branch and confirming the configured checkpoint files exist, run
-the following from the repository root. This uses existing checkpoints; it does not train a model.
-The dated output directory keeps this run separate from prior results and refuses accidental overwrite.
+- Candidate corpus: **24,000 windows** — 10,000 source and 14,000 target.
+- Window length: **50 steps**; unified input schema: **41 slots**.
+- Reconstructed corpus/config fingerprint matched the expected fingerprint: **93a3b0c4ba5d6413**.
+- Target-parent audit covered all 14,000 target rows and identified 7,351 unique source-parent rows. Parent-index range and dataset/group/split consistency checks passed.
+- Augmented target windows are repeated views of source-parent observations, not additional independent assets. Parent reuse must be accounted for in analysis.
 
-```bash
-python scripts/deployment_sim.py \
-  --config configs/mac_cpu_experiment.yaml \
-  --seeds 42 43 44 \
-  --output-dir results/objective4_deployment_final_20261205 \
-  --set paths.processed_dir=data/processed_candidate_v5 \
-  --set paths.results_dir=results/nadip_mac_cpu_multiseed \
-  --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
-```
+### Objective 1: input-space shift
 
-Expected report: `results/objective4_deployment_final_20261205/deployment.json`.
-If the required checkpoint is absent, stop and record the missing artifact; do not silently retrain
-or substitute a different checkpoint. If the output already exists, choose a new dated directory
-rather than overwriting it.
+- Recorded composite MMD: **0.4101081572**. This is a descriptive measurement on the fixed corpus, not a multi-seed uncertainty estimate.
+- Seven seed-dependent stressor summaries are recorded.
+- The reported MMD change from 0.3123 to 0.2538 is an **18.7% reduction**.
 
-## What the pipeline does
+### Objectives 2–3: framework and exploratory evaluation
 
-| Stage | Code | Dissertation |
+The current recorded evaluation covers three seeds, not the ten-seed protocol:
+
+| Held-out target metric | Full NADIP (mean ± SD) | Source-only (mean) |
+|---|---:|---:|
+| AUPRC | 0.464 ± 0.078 | 0.430 |
+| F1 | 0.483 ± 0.031 | 0.406 |
+| RUL RMSE | 38.53 ± 5.73 | 43.57 |
+
+RUL RMSE is evaluated on the valid CMAPSS RUL subset only. 3W does not provide RUL labels.
+
+The paired three-seed confidence intervals include zero for all three full-NADIP versus source-only comparisons. These results are exploratory and **do not establish a statistically reliable improvement**. The comparison also changes multiple framework components; it is not a component-isolating causal ablation.
+
+---
+
+## 2. What is not yet established
+
+The following items remain open and must not be described as completed:
+
+1. **Ten-seed evaluation:** ten seeds are configured, but only three completed seeds are currently recorded.
+2. **Paired group-bootstrap inference:** paired group-bootstrap confidence intervals for model differences remain outstanding. Marginal or unpaired summaries are not a substitute.
+3. **Component ablations:** the current three-seed comparison does not isolate the causal contribution of each component. The planned multi-variant evaluation must be completed and interpreted.
+4. **Objective 4 deployment evidence:** deployment simulation, host CPU latency/throughput/memory measurements, and ONNX export/parity need successful execution and archived outputs. ONNX export/parity concerns the neural component, not the complete neural-plus-XGBoost pipeline.
+5. **Checkpoint provenance:** not every historical checkpoint has a provenance sidecar. A matching corpus/config fingerprint does not prove the exact Git commit that produced every historical weight file.
+6. **Nigerian field validity:** the target domain is benchmark-derived and stressor-simulated. No ethics-approved, operator-supplied Nigerian facility telemetry has yet established external field validity.
+7. **Economics:** the economic analysis is a scenario model. Zero default deployment CAPEX/OPEX and assumed incident-reduction efficacy are not measured commercial savings.
+
+The objective-by-objective evidence gate is in [docs/OBJECTIVE_COMPLETION_MATRIX.md](docs/OBJECTIVE_COMPLETION_MATRIX.md). Implementation choices and dissertation inconsistencies are documented in [docs/ALIGNMENT.md](docs/ALIGNMENT.md).
+
+---
+
+## 3. Method and pipeline
+
+The main temporal pipeline comprises:
+
+1. Source-domain self-supervised pretraining using masked reconstruction and contrastive learning.
+2. Target-domain self-supervised contrastive adaptation (SimCLR/NT-Xent).
+3. Joint source/target learning with gradient-reversal domain alignment.
+4. A Weibull-modulated proportional-hazards survival/RUL head.
+5. An XGBoost ensemble using learned embeddings and interpretable features.
+
+The pipeline includes group-aware splitting, source-training-only normalisation, target-label retention controls, sensor-role-specific stressors, domain-shift diagnostics, explainability, economic scenario analysis, and deployment simulation.
+
+| Area | Main implementation |
+|---|---|
+| Data loaders and temporal corpus | src/data/loaders.py, src/data/schema.py, src/data/sampling.py, corpus.py |
+| Stressor generation | src/data/augmentation.py |
+| Training stages and variants | src/training/runner.py, src/training/variants.py |
+| NADIP model | src/models/nadip.py |
+| Evaluation and statistical diagnostics | src/evaluation/ |
+| Serving | src/serving/app.py, Dockerfile |
+| Experiment configuration | configs/nadip.yaml |
+
+Protocol safeguards:
+
+- Splits are by unit/well/series group, not individual window.
+- The normaliser is fitted on clean source-training windows only.
+- Target-label retention is controlled by configuration; the default experiment retains 30% and masks the remainder.
+- Stressors are applied only to sensor channels whose roles match the relevant perturbation.
+- When target quotas exceed available source rows, augmented target views are sampled with replacement and retain source-parent mappings.
+- The primary F1 threshold is selected using source-validation data. Target-validation threshold calibration is a secondary sensitivity analysis, not the primary label-free target result.
+
+### Transfer-learning clarification
+
+**Kinetics-400 is not used.** It is a human-action video dataset and is not a compatible pretrained checkpoint for this temporal sensor model. The implemented transfer-learning path is self-supervised industrial time-series pretraining on source-domain TRAIN windows. The no_pretrain variant removes that source-pretraining stage while retaining downstream target adaptation. See [docs/INDUSTRIAL_PRETRAINING_PROTOCOL.md](docs/INDUSTRIAL_PRETRAINING_PROTOCOL.md).
+
+---
+
+## 4. Dataset boundaries
+
+The datasets do not all represent the same modality or prediction task. Do not combine their results as if they were interchangeable.
+
+| Dataset | Role | Important boundary |
 |---|---|---|
-| Stage 1 hybrid masked reconstruction + SimCLR pretraining on source TRAIN windows | `src/training/runner.py` | New explicit transfer-learning stage |
-| Load CMAPSS FD001-4 and 3W 2.0.0 into the temporal corpus (AI4I and ESPset are separate modality experiments) | `src/data/loaders.py` | §3.4, Table 3.6b |
-| Unified 41-slot channel vector, per-dataset blocks | `src/data/schema.py` | §3.4 |
-| Stratified sampling (min cell 30; 3W >= 70% real), group-wise splits (3W uses multi-label whole-group coverage repair for event classes and real/simulated provenance represented by at least three independent groups) | `src/data/sampling.py`, `corpus.py` | Tables 3.8, 3.13 |
-| Five time-series stressors (humidity, dropout, corrosion, sampling, wave), applied by sensor role | `src/data/augmentation.py` | §3.4.3 |
-| Stage 2 target-domain SimCLR (NT-Xent, tau 0.5, physics-informed views) | `src/training/runner.py` | §3.10 |
-| Stage 3 joint binary source/target GRL + dataset-level heterogeneous adversarial alignment | `src/training/runner.py` | §3.10 |
-| Stage 4 Weibull-modulated proportional-hazards head | `src/models/nadip.py` | eq. 6 |
-| Stage 5 XGBoost ensemble on frozen embeddings + interpretable features | `src/training/runner.py` | §3.10 |
-| 12 variants / ablations, 10 seeds, paired t, Cohen's d_z, 95% CI | `src/training/variants.py`, `src/evaluation/stats.py` | Tables 4.3-4.4 |
-| MMD, Sinkhorn W1, per-channel W1, permutation test, discriminator, t-SNE silhouette | `src/evaluation/diagnostics.py` | §4.2 |
-| TreeSHAP (native XGBoost `pred_contribs`) | `src/evaluation/explain.py` | §4.6 |
-| Monte-Carlo economics | `src/evaluation/economic.py` | Table 4.9a |
-| Packet loss, outage drift + buffered EWC, ONNX parity/INT8/latency | `src/evaluation/deployment.py` | §4.8-4.10 |
-| FastAPI service, edge-cache fallback, feedback buffer; Docker | `src/serving/app.py`, `Dockerfile` | Table 3.15b |
+| NASA CMAPSS FD001–FD004 | Main temporal source/RUL benchmark | Current validated source of run-to-failure histories and RUL targets |
+| Petrobras 3W | Temporal event classification/domain heterogeneity | Used for event classification; no RUL ground truth |
+| AI4I 2020 | Separate static/tabular classification experiment | Product-instance rows, not temporal histories; no RUL |
+| ESPset | Separate frequency-domain fault diagnosis; optional frequency-band input experiment | Spectra are not a time series; no RUL and no ordinary temporal target-domain adaptation |
 
-Key protocol rules, all enforced by tests: splits are by **group (unit/well/series), never by window**; the
-normaliser is fitted on clean source *train* windows only; 30% of target labels are kept and 70% stripped;
-stressors are applied only to sensors whose role matches the stressor. When a configured target quota exceeds
-its source count, target views are sampled with replacement and retain their exact source-parent mapping. These
-are repeated augmented views, not extra independent assets; the audit reports parent reuse. The 8–20% training
-failure-prevalence gate is calculated on source-training rows only, matching the source-only task loss.
+ESPset contains vibration spectra and summary features. Row order within a pump is not a timeline. Its separate spectral experiment and optional frequency-band pathway must be reported as frequency-domain classification, not temporal prognostics. See docs/ALIGNMENT.md and the ESPset protocol/configuration.
 
-**Target-domain interpretation.** The Nigerian target domain in the default experiment is generated by applying the configured stressors to held-out benchmark windows. It is a reproducible *simulation of selected Nigerian-relevant conditions*, not telemetry collected from Nigerian facilities and not independent local field validation. The clean source window and all of its augmented target views remain in the same group-level split to prevent a unit from crossing train/validation/test boundaries. Objective 1's per-stressor metrics are generated with controlled single-stressor counterfactuals on the same clean source windows; observed stressor co-occurrence in the mixed target corpus is reported separately. These are simulated perturbation effects, not causal estimates from field observations.
+The default Nigerian target domain is generated by applying configured stressors to held-out benchmark windows. It represents a reproducible simulation of selected Nigerian-relevant operating conditions; it is **not** telemetry collected from Nigerian facilities and is not independent field validation.
 
-**RUL target provenance.** CMAPSS provides run-to-failure cycle histories and official test RUL values, so it is the current validated RUL source. 3W is used for event classification only. AI4I is a static tabular product-instance dataset and is deliberately excluded from temporal windows; it is evaluated separately with a tabular classifier. ESPset is frequency-domain fault data and is also evaluated separately. Neither AI4I nor 3W nor ESPset supplies RUL ground truth. Consequently, report RUL RMSE with its valid-CMAPSS sample count. The Weibull likelihood uses a persisted binary survival indicator: known residual-life targets at or below the configured RUL cap are observed events (1), while targets above the cap are right-censored at the cap (0). Rows without RUL are excluded. The three-class event_class health/stratification label is never used as a survival indicator. The primary F1 operating threshold is calibrated on source-validation rows only. A secondary sensitivity result calibrates on the retained target-validation labels (30% by default); it is reported separately and is not the primary label-free target evaluation.
+Raw datasets are not redistributed in this repository.
 
+---
 
-## Methodology audit
+## 5. Reproducing experiments
 
-See [docs/METHODOLOGY_AUDIT.md](docs/METHODOLOGY_AUDIT.md) for the corrected dataset boundaries, survival semantics, group-split rules, missing-data handling and validation-threshold protocol.
+Use Python 3.11 and a virtual environment. From the repository root:
 
-## Data layout
+    python3.11 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install --upgrade pip
+    pip install -r requirements.txt
+    python -m pytest -q tests
 
-Datasets are not redistributed. Put them under `data/raw/` (or pass `--raw-dir`):
+Place required raw datasets under data/raw/ (or pass the supported raw-directory option). See the data layout below and configs/nadip.yaml.
 
-```
-data/raw/CMAPSS/{train,test,RUL}_FD00{1..4}.txt
-data/raw/AI4I/ai4i2020.csv
-data/raw/3W/dataset/<class>/{WELL-*,SIMULATED_*,DRAWN_*}.parquet     # petrobras/3W v2.0.0; DRAWN_* are skipped
-```
+### Build and audit a corpus
 
-`python scripts/download_datasets.py` fetches what is scriptable (3W sparse clone) and says where to put the rest;
-`--verify` prints SHA-256 sums so a run can be tied to exact files.
+Use a new processed directory to preserve existing experiment data:
 
-**AI4I 2020 is a separate tabular benchmark.** Each row describes one product instance, not a time-ordered history. Run `python scripts/ai4i_experiment.py` to train/evaluate a stratified XGBoost classifier with a validation-selected F1 threshold and a bootstrap interval on the held-out test instances. UDI, Product ID and the TWF/HDF/PWF/OSF/RNF failure-mode columns are excluded from predictors to prevent identifier or label leakage. AI4I provides machine-failure classification labels, not RUL, and its results are not described as temporal NADiP domain adaptation. The draft's sabotage stressor was assigned only to AI4I; it is therefore not counted among the five temporal stressors until a separate static-row corruption protocol is specified and evaluated.
+    python scripts/prepare_corpus.py --set paths.processed_dir=data/processed_candidate_v2
+    python scripts/audit_corpus.py --processed-dir data/processed_candidate_v2
 
-**ESPset is frequency-domain data.** NINFA-UFES/ESPset publishes `spectrum.csv` (6,032 vibration spectra x
-12,103 frequency bins, 1X at column 3003) and `features.csv` (`esp_id`, `label`, summary features). There is no time
-axis and no pressure/current/temperature channel, so it is **not** part of the default time-series corpus
-(`data.datasets` omits it). Put both files in `data/raw/ESPset/`. Label names are not assumed: set
-`espset.normal_labels` to the label(s) meaning "no fault"; loading stops and lists the labels if none match.
-What the real files look like (checked against a user's copy): `features.csv` is `;`-separated with columns
-`id;esp_id;label;median(8,13);rms(98,102);median(98,102);peak1x;peak2x;a;b` (6,032 rows, 11 pumps `esp_id` 0-10,
-labels Normal 4,801 / Unbalance 576 / Faulty sensor 295 / Rubbing 290 / Misalignment 70); `spectrum.csv` is `;`-separated
-with **no header** (reading it with defaults silently drops the first spectrum and gives 6,031 rows). Row *i* of one
-file is taken to describe row *i* of the other (`id` equals the row index); the loader checks the row counts match.
-Row order within a pump is **not** a timeline, so no RUL or time-to-failure is derived from ESPset.
-This rule also applies to legacy ESPset-like CSVs: fault labels are classification targets only and
-`has_rul` remains false for every ESPset unit.
-Decisions for you: "Faulty sensor" is a measurement fault, not a pump fault; drop it with
-`espset.exclude_labels: ["Faulty sensor"]` if you want pump faults only (it is kept by default and reported as a class).
-With only 11 pumps, group-wise splits have wide variance: read the spread across the repeated splits, not one number.
+### Run experiments
 
-Two opt-in uses, which the paper must describe as what they are:
+These commands can train models and may be resource-intensive. Review the selected configuration, available compute, output paths, and checkpoint state before running:
 
-1. **Separate spectral experiment** (`python scripts/espset_experiment.py`, also run by `run_all.py` when the files
-   exist). Fault-vs-normal and fault-class diagnosis with (a) `features.csv` + XGBoost, (b) the pooled spectrum +
-   XGBoost, (c) a 1-D CNN over the spectrum with per-bin standardisation and (d) the same CNN with per-spectrum
-   standardisation (removes each pump's overall amplitude level). Default protocol is **leave-one-pump-out** (11 folds,
-   every pump held out once; a few other pumps choose the threshold / early-stop; nothing from a test pump is seen in
-   training). Held-out predictions are pooled; confidence intervals come from a *cluster bootstrap over pumps*
-   (spectra of one pump are not independent); models are compared with a paired test on per-pump AUPRC. The report
-   (`results/espset/lopo/tables.md`) also gives per-class precision/recall/F1, per-pump AUPRC, the CNN training
-   curves (in `fold_pump*.json`) and the share of predictions per class, so a model that predicts one class is
-   visible. `--protocol repeated` gives the older repeated random group-wise splits. Report it in its own table, as a
-   frequency-domain result. With the real label counts, Misalignment exists in only two pumps (4 and 9), so its
-   per-class numbers rest on two pumps and must be reported with that caveat.
-2. **Unified-model frequency sweep** (`data.datasets: [cmapss, w3, espset]` and `espset.mode: bands`). Each
-   spectrum becomes 50 frequency bands (mean and max log-amplitude in two vibration channels). The steps are
-   frequency bands, not time. The corpus builder detects this modality and forces the actual ESPset target count
-   to zero, even if a positive target count is requested; it also records `input_axis=frequency` and applies no
-   time-domain stressors. ESPset therefore contributes source-domain fault-classification windows only in this
-   opt-in path; it does **not** provide an ESPset target domain for GRL/SimCLR adaptation, and it has no RUL.
-   Describe it as a "frequency-sweep input", never as a time series or as evidence of cross-domain adaptation
-   into ESPset. A dedicated spectral adaptation pathway remains future work.
+    python scripts/run_ablation.py --seeds 10 --set paths.processed_dir=data/processed_candidate_v2
+    python scripts/evaluate.py --set paths.processed_dir=data/processed_candidate_v2
+    python scripts/run_economics.py
+    python scripts/deployment_sim.py --set paths.processed_dir=data/processed_candidate_v2
+    python scripts/make_figures.py
 
-The `no_3w_espset` ablation removes 3W (and ESPset when present) from training; state which datasets were present.
+For a full orchestrated run:
 
-**3W notes (checked against the real v2.0.0 files).** Classes are 0 (normal), 1-9 (events) and 101-109
-(transients). Only the seven Table 3.6b sensors are used. Several are mostly absent in real wells
-(P-JUS-CKGL ~37% coverage, QGL ~28%); interior gaps are forward-filled, leading gaps are zero-initialised, and fully missing channels become 0. Some event
-types have almost no real series (e.g. class 5: 11 real vs 439 simulated), so the 70%-real floor cannot hold in
-every cell. The achieved fraction is written to `corpus_meta.json` (`real_fraction_source`) and should be reported from each actual build.
-Rows whose `class` is `<NA>` are unlabelled: they break the sequence into contiguous labelled segments, and no window crosses an unlabelled interval.
+    python scripts/run_all.py --set paths.processed_dir=data/processed_candidate_v2 --seeds 10
 
-## Running
+A smoke run checks plumbing only; it is not research evidence:
 
-```bash
-pip install -r requirements.txt
-python scripts/prepare_corpus.py --set paths.processed_dir=data/processed_candidate_v2  # preserve existing processed corpus
-python scripts/audit_corpus.py --processed-dir data/processed_candidate_v2  # integrity/leakage audit
-python scripts/ai4i_experiment.py           # separate AI4I static-tabular benchmark
-python scripts/run_ablation.py --seeds 10 --set paths.processed_dir=data/processed_candidate_v2  # all variants x 10 seeds
-python scripts/evaluate.py --set paths.processed_dir=data/processed_candidate_v2  # diagnostics, SHAP, statistics
-python scripts/run_economics.py             # mean target AUPRC + seed-uncertainty scenarios
-python scripts/deployment_sim.py --set paths.processed_dir=data/processed_candidate_v2  # target-only packet loss, outage, ONNX, host latency
-python scripts/make_figures.py
-python scripts/run_all.py --set paths.processed_dir=data/processed_candidate_v2 --seeds 10  # build, audit, experiments; preserves old corpus
-python scripts/run_all.py --config configs/smoke.yaml --raw-dir <fixtures>   # plumbing check only
-python -m pytest -q tests                   # complete synthetic-fixture regression suite
-```
+    python scripts/run_all.py --config configs/smoke.yaml --raw-dir <fixtures>
 
-Config lives in `configs/nadip.yaml` (every value is commented with its section/table); override with
-`--set a.b=c`. Resumable: each stage checkpoints and `--force` recomputes.
+Configuration is in configs/nadip.yaml; override nested values with --set a.b=c. Each experiment should use a distinct output directory and archive its configuration, seed list, logs, metrics, and checkpoint provenance. Do not overwrite prior results to make a new run appear successful.
 
-## Measured vs projected
+### Next deployment check using existing checkpoints
 
-* **Measured by this code when run:** input/embedding divergence, AUPRC/F1/RMSE, target-domain ablations, SHAP,
-  forward-fill/zero-fill packet-loss sensitivity, simulated outage recovery, ONNX parity, and latency *on the host that runs it*.
-* **Projected, not measured:** latency on the Table 4.10 edge devices (Jetson, Raspberry Pi etc.) and anything
-  involving a live Nigerian facility. The economic model is a simulation whose incident reduction is
-  `efficacy (0.70) x measured AUPRC`; deployment capex/opex default to 0 until you set them.
-* **Data and artifact availability:** raw benchmark data are excluded and automated tests use synthetic
-  fixtures. Research outputs are generated under the configured local `results/` directories; do not assume
-  every local result or checkpoint is committed. Archive the exact configuration, seed list, checkpoint
-  provenance, and generated report alongside any result cited in the dissertation. ESPset remains a separate
-  frequency-domain experiment and must be reported from its own archived fold-level and summary outputs.
+The next recorded deployment-validation step is to run the deployment simulation against the existing three-seed checkpoints. First pull current main and verify that the configured checkpoint files exist. This is an evaluation/simulation step; it does **not** train a model:
 
-## Where the document disagrees with itself
+    python scripts/deployment_sim.py \
+      --config configs/mac_cpu_experiment.yaml \
+      --seeds 42 43 44 \
+      --output-dir results/objective4_deployment_final_20261205 \
+      --set paths.processed_dir=data/processed_candidate_v5 \
+      --set paths.results_dir=results/nadip_mac_cpu_multiseed \
+      --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 
-Explicit choices are listed in `docs/ALIGNMENT.md`. The objective-by-objective evidence gate is in `docs/OBJECTIVE_COMPLETION_MATRIX.md`. The two that affect reported numbers:
+Expected report: results/objective4_deployment_final_20261205/deployment.json. If a required checkpoint is missing, stop and record the missing artifact; do not silently retrain or substitute another checkpoint. If the output directory already exists, choose a new unique directory rather than overwriting it.
 
-1. **Table 4.9b cannot be reproduced from Table 4.9a.** Using 4.9a's own parameters, a reactive 5-year TCO
-   comes to about $108M and the NPV of the intervention to about $189M (about $156M for a 40% incident
-   reduction), against the $456M TCO / $892M NPV / ">$550M" quoted. The code reports what the model gives.
-2. **Kinetics-400 is not used.** It is a human-action video dataset and no compatible checkpoint matches this temporal sensor Transformer. The primary transfer-learning path is self-supervised industrial time-series pretraining on source-domain TRAIN windows only. The `no_pretrain` ablation removes this source-pretraining stage while retaining the downstream target-adaptation stages; it is not a model with no learning before supervised fine-tuning. See [docs/INDUSTRIAL_PRETRAINING_PROTOCOL.md](docs/INDUSTRIAL_PRETRAINING_PROTOCOL.md).
+---
 
-`dissertation_updates/*.txt` are earlier drafts of dissertation text and still contain the unreproducible
-figures ($892M NPV, AUPRC 0.54 to 0.85, "first published"); they were not edited and should be revised
-once the full run exists.
+## 6. Data layout
+
+Datasets are not committed. Expected locations include:
+
+    data/raw/
+    ├── CMAPSS/
+    │   ├── train_FD001.txt ... train_FD004.txt
+    │   ├── test_FD001.txt  ... test_FD004.txt
+    │   └── RUL_FD001.txt   ... RUL_FD004.txt
+    ├── AI4I/
+    │   └── ai4i2020.csv
+    ├── 3W/
+    │   └── dataset/<class>/...
+    └── ESPset/
+        ├── spectrum.csv
+        └── features.csv
+
+Use scripts/download_datasets.py for datasets supported by the download script. Use --verify where available to record SHA-256 checksums. Check each dataset's licence and terms before use or redistribution.
+
+AI4I and ESPset are run separately from the main temporal pipeline:
+
+    python scripts/ai4i_experiment.py
+    python scripts/espset_experiment.py
+
+---
+
+## 7. Reporting and dissertation integrity
+
+Do not describe the following as established findings:
+
+- statistically significant superiority based on the current three-seed comparison;
+- completion of the ten-seed protocol or paired group-bootstrap analysis;
+- causal attribution to individual NADIP components without component-isolating experiments;
+- Nigerian operational validation from benchmark-derived simulated target data;
+- measured savings from the illustrative economic scenario;
+- measured edge-device latency when only host-device measurements or projections are available;
+- Kinetics-400 pretraining or ESPset temporal/RUL evidence.
+
+The economics discrepancy between dissertation Tables 4.9a and 4.9b is documented in docs/ALIGNMENT.md; the current implementation does not reproduce the larger figures quoted in the draft. Earlier text in dissertation_updates/ is draft material and must be reconciled with archived experiment outputs before being used in the dissertation.
+
+Before declaring the research complete, use docs/OBJECTIVE_COMPLETION_MATRIX.md as the release gate. A passing test suite establishes software behaviour under its tests; it does not, by itself, establish empirical completion of the PhD objectives.
+
+---
+
+## 8. Project structure
+
+    configs/       Experiment configurations
+    data/          Raw and processed data (not all tracked)
+    src/           Data, model, training, evaluation and serving code
+    scripts/       Reproducible experiment entry points
+    tests/         Automated regression and integrity tests
+    docs/          Methodology, alignment and completion criteria
+    results/       Generated experiment outputs (may be local/untracked)
+    checkpoints/   Model checkpoints (may be local/untracked)
+
+For detailed implementation-to-dissertation mapping, consult docs/ALIGNMENT.md. For objective-level evidence and outstanding release requirements, consult docs/OBJECTIVE_COMPLETION_MATRIX.md.
