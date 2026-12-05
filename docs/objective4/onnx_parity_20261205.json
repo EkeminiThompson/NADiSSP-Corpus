@@ -1,0 +1,44 @@
+{
+  "evaluation_date": "2026-12-05",
+  "evaluation": "PyTorch neural component versus ONNX neural component",
+  "configuration": "configs/mac_cpu_experiment.yaml",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_rows": "full held-out test split for AUPRC; first up to 256 test rows for max-absolute-output parity",
+  "export_scope": "Transformer/Weibull neural component only",
+  "xgboost_included": false,
+  "results": {
+    "42": {
+      "max_abs_diff_rul": 0.0000457763671875,
+      "max_abs_diff_fail": 1.7881393432617188e-7,
+      "pytorch_neural_test_auprc": 0.5777374545054405,
+      "onnx_neural_test_auprc": 0.5777375669544824,
+      "absolute_auprc_difference": 1.1244904196683336e-7
+    },
+    "43": {
+      "max_abs_diff_rul": 0.00003814697265625,
+      "max_abs_diff_fail": 3.2782554626464844e-7,
+      "pytorch_neural_test_auprc": 0.4204016080230341,
+      "onnx_neural_test_auprc": 0.42040161536927456,
+      "absolute_auprc_difference": 7.346240449290775e-9
+    },
+    "44": {
+      "max_abs_diff_rul": 0.00003814697265625,
+      "max_abs_diff_fail": 1.7881393432617188e-7,
+      "pytorch_neural_test_auprc": 0.450896003185219,
+      "onnx_neural_test_auprc": 0.4508958978901507,
+      "absolute_auprc_difference": 1.0529506827561264e-7
+    }
+  },
+  "interpretation": "Numerical parity is confirmed for the exported neural component on all three seeds. The ONNX and PyTorch neural AUPRC values agree to approximately 1e-7 absolute difference.",
+  "limitations": [
+    "This is not parity validation for the full NADIP ensemble because XGBoost is not part of the ONNX graph.",
+    "The AUPRC comparison uses the neural component on both sides; it is not the full Trained.predict ensemble score.",
+    "The reported output parity sample is limited to the first 256 held-out test rows.",
+    "No INT8 quantization accuracy evaluation is reported here."
+  ],
+  "runtime_note": "PyTorch emitted the known norm_first=True nested-tensor performance-path warning; execution completed and parity results were produced."
+}
