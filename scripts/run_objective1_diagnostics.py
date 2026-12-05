@@ -150,7 +150,9 @@ def main() -> None:
             reports.append(rep)
             print(f"input space seed {seed}: composite MMD {rep['composite']['mmd']:.6f}", flush=True)
         keys = ("mmd", "w1_sinkhorn", "w1_1d_mean")
-        agg = {"note": "variation is over diagnostic subsampling/augmentation seeds on one fixed corpus",
+        agg = {"note": "one fixed corpus. Composite, per-dataset and per-channel estimators use a fixed subsampling seed "
+                       "(src/evaluation/diagnostics.py), so they are identical across seeds and their zero-width "
+                       "intervals are NOT uncertainty estimates; only the single-stressor counterfactuals vary",
                "composite": {k: summarise([r["composite"][k] for r in reports]) for k in keys},
                "per_dataset": {d: {k: summarise([r["per_dataset"][d][k] for r in reports]) for k in keys}
                                for d in reports[0]["per_dataset"]},
