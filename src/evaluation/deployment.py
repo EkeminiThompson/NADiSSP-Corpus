@@ -42,8 +42,11 @@ def drop_and_impute(X: np.ndarray, rate: float, mode: str, rng: np.random.Genera
         np.maximum.accumulate(idx, axis=1, out=idx)
         leading = idx < 0
         first = np.where(~lost, np.arange(T)[None, :], T).min(axis=1)
+        all_lost = first == T
         idx = np.where(leading, np.minimum(first, T - 1)[:, None], idx)
-        return np.take_along_axis(out, idx[:, :, None], axis=1)
+        imputed = np.take_along_axis(out, idx[:, :, None], axis=1)
+        imputed[all_lost] = 0.0
+        return imputed
     if mode != "ffill":
         raise ValueError(f"Unknown imputation mode: {mode}")
     idx = np.where(~lost, np.arange(T)[None, :], -1)
