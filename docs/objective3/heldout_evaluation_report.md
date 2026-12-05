@@ -129,6 +129,9 @@ Acceptance criteria for the bootstrap implementation:
 
 The three-seed output alone does not provide enough information to independently verify those implementation details.
 
+The current `cluster_bootstrap_ci` implementation resamples whole dataset/group clusters and produces **marginal metric intervals** for a single model and evaluation subset. It does not calculate a paired group-bootstrap confidence interval for the difference between NADIP and the comparator, nor a joint source/target paired bootstrap preserving the same sampled groups across both domains. The reported paired model comparisons in this audit are paired across the three training seeds using the paired t procedure; they are **not** paired group-bootstrap comparisons. Do not describe them otherwise.
+
+
 ## 8. Defensible thesis interpretation
 
 A defensible statement is:
