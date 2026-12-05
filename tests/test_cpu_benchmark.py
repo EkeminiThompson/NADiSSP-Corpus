@@ -47,7 +47,23 @@ def test_missing_checkpoint_raises(tmp_path):
     class B:
         C = 4
     try:
-        load_nadip_for_inference(cfg, B(), seed=42)
+        load_nadip_for_inference(cfg, B(), {}, seed=42)
         raise AssertionError("expected FileNotFoundError")
     except FileNotFoundError as e:
         assert "will not train" in str(e)
+
+def test_checkpoint_path_includes_config_fingerprint(tmp_path):
+    import hashlib
+    import json
+    from src.evaluation.cpu_benchmark import required_checkpoint
+    from src.protocol import PROTOCOL_VERSION
+
+    cfg = {"model": {"d_model": 8}, "seed": 42}
+    meta = {"corpus_fingerprint": "fixture-123"}
+    payload = json.dumps(
+        {"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
+        sort_keys=True, separators=(",", ":"), default=str,
+    )
+    config_id = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+    path = required_checkpoint(tmp_path, 42, cfg, meta)
+    assert path == tmp_path / "full_nadip" / "seed42" / config_id / "stage3_joint.pt"
