@@ -78,6 +78,7 @@ def test_load_existing_config_fingerprinted_checkpoint(tmp_path):
             "d_model": 8, "nhead": 2, "num_layers": 1, "dim_feedforward": 16,
             "dropout": 0.0, "head_hidden": 8, "rul_scale": 130.0,
         },
+        "data": {"rul_cap": 130.0},
         "paths": {"checkpoint_dir": str(tmp_path)},
     }
     meta = {"corpus_fingerprint": "fixture-123"}
