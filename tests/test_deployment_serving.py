@@ -48,7 +48,7 @@ def test_packet_loss_curve_shape_and_baseline(full_model, bundle):
     thr = 0.5
     res = dp.packet_loss_curve(t, bundle, rows, thr, [0.0, 0.2, 0.5], seed=1)
     assert [r["packet_loss"] for r in res] == [0.0, 0.2, 0.5]
-    assert res[0]["imputation"] == "none" and res[1]["imputation"] == "ffill" and res[2]["imputation"] == "edge_cache"
+    assert res[0]["imputation"] == "none" and res[1]["imputation"] == "ffill" and res[2]["imputation"] == "window_backfill_ffill"
     assert res[0]["auprc_drop_pct"] == 0.0
 
 
@@ -178,3 +178,14 @@ def test_recovery_epoch_uses_validation_curve_and_reports_failure():
 
 def test_recovery_epoch_handles_nonfinite_validation_baseline():
     assert dp.first_recovery_epoch(0.5, [{"epoch": 1, "validation_auprc": 0.6}], float("nan"), 0.02) is None
+
+
+def test_window_backfill_ffill_uses_first_observation_within_completed_window():
+    class FixedMaskRng:
+        def random(self, shape):
+            assert shape == (1, 4)
+            return np.array([[0.1, 0.2, 0.9, 0.3]])
+
+    X = np.array([[[1.0], [2.0], [3.0], [4.0]]], dtype=np.float32)
+    out = dp.drop_and_impute(X, 0.5, "window_backfill_ffill", FixedMaskRng())
+    np.testing.assert_array_equal(out, np.array([[[3.0], [3.0], [3.0], [3.0]]]))

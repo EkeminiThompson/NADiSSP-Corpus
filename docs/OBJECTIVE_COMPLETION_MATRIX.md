@@ -59,7 +59,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 
 | Evidence | Implementation / output | Completion condition |
 |---|---|---|
-| Packet loss | scripts/deployment_sim.py; target-only test rows | Report forward-fill and zero-fill imputation explicitly; do not label zero-fill as an edge cache |
+| Packet loss | scripts/deployment_sim.py; target-only test rows | Report forward-fill and `window_backfill_ffill` separately; the latter backfills leading positions from the first observed sample in the completed window and is not a persistent prior-window cache. Keep this distinct from the serving API's cached-prediction fallback |
 | Connectivity outage and recovery | simulate_outage; retained target validation labels only | Report drift assumptions, buffer size, recovery curve and limitations |
 | Serving behaviour | FastAPI service tests; `docs/objective4/onnx_parity_20261205.json` | Service validation and cached-prediction fallback are tested; FP32 ONNX parity is measured for the neural component only. Full ensemble serving remains outstanding |
 | Deployment latency | `scripts/benchmark_cpu_deployment.py`; `docs/objective4/deployment_evaluation_report.md`; `docs/objective4/onnx_latency_20261205.json` | Full PyTorch-plus-XGBoost host path: mean 11.735 ms, p95 12.779 ms, 85.22 sequences/s, peak RSS 433.29 MB. Neural-only ONNX host path: mean 0.917–1.379 ms, p95 1.323–2.379 ms. Target-edge hardware, INT8 and full API/network latency remain unmeasured |

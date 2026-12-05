@@ -71,6 +71,10 @@ The benchmark JSON was written locally to `results/objective4_cpu_benchmark_ten_
 
 **Provenance still to archive:** the JSON is currently a local artifact. Before publication, preserve it with a SHA-256 checksum, the exact Git commit checked out during the run, the config file, and the checkpoint provenance sidecars. Until that is done, report this as a user-executed host measurement whose numeric output is recorded here, not as a fully self-contained repository reproduction.
 
+### Packet-loss imputation terminology
+
+For the higher-loss packet-loss condition, the code reports `window_backfill_ffill`: leading missing samples in the completed input window are filled from the first observed sample in that same window, and later gaps use forward-fill. This is a window-internal imputation proxy, **not** a persistent edge cache carried over from a previous window or a device-side cache measurement. The serving API's `edge_cache` fallback is a separate cached-prediction behaviour and must not be conflated with this packet-loss imputation result.
+
 ## Held-out robustness (packet loss, outage + EWC)
 
 Script: `scripts/deployment_sim.py`
