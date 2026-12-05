@@ -8,11 +8,11 @@ import json
 from pathlib import Path
 from typing import Dict, Iterable, List
 
-import numpy as np
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in __import__("sys").path:
-    __import__("sys").path.insert(0, str(ROOT))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 from src.config import add_common_args, load_config, resolve_path
 from src.data import load_corpus
 from src.evaluation.metrics import evaluate, validation_threshold
