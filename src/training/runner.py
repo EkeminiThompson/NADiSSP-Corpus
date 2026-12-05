@@ -143,11 +143,9 @@ def _disc_accuracy(logits: torch.Tensor, labels: torch.Tensor) -> float:
 
 # ----------------------------------------------------------------------------- stage 1: industrial self-supervised pretraining
 def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
-                               rows_source: np.ndarray, seed: int) -> List[Dict]:
-    """Self-supervised contrastive pretraining on source-domain TRAIN windows only.
-
-    No labels, validation rows, target-domain rows or held-out test rows enter this stage.
-    """
+                               rows_source: np.ndarray, seed: int,
+                               progress_path: Optional[Path] = None, log=print) -> List[Dict]:
+    """Source-train-only hybrid pretraining with epoch progress and resumable checkpoints."""
     c = cfg["training"].get("stage1_industrial_pretrain", {})
     if not c.get("enabled", False):
         return []
@@ -161,7 +159,6 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
     opt = torch.optim.Adam(pretrain_params, lr=float(c["lr"]))
     batch_size = int(cfg["training"]["batch_size"])
     rows_per_epoch = min(len(rows_source), int(c.get("rows_per_epoch", 4096)))
-    # Inverse group-size weights stop long recordings / large wells dominating pretraining.
     dataset_ids = bundle.dataset[rows_source]
     group_keys = np.asarray([f"{int(d)}:{g}" for d, g in zip(dataset_ids, bundle.group[rows_source])])
     _, group_inverse, group_counts = np.unique(group_keys, return_inverse=True, return_counts=True)
@@ -169,28 +166,37 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
     for name, weight in (c.get("sampling_weight") or {}).items():
         weights[dataset_ids == DATASET_ID[name]] *= float(weight)
     weights /= weights.sum()
-    history = []
-    for epoch in range(int(c["epochs"])):
+    history: List[Dict] = []
+    first_epoch = 0
+    if progress_path is not None and progress_path.exists():
+        saved = torch.load(progress_path, map_location="cpu", weights_only=False)
+        model.load_state_dict(saved["model_state"])
+        opt.load_state_dict(saved["optimizer_state"])
+        history = list(saved.get("history", []))
+        first_epoch = int(saved.get("next_epoch", 0))
+        log(f"[stage1] resuming at epoch {first_epoch + 1}/{int(c['epochs'])} from {progress_path.name}")
+    log(f"[stage1] source-train windows={len(rows_source)}; sampled/epoch={rows_per_epoch}; "
+        f"batch_size={batch_size}; epochs={int(c['epochs'])}; "
+        f"batches/epoch={(rows_per_epoch + batch_size - 1)//batch_size}")
+    for epoch in range(first_epoch, int(c["epochs"])):
+        epoch_started = time.time()
         model.train()
         sampled = rng.choice(rows_source, size=rows_per_epoch,
                              replace=len(rows_source) < rows_per_epoch, p=weights)
         order = rng.permutation(len(sampled))
         losses = []
-        for start in range(0, len(order), batch_size):
-            selected = order[start:start + batch_size]
+        for start_batch in range(0, len(order), batch_size):
+            selected = order[start_batch:start_batch + batch_size]
             if len(selected) < 4:
                 continue
             row_ids = sampled[selected]
             x = bundle.X[torch.from_numpy(row_ids)]
-            dataset_ids = bundle.dataset[row_ids]
-            view_a = standard_augment(x, c, dataset_ids).to(DEVICE)
-            view_b = standard_augment(x, c, dataset_ids).to(DEVICE)
+            batch_dataset_ids = bundle.dataset[row_ids]
+            view_a = standard_augment(x, c, batch_dataset_ids).to(DEVICE)
+            view_b = standard_augment(x, c, batch_dataset_ids).to(DEVICE)
             z_a = model(view_a)["proj"]
             z_b = model(view_b)["proj"]
             contrastive_loss = nt_xent_loss(z_a, z_b, float(c["temperature"]))
-
-            # Mask complete time steps and sensor channels, then reconstruct only
-            # the deliberately hidden, finite source measurements.
             mask_ratio = float(c.get("mask_ratio", 0.30))
             channel_ratio = float(c.get("mask_channel_ratio", 0.10))
             if not 0.0 < mask_ratio < 1.0 or not 0.0 <= channel_ratio < 1.0:
@@ -198,11 +204,9 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
             time_mask = torch.rand(x.shape[0], x.shape[1], 1) < mask_ratio
             channel_mask = torch.rand(x.shape[0], 1, x.shape[2]) < channel_ratio
             mask = (time_mask | channel_mask).expand_as(x)
-            # Guarantee at least one reconstruction target per sample.
             if not mask.any(dim=(1, 2)).all():
                 mask[:, 0, :] = True
-            finite = torch.isfinite(x)
-            reconstruction_mask = mask & finite
+            reconstruction_mask = mask & torch.isfinite(x)
             x_masked = x.masked_fill(mask, 0.0)
             reconstruction = model.reconstruct(x_masked.to(DEVICE))
             target = torch.nan_to_num(x.to(DEVICE), nan=0.0, posinf=0.0, neginf=0.0)
@@ -211,8 +215,7 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
                 reconstruction_loss = ((reconstruction - target).pow(2)[valid_mask]).mean()
             else:
                 reconstruction_loss = reconstruction.sum() * 0.0
-            reconstruction_weight = float(c.get("reconstruction_weight", 1.0))
-            loss = contrastive_loss + reconstruction_weight * reconstruction_loss
+            loss = contrastive_loss + float(c.get("reconstruction_weight", 1.0)) * reconstruction_loss
             opt.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_(pretrain_params, 5.0)
@@ -221,13 +224,26 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
                            float(reconstruction_loss.item())))
         if not losses:
             raise RuntimeError("industrial pretraining produced no valid contrastive batches; increase rows_per_epoch or reduce batch_size")
-        history.append({
+        record = {
             "epoch": epoch + 1,
             "total_loss": float(np.mean([v[0] for v in losses])),
             "nt_xent": float(np.mean([v[1] for v in losses])),
             "masked_reconstruction_mse": float(np.mean([v[2] for v in losses])),
             "n_source_train_windows": int(rows_per_epoch),
-        })
+            "n_batches": len(losses),
+            "epoch_seconds": float(time.time() - epoch_started),
+        }
+        history.append(record)
+        if progress_path is not None:
+            progress_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = progress_path.with_suffix(progress_path.suffix + ".tmp")
+            torch.save({"model_state": model.state_dict(), "optimizer_state": opt.state_dict(),
+                        "history": history, "next_epoch": epoch + 1, "seed": int(seed)}, tmp_path)
+            tmp_path.replace(progress_path)
+        log(f"[stage1] epoch {epoch + 1}/{int(c['epochs'])} "
+            f"loss={record['total_loss']:.5f} nt_xent={record['nt_xent']:.5f} "
+            f"masked_mse={record['masked_reconstruction_mse']:.5f} "
+            f"batches={record['n_batches']} time={record['epoch_seconds']:.1f}s")
     return history
 
 
@@ -519,8 +535,11 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
 
     pre_cfg = cfg["training"].get("stage1_industrial_pretrain", {})
     if variant.use_pretrained and pre_cfg.get("enabled", False):
+        progress_path = (root / "stage1_industrial_pretrain.progress.pt") if root else None
         run("stage1_industrial_pretrain",
-            lambda: stage1_industrial_pretrain(model, bundle, cfg, rows_pretrain, seed))
+            lambda: stage1_industrial_pretrain(
+                model, bundle, cfg, rows_pretrain, seed, progress_path=progress_path, log=log
+            ))
         t.info["pretrained"] = True
         t.info["pretraining"] = {
             "method": "source_domain_hybrid_masked_reconstruction_plus_nt_xent",
