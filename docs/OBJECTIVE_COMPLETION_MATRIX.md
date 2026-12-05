@@ -75,7 +75,7 @@ Run from the repository root with the project virtual environment active:
 3. Audit it: python scripts/audit_corpus.py --processed-dir data/processed_candidate_v2. Resolve every ERROR before training.
 4. Run the separate static-tabular AI4I benchmark when its CSV is present: python scripts/ai4i_experiment.py.
 5. Run temporal ablations against the candidate corpus: python scripts/run_ablation.py --seeds 10 --set paths.processed_dir=data/processed_candidate_v2.
-6. Run final evaluation against the same corpus: python scripts/evaluate.py --set paths.processed_dir=data/processed_candidate_v2.
+6. Run final evaluation against the same corpus only on suitable compute and after verifying checkpoint/config fingerprints: `scripts/evaluate.py` calls `train_variant` for full NADIP and source-only Transformer, so it can train missing stages; it is **not** a guaranteed inference-only command. Do not run it on the memory-constrained Mac as a quick report-generation step.
 7. Run economic scenarios and deployment simulations from the newly generated results.
 8. Run the separate pump-level LOPO ESPset spectral experiment when ESPset is present: python scripts/espset_experiment.py.
 9. Regenerate figures from the new result artifacts: python scripts/make_figures.py.
