@@ -18,7 +18,7 @@ This repository implements a transfer-learning and domain-adaptation pipeline fo
 
 - Candidate corpus: **24,000 windows** — 10,000 source and 14,000 target.
 - Window length: **50 steps**; unified input schema: **41 slots**.
-- Reconstructed corpus/config fingerprint matched the expected fingerprint: **93a3b0c4ba5d6413**.
+- Verified processed-corpus content fingerprint for the 24,000-window ten-seed pilot: **b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d**. Configuration/run fingerprints are separate identifiers and must not be substituted for the corpus fingerprint.
 - Target-parent audit covered all 14,000 target rows and identified 7,351 unique source-parent rows. Parent-index range and dataset/group/split consistency checks passed.
 - Augmented target windows are repeated views of source-parent observations, not additional independent assets. Parent reuse must be accounted for in analysis.
 
@@ -30,7 +30,7 @@ This repository implements a transfer-learning and domain-adaptation pipeline fo
 
 ### Objectives 2–3: framework and exploratory evaluation
 
-The current recorded evaluation covers three seeds, not the ten-seed protocol:
+The earlier exploratory evaluation below covers three seeds; it is distinct from the completed ten-seed reduced-CPU paired pilot documented in the next section:
 
 | Held-out target metric | Full NADIP (mean ± SD) | Source-only (mean) |
 |---|---:|---:|
@@ -322,7 +322,7 @@ AI4I and ESPset are run separately from the main temporal pipeline:
 Do not describe the following as established findings:
 
 - uniform or statistically conclusive superiority based on the current three-seed comparison;
-- completion of the ten-seed protocol or confirmatory across-seed uncertainty analysis;
+- completion of the full dissertation-scale ten-seed protocol: the reduced CPU-profile ten-seed pilot is complete, but the intended full-scale architecture/schedule and its confirmatory results remain outstanding;
 - causal attribution to individual NADIP components without component-isolating experiments;
 - Nigerian operational validation from benchmark-derived simulated target data;
 - measured savings from the illustrative economic scenario;
