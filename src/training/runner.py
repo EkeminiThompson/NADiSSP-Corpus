@@ -508,7 +508,7 @@ def _write_run_metadata(root: Path, cfg: Dict, meta: Dict, seed: int,
     }
     path = root / "run_metadata.json"
     temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(metadata, indent=2, sort_keys=True, default=str) + "\\n",
+    temporary.write_text(json.dumps(metadata, indent=2, sort_keys=True, default=str) + "\n",
                          encoding="utf-8")
     temporary.replace(path)
 
