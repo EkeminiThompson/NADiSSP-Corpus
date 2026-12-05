@@ -35,10 +35,22 @@
 
 The following fixes are committed on their existing branches; they are not yet on `main` and have not been merged:
 
-- **PR #3 / Objective 2** — new runs write an atomic, immutable `run_metadata.json` containing protocol version, configuration fingerprint and content, corpus metadata, seed, variant, source Git revision when available, and software versions. Existing checkpoints without metadata are marked retroactive/unverified rather than attributed to the current revision. Latest feature-branch CI passed on `dac0acde75341ac5d2a5d29bb03da9fe5ffff517` (run 47487098299).
-- **PR #5 / Objective 4** — inference checkpoint lookup now uses the same config/corpus fingerprint as training; the full NADiP path loads the final Weibull checkpoint and XGBoost artifact. The CPU benchmark measures end-to-end `Trained.predict`, while the outage/EWC path remains explicitly transformer-only and ONNX export is labelled neural-component-only. Corpus/checkpoint-dependent deployment outputs remain unrun.
+- **PR #3 / Objective 2** — new runs write an atomic, immutable `run_metadata.json` containing protocol version, configuration fingerprint and content, corpus metadata, seed, variant, source Git revision when available, and software versions. Existing checkpoints without metadata are marked retroactive/unverified rather than attributed to the current revision. Latest feature-branch CI passed on `999b8a7d587f1ec24ee8974fd38a3f09e7c73c37` (run 47487884049).
+- **PR #5 / Objective 4** — inference checkpoint lookup now uses the same config/corpus fingerprint as training; the full NADiP path loads the final Weibull checkpoint and XGBoost artifact. The CPU benchmark measures end-to-end `Trained.predict`, while the outage/EWC path remains explicitly transformer-only and ONNX export is labelled neural-component-only. The legacy exporter compatibility path passed the full test suite on `adac0483c2af8ab5e0de40178d821e9ec7afc0e3` (run 47488141188). Corpus/checkpoint-dependent deployment outputs remain unrun.
 - **PR #6 / Objective 1** — input-space reports are restricted to held-out test rows; a regression test records that split choice. Multi-seed input-space JSON remains unrun because the processed corpus is not available in the audit environment.
 - **PR #7 / Objectives 2–3** — methodology and held-out evaluation limitations are documented; the branch has been synchronized with the latest PR #3 feature head.
+
+## CI verification
+
+The latest full GitHub Actions test workflows completed successfully on these PR heads:
+- PR #2: `f03d71374d2670cb677c6c2b0b7c0df5693a094f` — run 47315888967.
+- PR #3: `999b8a7d587f1ec24ee8974fd38a3f09e7c73c37` — run 47487884049.
+- PR #5: `adac0483c2af8ab5e0de40178d821e9ec7afc0e3` — run 47488141188.
+- PR #6: `108c60d31882c9c97557595006f06ca185ac9ecd` — run 47488144309.
+- PR #7: `aa838b298664459b0d36e3c8d98cd7468f6b5d54` — run 47487917448.
+- PR #8: `52ceb58787203fe8e00537596f1ef7df4994f8b8` — run 47488148968.
+
+All remain open and unmerged. PR #5 has a subsequent documentation-only ONNX status update; the code-tested commit is unchanged.
 
 ## Still outstanding before dissertation completion
 
