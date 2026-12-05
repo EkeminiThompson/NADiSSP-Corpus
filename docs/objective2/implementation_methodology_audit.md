@@ -1,6 +1,6 @@
 # Objective 2 — NADIP implementation and methodology audit
 
-**Audit scope:** source review of the industrial self-supervised pretraining branch, together with the experiment configuration and the user's reported three-seed evaluation. This is an implementation audit, not a claim that the dissertation-scale experiment has been completed.
+**Audit scope:** source review of the integrated mainline industrial self-supervised pretraining implementation, experiment configuration and the user's reported three-seed evaluation. This is an implementation audit, not a claim that the dissertation-scale experiment has been completed.
 
 ## Executive finding
 
@@ -13,12 +13,12 @@ The user's Mac CPU experiment uses a deliberately reduced configuration. Its res
 | Method component | Implementation observed | Audit conclusion |
 |---|---|---|
 | Backbone | 1-D time-series Transformer, positional encoding, pooled embedding, fault and RUL heads | Implemented |
-| Industrial self-supervised pretraining | Source-domain TRAIN rows only; independent augmented views; NT-Xent plus masked-window reconstruction | Implemented on `feat/industrial-self-supervised-pretraining`; no Kinetics-400 weights |
+| Industrial self-supervised pretraining | Source-domain TRAIN rows only; independent augmented views; NT-Xent plus masked-window reconstruction | Integrated in `main`; no Kinetics-400 weights |
 | Target contrastive adaptation | Target TRAIN windows and fresh parent-derived physics augmentation views | Implemented |
 | Domain adaptation | Gradient reversal with Ganin sigmoid schedule; source/target domain discriminator | Implemented |
 | Heterogeneity adaptation | Dataset-domain classification loss appears in the newer runner implementation | Verify exact active run revision/config before describing as part of the evaluated checkpoint |
 | Supervised task learning | Source labels drive fault and RUL task losses by default; target labels excluded unless explicitly enabled | Consistent with the stated unsupervised/semi-supervised adaptation protocol |
-| Survival/RUL head | Weibull proportional-hazards head; survival event indicator is derived from RUL censoring, not 3W event class | Implemented in the methodology-audit branch; verify it is the code used by the evaluated checkpoints |
+| Survival/RUL head | Weibull proportional-hazards head; survival event indicator is derived from RUL censoring, not 3W event class | Integrated in `main`; exact historical checkpoint provenance still needs verification |
 | Ensemble | XGBoost classifier/regressor trained on source training embeddings/features, with source validation for early stopping | Implemented |
 | Validation | Source-validation loss selects the stage-3 model; primary F1 threshold is source-validation-only | Appropriate primary protocol; target-validation threshold is a secondary sensitivity analysis |
 | Data split | Group-level splits; target rows inherit parent source group and split | Integrity audit reported all five parent checks passing |
@@ -82,7 +82,7 @@ The previously reported three-seed validation ablations are useful component evi
 
 ## Status and remaining acceptance checks
 
-**Implementation:** substantially present in the reviewed feature branch.
+**Implementation:** substantially present in the integrated mainline implementation.
 
 **Checkpoint provenance improvement on the current feature branch:** new runs now write an atomic, immutable `run_metadata.json` in the config-fingerprinted checkpoint directory. It records the protocol version, full configuration and SHA-256 fingerprint, corpus metadata, variant, seed, source Git revision (when available), and Python/PyTorch/NumPy versions. If old checkpoint files are detected without metadata, the sidecar is explicitly marked `added_after_existing_artifacts_detected` and does not attribute them to the current Git revision. Existing historical checkpoints are not rewritten or retroactively certified.
 

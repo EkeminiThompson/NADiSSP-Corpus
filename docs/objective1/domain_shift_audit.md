@@ -78,7 +78,7 @@ Implemented in `src/evaluation/diagnostics.py`.
 - **w1_1d_mean**: exact per-channel 1-D Wasserstein (scipy).
 - Optional permutation p-value on MMD.
 
-`input_space_report` computes these per dataset, per channel, per stressor (via single-stressor counterfactuals), and as a composite. It pools train+val+test for descriptive statistics; it does not use the held-out test for fitting.
+`input_space_report` computes these per dataset, per channel, per stressor (via single-stressor counterfactuals), and as a composite. Its function default pools train+val+test; however, `scripts/report_input_space_shift.py` explicitly calls `splits=("test",)`, so the archived multi-seed report is restricted to held-out test rows. These are descriptive diagnostics, not model fitting.
 
 ### 2.2 Embedding-space metrics
 
@@ -107,7 +107,7 @@ From the completed Mac CPU evaluation (source-validation threshold, held-out tes
 |---|---|
 | Pre-adaptation MMD | 0.3123 |
 | Post-adaptation MMD | 0.2538 |
-| Mean MMD reduction | 19.1 % (interval crosses zero) |
+| Relative MMD reduction of reported means | 18.7 % (interval crosses zero) |
 | Sinkhorn Wasserstein reduction | 20.7 % (interval crosses zero) |
 
 **Do not reuse earlier claims of 60–68 % reduction.** The final multi-seed evidence shows a modest mean reduction whose confidence interval includes zero.

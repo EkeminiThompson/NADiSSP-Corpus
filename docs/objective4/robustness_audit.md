@@ -12,7 +12,7 @@ Target-domain test (source-validation threshold):
 Embedding shift (test):
 
 - Pre-adaptation MMD 0.3123 → post-adaptation MMD 0.2538
-- Mean MMD reduction 19.1 % (interval crosses zero)
+- Relative MMD reduction 18.7 % (interval crosses zero)
 - Sinkhorn Wasserstein reduction 20.7 % (interval crosses zero)
 
 **Do not reuse earlier claims of 60–68 % reduction.**

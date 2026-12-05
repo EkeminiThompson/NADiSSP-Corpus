@@ -16,7 +16,7 @@
 ## Stale figures corrected
 
 - Previous audit used validation AUPRC ≈ 0.624 for economics. That is superseded by the held-out target AUPRC 0.4636.
-- Domain-shift reductions of 60–68 % are not supported by the final embedding-shift numbers (19 % MMD, 21 % Sinkhorn; both intervals cross zero).
+- Domain-shift reductions of 60–68 % are not supported by the final embedding-shift numbers (18.7 % MMD, 20.7 % Sinkhorn; both intervals cross zero).
 
 ## Assumptions not calibrated to Nigerian operator data
 
