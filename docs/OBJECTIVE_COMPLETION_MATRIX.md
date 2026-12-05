@@ -36,7 +36,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 | Component ablations | GRL, SimCLR, Weibull, XGBoost and dataset-restricted variants | Report which components contribute; mark non-applicable variants honestly |
 | Target-domain benefit | `scripts/run_ten_seed_evaluation.py`; `results/.../aggregate.json` | Complete all requested matched seeds for full NADiP and source-only Transformer; report target-only paired AUPRC, F1 and RUL RMSE effects with across-seed intervals |
 
-**Still required:** execute the ten-seed runner on the verified corpus/checkpoints, inspect the aggregate and failure records, then complete the separate component-isolating ablation runs. The runner implementation is not evidence that ten seeds have completed. A successful implementation is not itself evidence that adaptation improves predictive performance.
+**Recorded:** a ten-seed paired full-NADIP versus source-only Transformer pilot is complete under `configs/mac_cpu_experiment.yaml`; see `docs/TEN_SEED_CPU_PILOT_20261205.md`. It shows positive mean target-domain effects with across-seed intervals excluding zero, but is explicitly exploratory because the CPU architecture and schedule are reduced. **Still required:** full dissertation-scale evaluation and component-isolating multi-seed ablations. This comparison does not identify the causal contribution of individual components.
 
 ## Objective 3 — Evaluate predictive, adaptation, computational and economic performance
 
@@ -51,7 +51,7 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 | Computational performance | Training time, ONNX parity, host latency | Report hardware, software versions, mean and p95; do not transfer host latency to Jetson/Raspberry Pi |
 | Economic scenario | scripts/run_economics.py; results/economics_summary.json | Use measured target AUPRC, propagate its seed uncertainty, disclose efficacy and cost assumptions |
 
-**Still required:** run the complete experiment; verify result files and confidence intervals; replace all unsupported dissertation values. Economic outputs must be presented as sensitivity/scenario analysis unless primary operator cost data are available.
+**Recorded:** the reduced CPU-profile ten-seed paired comparison is documented in `docs/TEN_SEED_CPU_PILOT_20261205.md`. A host-only batch-one PyTorch-plus-XGBoost CPU inference benchmark was also measured on macOS (mean 11.735 ms, p95 12.779 ms, 85.22 sequences/s, peak process RSS 433.29 MB); see `docs/objective4/deployment_evaluation_report.md`. **Still required:** run the dissertation-scale configuration; archive raw aggregate/per-seed and benchmark JSON files with checksums and exact code/checkpoint provenance; complete component ablations; reconcile all dissertation tables against saved outputs; and assess deployment on the intended edge hardware. Economic outputs must be presented as sensitivity/scenario analysis unless primary operator cost data are available.
 
 ## Objective 4 — Robustness and generalisability
 
@@ -61,8 +61,8 @@ This file is the evidence checklist for the dissertation. A passing test suite e
 |---|---|---|
 | Packet loss | scripts/deployment_sim.py; target-only test rows | Report forward-fill and zero-fill imputation explicitly; do not label zero-fill as an edge cache |
 | Connectivity outage and recovery | simulate_outage; retained target validation labels only | Report drift assumptions, buffer size, recovery curve and limitations |
-| Serving behaviour | FastAPI service tests and ONNX parity | Demonstrate service validation and cached-prediction fallback separately from sensor-imputation tests |
-| Deployment latency | ONNX benchmark | Report only the hardware actually measured |
+| Serving behaviour | FastAPI service tests; `docs/objective4/onnx_parity_20261205.json` | Service validation and cached-prediction fallback are tested; FP32 ONNX parity is measured for the neural component only. Full ensemble serving remains outstanding |
+| Deployment latency | `scripts/benchmark_cpu_deployment.py`; `docs/objective4/deployment_evaluation_report.md`; `docs/objective4/onnx_latency_20261205.json` | Full PyTorch-plus-XGBoost host path: mean 11.735 ms, p95 12.779 ms, 85.22 sequences/s, peak RSS 433.29 MB. Neural-only ONNX host path: mean 0.917–1.379 ms, p95 1.323–2.379 ms. Target-edge hardware, INT8 and full API/network latency remain unmeasured |
 | Cross-asset generalisability | Group-wise held-out units/wells within each dataset | Describe this as within-dataset unseen-group evaluation; do not claim leave-one-dataset-out transfer unless that experiment is run |
 | Nigerian ecological validity | Public benchmarks plus documented perturbations | Explicitly state that live Nigerian facility validation remains future work without approved local telemetry |
 

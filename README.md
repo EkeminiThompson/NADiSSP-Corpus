@@ -8,7 +8,7 @@ Research code and reproducible experiments for the dissertation:
 
 This repository implements a transfer-learning and domain-adaptation pipeline for heterogeneous industrial time-series data, alongside separate experiments for datasets with different modalities.
 
-**Research status: 5 December 2026.** Corpus integrity work, Objective 1 input-shift diagnostics, and an exploratory three-seed evaluation are recorded. The ten-seed evaluation and several confirmatory statistical and deployment checks are not complete. Software implementation is not, by itself, evidence that every research objective is empirically complete.
+**Research status: 5 December 2026.** Corpus integrity work, Objective 1 diagnostics, a three-seed exploratory comparison, and a completed ten-seed paired evaluation under the reduced Mac CPU profile are recorded. The ten-seed result is promising pilot evidence, not the full dissertation-scale experiment. Component ablations, complete deployment evidence, external Nigerian field validation, and final provenance archival remain outstanding. Software implementation is not, by itself, evidence that every research objective is empirically complete.
 
 ---
 
@@ -72,6 +72,22 @@ Run or resume the evaluation:
 
 Outputs include one JSON file per variant/seed, `aggregate.partial.json` during execution, and `aggregate.json` at completion. `ten_seed_confirmatory_complete` is true only when all ten requested seeds have valid paired results for both variants. A run using `mac_cpu_experiment.yaml` is a resource-constrained CPU-profile experiment and must be labelled accordingly; it is not equivalent to the full dissertation-scale configuration.
 
+### Ten-seed paired evaluation: reduced CPU-profile pilot
+
+A ten-seed paired evaluation (seeds 42–51) is complete for full NADIP versus the source-only Transformer using `configs/mac_cpu_experiment.yaml`. All 20 per-variant/per-seed records completed with matching corpus and configuration fingerprints. The run reports 4,898 overall test observations, including 2,859 target observations across 307 groups. Threshold selection used source-validation labels and was frozen before test evaluation.
+
+| Held-out target metric | Full NADIP mean | Source-only mean | Paired benefit (95% CI) | Holm-adjusted p |
+|---|---:|---:|---:|---:|
+| AUPRC | **0.4657** | 0.4028 | +0.0629 [0.0308, 0.0949] | 0.0065 |
+| F1 | **0.4732** | 0.4003 | +0.0730 [0.0276, 0.1183] | 0.0163 |
+| RUL RMSE | **40.90** | 46.99 | +6.09 [1.07, 11.11] | 0.0254 |
+
+The six overall/target paired comparisons also remain below 0.05 after Holm correction. Full results, confidence intervals, effect sizes, protocol details, and limitations are documented in [docs/TEN_SEED_CPU_PILOT_20261205.md](docs/TEN_SEED_CPU_PILOT_20261205.md).
+
+**Interpretation:** this supports a repeatable mean benefit under the tested reduced CPU profile. That profile uses a 2-layer, 64-dimensional Transformer and short training schedules; it is explicitly exploratory and is not the dissertation-scale protocol. The comparison is full framework versus source-only Transformer, not a component-isolating ablation. The target domain is simulated from benchmark data, not Nigerian operator telemetry.
+
+The raw per-seed JSON records and aggregate remain in the local experiment output directory and have not yet been archived in Git. Preserve them and archive exact code/checkpoint provenance before final publication.
+
 ### Paired group-bootstrap comparison: NADIP vs source-only — 5 December 2026
 
 A paired group-bootstrap evaluation compared full NADIP with the source-only transformer using existing checkpoints for seeds 42, 43, and 44. No model retraining was performed.
@@ -112,10 +128,10 @@ Machine-readable report: `results/paired_group_bootstrap_20261205/paired_group_b
 
 The following items remain open and must not be described as completed:
 
-1. **Ten-seed evaluation:** ten seeds are configured, but only three completed seeds are currently recorded.
-2. **Confirmatory uncertainty analysis:** paired group-bootstrap intervals are now recorded for three seeds, conditional on each trained model. A ten-seed evaluation and a separate across-seed uncertainty analysis remain outstanding.
+1. **Full dissertation-scale evaluation:** the reduced CPU-profile ten-seed pilot is complete, but the full dissertation-scale architecture, training schedule, and compute protocol remain unrun.
+2. **Complementary uncertainty analysis:** the ten-seed paired across-seed comparison is complete for full NADIP versus source-only Transformer. Component-isolating ablations and paired group-bootstrap intervals remain separate requirements; across-seed intervals and within-seed group-resampling intervals answer different questions.
 3. **Component ablations:** the current three-seed comparison does not isolate the causal contribution of each component. The planned multi-variant evaluation must be completed and interpreted.
-4. **Objective 4 deployment evidence:** the corrected three-seed deployment simulation and neural-component ONNX exports are recorded below. Dedicated host CPU latency/throughput/memory benchmarking and full neural-plus-XGBoost serving validation remain outstanding. ONNX export covers the transformer-Weibull neural component only; the XGBoost ensemble is not exported.
+4. **Objective 4 deployment evidence:** the corrected three-seed deployment simulation, neural-component ONNX software checks, and host-only CPU inference measurement are recorded in `docs/objective4/deployment_evaluation_report.md`. On the Mac, batch-one end-to-end PyTorch-plus-XGBoost inference measured 11.735 ms mean, 12.779 ms p95, 85.22 sequences/s, and 433.29 MB peak process RSS. Intended edge hardware, target-Mac ONNX/INT8 parity, full FastAPI/network latency, and full neural-plus-XGBoost ONNX serving remain outstanding. ONNX export covers the Transformer-Weibull neural component only; the XGBoost ensemble is not exported.
 5. **Checkpoint provenance:** not every historical checkpoint has a provenance sidecar. A matching corpus/config fingerprint does not prove the exact Git commit that produced every historical weight file.
 6. **Nigerian field validity:** the target domain is benchmark-derived and stressor-simulated. No ethics-approved, operator-supplied Nigerian facility telemetry has yet established external field validity.
 7. **Economics:** the economic analysis is a scenario model. Zero default deployment CAPEX/OPEX and assumed incident-reduction efficacy are not measured commercial savings.
@@ -255,6 +271,24 @@ Reproduce with:
       --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 
 The full deployment test module passed 15/15 tests, and the full test suite passed 132/132 tests in 984.35 seconds. These tests establish tested software behaviour, not field performance.
+### Additional target-Mac ONNX validation and deployment evidence — 5 December 2026
+
+After the corrected simulation, the target Mac completed numerical parity checks and ONNX Runtime CPU latency measurements for seeds 42, 43, and 44. Machine-readable measurements are archived in [ONNX parity results](docs/objective4/onnx_parity_20261205.json) and [ONNX latency results](docs/objective4/onnx_latency_20261205.json). The packet-loss and outage interpretation is in [deployment simulation summary](docs/objective4/deployment_simulation_summary_20261205.md).
+
+**Numerical parity (Transformer/Weibull neural component only):** maximum absolute RUL output differences were 3.81e-5–4.58e-5; maximum failure-probability differences were 1.79e-7–3.28e-7. Full held-out test AUPRC differences between PyTorch neural and ONNX neural outputs were 7.35e-9–1.12e-7 across the three seeds. The comparison uses the neural component on both sides; XGBoost is not included in the ONNX graph.
+
+| Seed | ONNX mean latency | ONNX p95 latency | Throughput |
+|---|---:|---:|---:|
+| 42 | 1.379 ms | 2.379 ms | 725.06 sequences/s |
+| 43 | 0.917 ms | 1.323 ms | 1,090.57 sequences/s |
+| 44 | 1.010 ms | 1.650 ms | 990.03 sequences/s |
+
+Latency used 200 repeats with 50-step, 41-channel inputs on macOS 10.15.8 x86_64. These are host measurements of the neural component only; they exclude XGBoost, FastAPI/network overhead, and edge hardware. They must not be compared directly with the separate 11.735 ms full PyTorch-plus-XGBoost benchmark as if they were the same inference path. INT8 quantization accuracy/latency was not measured on the target Mac.
+
+**Packet loss:** at 50% simulated packet loss, AUPRC drops were 5.52%, 3.61%, and 4.76% for seeds 42, 43, and 44. **Outage:** quarter-outage adaptation results were mixed; two seeds did not meet the validation recovery criterion and one met it after two adaptation epochs. Recovery epoch zero in shorter scenarios means the reconnection validation score was already within 0.02 absolute AUPRC of clean validation, not instant operational adaptation. The outage procedure is supervised labelled-buffer fine-tuning with group-disjoint validation selection, not unsupervised self-learning.
+
+These additions improve the software-level deployment evidence but do not establish production readiness, Nigerian field validity, edge-device performance, or full neural-plus-XGBoost ONNX serving.
+
 ---
 
 ## 6. Data layout

@@ -56,7 +56,7 @@ def test_outage_simulation_runs_and_buffer_shrinks_beyond_cache(full_model, bund
     t, _ = full_model
     short = dp.simulate_outage(t, bundle, 24, cfg, seed=1)
     long = dp.simulate_outage(t, bundle, 2160, cfg, seed=1)
-    assert short["buffer_rows"] > long["buffer_rows"]                    # beyond the 72 h cache only the tail survives
+    assert short["adaptation_buffer_rows"] > long["adaptation_buffer_rows"]  # beyond the 72 h cache only the tail survives
     assert long["drift_strength_std"] > short["drift_strength_std"]
     assert len(short["recovery_curve"]) == cfg["deployment"]["recovery_max_epochs"]
 
