@@ -75,8 +75,6 @@ Difference conventions: AUPRC and F1 are full NADIP minus source-only; RUL RMSE 
 - The results do not establish uniform superiority across seeds or metrics.
 - The target data are benchmark-derived and stressor-simulated; this is not validation on Nigerian operator field telemetry.
 
-Machine-readable report: `results/paired_group_bootstrap_20261205/paired_group_bootstrap.json`.
-
 Machine-readable report: `results/paired_group_bootstrap_20261205/paired_group_bootstrap.json`. The analysis script used for this run (`scripts/paired_group_bootstrap.py`) is currently present in the local working tree but is not yet tracked on this branch; commit the script and its regression tests before treating the command as reproducible from a clean repository checkout.
 
 ---
