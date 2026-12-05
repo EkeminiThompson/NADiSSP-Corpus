@@ -22,6 +22,7 @@ Measured fields (host only):
 
 - end-to-end `Trained.predict` mean / p50 / p95 latency (ms), including XGBoost when enabled
 - throughput (sequences/s)
+- PyTorch thread count and saved XGBoost estimator worker count
 - neural model parameter size (MB); XGBoost artifact size is included in checkpoint file sizes
 - **peak_rss_mb**: process maximum resident set size after the timed loop (`resource.ru_maxrss`)
 - **peak_python_mb**: tracemalloc peak during the timed loop
