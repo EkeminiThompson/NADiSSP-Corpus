@@ -46,6 +46,7 @@ def main():
     ap.add_argument("--overwrite-output", action="store_true", help="Allow replacing an existing deployment.json")
     a = ap.parse_args()
     cfg = load_config(a.config, a.overrides)
+    output_path = resolve_output_path(a.output_dir, resolve_path(cfg, "results_dir"), "deployment.json", a.overwrite_output)
     seeds = a.seeds or ([a.seed] if a.seed is not None else [int(cfg["seed"])])
 
     try:
@@ -97,8 +98,7 @@ def main():
         "per_seed": per_seed,
         "note": "Held-out test windows. Simulated packet loss and outage. Not Nigerian field telemetry. Economics are not computed here.",
     }
-    path = resolve_output_path(a.output_dir, resolve_path(cfg, "results_dir"), "deployment.json", a.overwrite_output)
-    dump(result, path)
+    dump(result, output_path)
     print(json.dumps({"wrote": str(path), "seeds": seeds, "onnx": [r["onnx"]["status"] for r in per_seed]}))
 
 
