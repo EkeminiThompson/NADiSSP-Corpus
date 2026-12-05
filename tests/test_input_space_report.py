@@ -33,7 +33,10 @@ def test_input_space_script_fails_without_corpus(tmp_path):
 
 
 def test_input_space_report_uses_heldout_test_split(monkeypatch):
-    from scripts import report_input_space_shift as report
+    import sys
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "scripts"))
+    import report_input_space_shift as report
 
     seen = []
 
