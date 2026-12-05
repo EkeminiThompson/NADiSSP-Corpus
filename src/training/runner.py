@@ -248,7 +248,7 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
 
 
 # ---------------------------------------------------------------------------- stage 2
-def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t: np.ndarray, seed: int) -> List[Dict]:
+def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t: np.ndarray, seed: int, log=print) -> List[Dict]:
     c = cfg["training"]["stage2_simclr"]
     rng = np.random.default_rng(seed)
     opt = torch.optim.Adam(list(model.backbone.parameters()) + list(model.projector.parameters()), lr=c["lr"])
@@ -260,6 +260,7 @@ def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t
     per_epoch = min(len(rows_t), int(c.get("rows_per_epoch", 4096)))
     hist = []
     for ep in range(c["epochs"]):
+        epoch_started = time.time()
         model.train()
         rows = rng.choice(rows_t, size=per_epoch, replace=len(rows_t) < per_epoch, p=weights)
         vb = vm.view_b(rows)                                                  # fresh physics views, refreshed every epoch
@@ -275,7 +276,12 @@ def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t
             loss = nt_xent_loss(za, zb, c["temperature"])
             opt.zero_grad(); loss.backward(); opt.step()
             losses.append(loss.item())
-        hist.append({"epoch": ep + 1, "nt_xent": float(np.mean(losses)) if losses else float("nan")})
+        record = {"epoch": ep + 1, "nt_xent": float(np.mean(losses)) if losses else float("nan"),
+                  "n_target_train_windows": int(per_epoch), "n_batches": len(losses),
+                  "epoch_seconds": float(time.time() - epoch_started)}
+        hist.append(record)
+        log(f"[stage2] epoch {ep + 1}/{int(c['epochs'])} nt_xent={record['nt_xent']:.5f} "
+            f"batches={record['n_batches']} time={record['epoch_seconds']:.1f}s")
     return hist
 
 
@@ -557,7 +563,7 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
         }
 
     if variant.use_simclr and len(rows_t):
-        run("stage2_simclr", lambda: stage2_simclr(model, bundle, vm, cfg, rows_t, seed))
+        run("stage2_simclr", lambda: stage2_simclr(model, bundle, vm, cfg, rows_t, seed, log=log))
     run("stage3_joint", lambda: stage3_joint(model, bundle, vm, cfg, variant, rows_s, rows_t, rows_val, seed))
     if variant.use_weibull:
         run("stage4_weibull", lambda: stage4_weibull(model, bundle, cfg, rows_s, rows_val, seed))
