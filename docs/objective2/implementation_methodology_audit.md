@@ -84,11 +84,13 @@ The previously reported three-seed validation ablations are useful component evi
 
 **Implementation:** substantially present in the reviewed feature branch.
 
+**Checkpoint provenance improvement on the current feature branch:** new runs now write an atomic, immutable `run_metadata.json` in the config-fingerprinted checkpoint directory. It records the protocol version, full configuration and SHA-256 fingerprint, corpus metadata, variant, seed, source Git revision (when available), and Python/PyTorch/NumPy versions. If old checkpoint files are detected without metadata, the sidecar is explicitly marked `added_after_existing_artifacts_detected` and does not attribute them to the current Git revision. Existing historical checkpoints are not rewritten or retroactively certified.
+
 **Objective 2 is not yet fully closed** until:
-- The exact commit used to produce the three-seed checkpoints is identified.
+- The exact commit/config/corpus identity for the already-reported three-seed checkpoints is independently established; the new sidecar improves future runs but cannot reconstruct missing historical provenance.
 - The active config and checkpoint metadata prove which pretraining, architecture, stage schedule and data protocol were actually used.
 - The canonical dissertation configuration is made consistent with the intended final methodology.
-- The relevant tests are run against that exact commit.
+- The relevant tests pass on the exact final feature-branch commit.
 - The thesis methodology and results distinguish exploratory CPU-profile evidence from any final-scale experiment.
 
-No training or test suite was executed as part of this source-only audit.
+No training or final-scale experiment was executed as part of this source review.
