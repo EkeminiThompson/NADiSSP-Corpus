@@ -53,7 +53,7 @@ Script: `scripts/deployment_sim.py`
 - Inference-only: missing checkpoint → exit 2, no training
 - Primary threshold from **source-validation labels only** (`bundle.idx("val", domain=0, labelled=True)`)
 - Held-out test windows for packet loss; simulated outage + EWC recovery
-- ONNX export is attempted; failure is recorded and is **not** treated as success
+- ONNX export is attempted for the Transformer/Weibull neural component only; the XGBoost ensemble is not exported. Failure is recorded and is **not** treated as success
 
 ```bash
 python scripts/deployment_sim.py \
@@ -80,7 +80,7 @@ In the audit environment the export failed with:
 - `ModuleNotFoundError: No module named 'onnxscript'`
 - subsequent `aten::clamp` type error when `onnxscript` was installed
 
-Until that path is fixed on the target machine, use the PyTorch CPU benchmark above. Do not fabricate ONNX latency or INT8 accuracy numbers.
+Even if neural ONNX export succeeds, it is not a full NADiP ensemble export because the XGBoost stage is excluded. Until export and ensemble parity are addressed, use the end-to-end PyTorch CPU benchmark above. Do not fabricate ONNX latency or INT8 accuracy numbers.
 
 ## Service
 
