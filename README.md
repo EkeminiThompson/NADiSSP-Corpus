@@ -271,6 +271,24 @@ Reproduce with:
       --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
 
 The full deployment test module passed 15/15 tests, and the full test suite passed 132/132 tests in 984.35 seconds. These tests establish tested software behaviour, not field performance.
+### Additional target-Mac ONNX validation and deployment evidence — 5 December 2026
+
+After the corrected simulation, the target Mac completed numerical parity checks and ONNX Runtime CPU latency measurements for seeds 42, 43, and 44. Machine-readable measurements are archived in [ONNX parity results](docs/objective4/onnx_parity_20261205.json) and [ONNX latency results](docs/objective4/onnx_latency_20261205.json). The packet-loss and outage interpretation is in [deployment simulation summary](docs/objective4/deployment_simulation_summary_20261205.md).
+
+**Numerical parity (Transformer/Weibull neural component only):** maximum absolute RUL output differences were 3.81e-5–4.58e-5; maximum failure-probability differences were 1.79e-7–3.28e-7. Full held-out test AUPRC differences between PyTorch neural and ONNX neural outputs were 7.35e-9–1.12e-7 across the three seeds. The comparison uses the neural component on both sides; XGBoost is not included in the ONNX graph.
+
+| Seed | ONNX mean latency | ONNX p95 latency | Throughput |
+|---|---:|---:|---:|
+| 42 | 1.379 ms | 2.379 ms | 725.06 sequences/s |
+| 43 | 0.917 ms | 1.323 ms | 1,090.57 sequences/s |
+| 44 | 1.010 ms | 1.650 ms | 990.03 sequences/s |
+
+Latency used 200 repeats with 50-step, 41-channel inputs on macOS 10.15.8 x86_64. These are host measurements of the neural component only; they exclude XGBoost, FastAPI/network overhead, and edge hardware. They must not be compared directly with the separate 11.735 ms full PyTorch-plus-XGBoost benchmark as if they were the same inference path. INT8 quantization accuracy/latency was not measured on the target Mac.
+
+**Packet loss:** at 50% simulated packet loss, AUPRC drops were 5.52%, 3.61%, and 4.76% for seeds 42, 43, and 44. **Outage:** quarter-outage adaptation results were mixed; two seeds did not meet the validation recovery criterion and one met it after two adaptation epochs. Recovery epoch zero in shorter scenarios means the reconnection validation score was already within 0.02 absolute AUPRC of clean validation, not instant operational adaptation. The outage procedure is supervised labelled-buffer fine-tuning with group-disjoint validation selection, not unsupervised self-learning.
+
+These additions improve the software-level deployment evidence but do not establish production readiness, Nigerian field validity, edge-device performance, or full neural-plus-XGBoost ONNX serving.
+
 ---
 
 ## 6. Data layout
