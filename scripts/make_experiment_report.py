@@ -158,7 +158,7 @@ def figure_representation(diag, out):
             style(ax)
             ax.set_yticks(range(len(scopes)), scopes)
             ax.set_ylim(len(scopes) - 0.5, -0.5)
-            ax.set_title(f"{e['adapted']} vs {e['reference']}: {title}", fontsize=9)
+            ax.set_title(f"{e['adapted']} vs {e['reference']}\n{title}", fontsize=8)
     axes[0][0].legend(frameon=False, fontsize=8)
     fig.suptitle("Representation shift on held-out test rows (mean and 95% CI over training seeds)", fontsize=11)
     fig.tight_layout()
