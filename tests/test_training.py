@@ -99,6 +99,20 @@ def test_target_rows_never_in_task_loss_by_default(cfg, bundle, meta, tmp_path):
     assert on.info["n_supervised_train"] == off.info["n_source_train"] + n_lab_t              # option adds the retained 30%
 
 
+def test_checkpoint_run_metadata_records_provenance(cfg, bundle, meta, full_model):
+    _, ck = full_model
+    metadata_paths = list(ck.rglob("run_metadata.json"))
+    assert len(metadata_paths) == 1
+    metadata = json.loads(metadata_paths[0].read_text(encoding="utf-8"))
+    assert metadata["schema_version"] == 1
+    assert metadata["variant"] == "full_nadip"
+    assert metadata["seed"] == 0
+    assert len(metadata["config_fingerprint_sha256"]) == 64
+    assert metadata["corpus_meta"] == meta
+    assert metadata["pytorch_version"]
+    assert metadata["numpy_version"]
+
+
 def test_resume_reproduces_predictions(cfg, bundle, meta, full_model):
     t, ck = full_model
     t2 = train_variant(cfg, bundle, meta, VARIANTS["full_nadip"], 0, ckpt_root=ck, log=lambda *a: None)      # all stages resumed
