@@ -38,6 +38,7 @@ def main():
     ap.add_argument("--overwrite-output", action="store_true", help="Allow replacing an existing benchmark JSON")
     a = ap.parse_args()
     cfg = load_config(a.config, a.overrides)
+    output_path = resolve_output_path(a.output_dir, resolve_path(cfg, "results_dir"), "cpu_deployment_benchmark.json", a.overwrite_output)
     out = {
         "host": host_info(),
         "config": str(a.config),
@@ -68,11 +69,10 @@ def main():
     out["checkpoint_files_bytes"] = {p.name: p.stat().st_size for p in list(stage.glob("*.pt")) + list(stage.glob("*.joblib"))}
     out["note"] = "Host-only end-to-end NADiP CPU measurement, including XGBoost when enabled. Not ONNX/INT8 or production-edge hardware."
 
-    path = resolve_output_path(a.output_dir, resolve_path(cfg, "results_dir"), "cpu_deployment_benchmark.json", a.overwrite_output)
-    with open(path, "w") as f:
+    with open(output_path, "w") as f:
         json.dump(out, f, indent=2)
     print(json.dumps(out, indent=2))
-    print(f"wrote {path}")
+    print(f"wrote {output_path}")
 
 
 if __name__ == "__main__":
