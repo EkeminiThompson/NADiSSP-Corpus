@@ -4,6 +4,72 @@ Code for the dissertation's methodology (Chapters 3-4). **Nothing in this reposi
 Every number in a table is produced by running the pipeline; `docs/ALIGNMENT.md` maps each dissertation
 section/table to the code that implements it and lists where the document disagrees with itself.
 
+## Current research and execution status (5 December 2026)
+
+The repository is in an evidence-consolidation and deployment-validation phase. The results below are
+the current recorded results, not a claim that every dissertation objective or validation gate is complete.
+
+### Completed and recorded
+
+- **Corpus integrity:** the candidate corpus contains 24,000 windows (10,000 source; 14,000 target),
+  with 50-step windows and 41 input slots. The reconstructed corpus/config fingerprint was checked
+  against the recorded expected fingerprint and matched.
+- **Target-parent audit:** all 14,000 target rows were checked; 7,351 unique source-parent rows were
+  identified, with parent indices and dataset/group/split consistency checks passing.
+- **Objective 1 input-space diagnostic:** the composite MMD diagnostic is 0.4101081572. It is one
+  fixed-corpus descriptive measurement, not a multi-seed estimate. The separately reported
+  stressor-seed sensitivity contains seven seed-dependent summaries. The reported MMD reduction
+  from 0.3123 to 0.2538 is 18.7%.
+- **Three-seed held-out evaluation:** the current exploratory full-NADIP target results are AUPRC
+  0.464 (SD 0.078), F1 0.483 (SD 0.031), and CMAPSS-only RUL RMSE 38.53 (SD 5.73).
+  Source-only comparison results are AUPRC 0.430, F1 0.406, and RUL RMSE 43.57.
+  The paired three-seed confidence intervals include zero for all three comparisons; these results
+  do not establish a statistically reliable improvement.
+- **Implementation safeguards:** CPU benchmark and deployment-simulation outputs can be directed
+  to isolated output directories. Existing files are not overwritten unless the explicit
+  `--overwrite-output` flag is supplied.
+
+### Still in progress / limitations
+
+- The protocol configures ten seeds, but only three completed evaluation seeds are currently
+  recorded. Treat the results as exploratory; the ten-seed evaluation is not complete.
+- Paired group-bootstrap confidence intervals for model differences remain outstanding. Existing
+  marginal/cluster summaries are not a substitute for a paired group-bootstrap comparison.
+- The three-seed NADIP-versus-source-only comparison changes multiple components; it is not a
+  component-isolating causal ablation.
+- Objective 4 deployment simulation, host CPU latency/memory measurement, and ONNX export/parity
+  still require successful execution and archived outputs on the target host. ONNX export covers
+  the neural component, not the complete XGBoost-plus-neural pipeline.
+- Historical checkpoint files do not all have provenance sidecars. A matching reconstructed
+  corpus/config fingerprint does not independently prove the exact Git commit that produced every
+  historical weight file.
+- The Nigerian target domain is benchmark-derived and stressor-simulated. No ethics-approved,
+  operator-supplied Nigerian facility telemetry has yet established external field validity.
+  Simulated robustness is not field validation.
+- The economic model remains a scenario analysis; zero default deployment CAPEX/OPEX and assumed
+  incident-reduction efficacy must not be presented as measured commercial savings.
+
+### Next reproducible deployment check
+
+After pulling the current `main` branch and confirming the configured checkpoint files exist, run
+the following from the repository root. This uses existing checkpoints; it does not train a model.
+The dated output directory keeps this run separate from prior results and refuses accidental overwrite.
+
+```bash
+python scripts/deployment_sim.py \
+  --config configs/mac_cpu_experiment.yaml \
+  --seeds 42 43 44 \
+  --output-dir results/objective4_deployment_final_20261205 \
+  --set paths.processed_dir=data/processed_candidate_v5 \
+  --set paths.results_dir=results/nadip_mac_cpu_multiseed \
+  --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed
+```
+
+Expected report: `results/objective4_deployment_final_20261205/deployment.json`.
+If the required checkpoint is absent, stop and record the missing artifact; do not silently retrain
+or substitute a different checkpoint. If the output already exists, choose a new dated directory
+rather than overwriting it.
+
 ## What the pipeline does
 
 | Stage | Code | Dissertation |
@@ -131,10 +197,11 @@ Config lives in `configs/nadip.yaml` (every value is commented with its section/
 * **Projected, not measured:** latency on the Table 4.10 edge devices (Jetson, Raspberry Pi etc.) and anything
   involving a live Nigerian facility. The economic model is a simulation whose incident reduction is
   `efficacy (0.70) x measured AUPRC`; deployment capex/opex default to 0 until you set them.
-* **Full-scale data/results are not committed:** raw benchmark data are excluded and automated tests use
-  synthetic fixtures. A separate ESPset LOPO analysis has been run in the local working environment; preserve its
-  fold-level and summary outputs under results/espset/lopo before citing it. The complete temporal protocol still
-  needs to be run and archived against the real CMAPSS/3W files using the current code and configuration; run AI4I separately with its tabular protocol.
+* **Data and artifact availability:** raw benchmark data are excluded and automated tests use synthetic
+  fixtures. Research outputs are generated under the configured local `results/` directories; do not assume
+  every local result or checkpoint is committed. Archive the exact configuration, seed list, checkpoint
+  provenance, and generated report alongside any result cited in the dissertation. ESPset remains a separate
+  frequency-domain experiment and must be reported from its own archived fold-level and summary outputs.
 
 ## Where the document disagrees with itself
 
