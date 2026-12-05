@@ -174,6 +174,8 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
         opt.load_state_dict(saved["optimizer_state"])
         history = list(saved.get("history", []))
         first_epoch = int(saved.get("next_epoch", 0))
+        if "rng_state" in saved:
+            rng.bit_generator.state = saved["rng_state"]
         log(f"[stage1] resuming at epoch {first_epoch + 1}/{int(c['epochs'])} from {progress_path.name}")
     log(f"[stage1] source-train windows={len(rows_source)}; sampled/epoch={rows_per_epoch}; "
         f"batch_size={batch_size}; epochs={int(c['epochs'])}; "
@@ -238,7 +240,8 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
             progress_path.parent.mkdir(parents=True, exist_ok=True)
             tmp_path = progress_path.with_suffix(progress_path.suffix + ".tmp")
             torch.save({"model_state": model.state_dict(), "optimizer_state": opt.state_dict(),
-                        "history": history, "next_epoch": epoch + 1, "seed": int(seed)}, tmp_path)
+                        "history": history, "next_epoch": epoch + 1, "seed": int(seed),
+                        "rng_state": rng.bit_generator.state}, tmp_path)
             tmp_path.replace(progress_path)
         log(f"[stage1] epoch {epoch + 1}/{int(c['epochs'])} "
             f"loss={record['total_loss']:.5f} nt_xent={record['nt_xent']:.5f} "
