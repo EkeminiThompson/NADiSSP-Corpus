@@ -291,7 +291,7 @@ def collect(root: Path) -> List[Check]:
         "script not on main; lives on open PR #5" if not cpu_bench else "script present",
         "scripts/benchmark_cpu_deployment.py",
         "Host-only latency measurement requires the user's machine and checkpoints.",
-        "Merge PR #5 after review and run the script locally.",
+        "Run the script on the target host with existing checkpoints; do not retrain.",
     )
 
     # ----- Cross-cutting -----
@@ -304,13 +304,19 @@ def collect(root: Path) -> List[Check]:
         "Audit does not touch the directory. Preservation cannot be confirmed if the directory is absent here.",
         "None",
     )
+    integrated_docs = all(_exists(root, p) for p in [
+        "docs/objective1/domain_shift_audit.md",
+        "docs/objective2/implementation_methodology_audit.md",
+        "docs/objective3/heldout_evaluation_report.md",
+        "docs/objective4/deployment_evaluation_report.md",
+    ])
     add(
-        "X-02", "all", "Open PRs #5 #6 #7 status (external)",
-        "WARNING",
-        "PR #5 and #6 open against main; PR #7 open against unmerged feature branch; PR #4 merged",
-        "GitHub",
-        "Final-evidence docs for Objectives 1 and 4 are not yet on main. Objective 2/3 audit depends on an unmerged branch.",
-        "Review and merge only after user approval.",
+        "X-02", "all", "Objective evidence documentation integrated in assessed tree",
+        "PASS" if integrated_docs else "WARNING",
+        f"objective1_to_4_docs_present={integrated_docs}",
+        "docs/objective1/ through docs/objective4/",
+        "Checks that the four objective evidence documents are present in the assessed checkout; GitHub PR state is intentionally not inferred by this offline audit.",
+        "None" if integrated_docs else "Integrate the missing objective evidence documents.",
     )
     return checks
 
