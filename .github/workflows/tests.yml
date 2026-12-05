@@ -42,7 +42,8 @@ jobs:
             scripts/audit_phd_completion.py \
             scripts/espset_experiment.py \
             scripts/ai4i_experiment.py \
-            scripts/audit_corpus.py \\\n            scripts/run_ten_seed_evaluation.py; do
+            scripts/audit_corpus.py \
+            scripts/run_ten_seed_evaluation.py; do
             if [ -f "$script" ]; then
               python "$script" --help
             fi
