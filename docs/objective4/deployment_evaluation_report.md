@@ -7,8 +7,8 @@
 | Item | Status |
 |---|---|
 | Packet-loss / outage + EWC | Implemented and unit-tested; full multi-seed `deployment.json` not yet archived on main |
-| ONNX export + INT8 | CI compatibility-path export/parity/INT8 smoke test passes; target-Mac export and full-pipeline parity remain unverified |
-| Latency / memory / model size | New PyTorch CPU benchmark script provided; measurements are host-only |
+| ONNX export + parity | Target-Mac FP32 export and numerical parity measured for seeds 42–44 for the Transformer/Weibull neural component; XGBoost is excluded. Target-Mac INT8 accuracy/latency remains unmeasured |
+| Latency / memory / model size | Full PyTorch-plus-XGBoost host CPU benchmark and neural-only ONNX Runtime host latency measured; measurements are host-only |
 | Edge-device (Jetson, RPi, A100) latency | Not measured; Table 4.10 numbers remain projections |
 | Production Nigerian facility | Not executed |
 
@@ -94,7 +94,7 @@ python scripts/deployment_sim.py \
 
 Output: `results/objective4_deployment_20261205/deployment.json`
 
-**Not yet archived in this environment**: the corpus and checkpoints are not present here, so no `deployment.json` was produced. The command above is the user-side run. Do not treat a smoke test as this evaluation.
+The user-side deployment run completed for seeds 42–44 and its summary is archived in [deployment_simulation_summary_20261205.md](deployment_simulation_summary_20261205.md). The original full `results/objective4_deployment_20261205/deployment.json` remains a local experiment artifact and should be preserved with a SHA-256 checksum and exact checkpoint/config provenance; the summary is not a substitute for that raw file.
 
 ## Economics
 
@@ -108,6 +108,22 @@ Important scope limits:
 - Exported graph contains the Transformer/Weibull neural component only; the XGBoost ensemble is not exported.
 - CI parity/quantization tests are software checks, not production-edge latency or accuracy measurements.
 - The user's target Mac environment has not yet been rerun after this compatibility change. Do not report target-machine ONNX/INT8 metrics until that run succeeds and full-pipeline parity is assessed.
+## Target-Mac ONNX parity and latency — 5 December 2026
+
+Target-machine FP32 ONNX numerical parity completed for seeds 42, 43, and 44. The export contains the Transformer/Weibull neural component only; it does not contain XGBoost. Maximum absolute RUL differences were 3.81e-5–4.58e-5, maximum absolute failure-probability differences were 1.79e-7–3.28e-7, and held-out test AUPRC differences between PyTorch neural and ONNX neural outputs were 7.35e-9–1.12e-7. Full results: [onnx_parity_20261205.json](onnx_parity_20261205.json).
+
+ONNX Runtime CPU latency was measured with 200 repeats, 50-step windows, and 41 channels on macOS 10.15.8 x86_64:
+
+| Seed | Mean (ms) | p95 (ms) | Throughput (sequences/s) |
+|---|---:|---:|---:|
+| 42 | 1.379 | 2.379 | 725.06 |
+| 43 | 0.917 | 1.323 | 1,090.57 |
+| 44 | 1.010 | 1.650 | 990.03 |
+
+Machine-readable results: [onnx_latency_20261205.json](onnx_latency_20261205.json). These timings are neural-component-only and must not be presented as full NADiP ensemble latency. The separate full PyTorch-plus-XGBoost host benchmark remains 11.735 ms mean, 12.779 ms p95, 85.22 sequences/s, and 433.29 MB peak process RSS.
+
+The known PyTorch warning about nested-tensor fast-path eligibility with `norm_first=True` appeared during parity evaluation; the process completed and returned parity metrics. No INT8 accuracy/latency measurement is claimed. No Jetson, Raspberry Pi, or production-edge device was tested.
+
 ## Service
 
 `src/serving/app.py` implements forward-fill + normaliser preprocessing, three-tier alerts, 72 h edge-cache fallback, and a JSONL feedback buffer. Unit tests cover the happy path and offline fallback. The service never retrains in place.
