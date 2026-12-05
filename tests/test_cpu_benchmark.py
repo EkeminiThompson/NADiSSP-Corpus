@@ -43,6 +43,7 @@ def test_missing_checkpoint_raises(tmp_path):
     from src.evaluation.cpu_benchmark import load_nadip_for_inference
     cfg = {"model": {"d_model": 8, "nhead": 2, "num_layers": 1, "dim_feedforward": 16,
                      "dropout": 0.0, "head_hidden": 8, "rul_scale": 130.0},
+           "data": {"rul_cap": 130.0},
            "paths": {"checkpoint_dir": str(tmp_path)}}
     class B:
         C = 4
@@ -92,3 +93,4 @@ def test_load_existing_config_fingerprinted_checkpoint(tmp_path):
     loaded = load_nadip_for_inference(cfg, B(), meta, seed=42)
     assert isinstance(loaded, NADIP)
     assert not loaded.training
+    assert loaded.rul_scale == 130.0
