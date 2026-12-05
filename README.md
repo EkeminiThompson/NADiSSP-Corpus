@@ -8,7 +8,7 @@ Research code and reproducible experiments for the dissertation:
 
 This repository implements a transfer-learning and domain-adaptation pipeline for heterogeneous industrial time-series data, alongside separate experiments for datasets with different modalities.
 
-**Research status: 5 December 2026.** Corpus integrity work, Objective 1 input-shift diagnostics, and an exploratory three-seed evaluation are recorded. The ten-seed evaluation and several confirmatory statistical and deployment checks are not complete. Software implementation is not, by itself, evidence that every research objective is empirically complete.
+**Research status: 5 December 2026.** Corpus integrity work, Objective 1 diagnostics, a three-seed exploratory comparison, and a completed ten-seed paired evaluation under the reduced Mac CPU profile are recorded. The ten-seed result is promising pilot evidence, not the full dissertation-scale experiment. Component ablations, complete deployment evidence, external Nigerian field validation, and final provenance archival remain outstanding. Software implementation is not, by itself, evidence that every research objective is empirically complete.
 
 ---
 
@@ -72,6 +72,22 @@ Run or resume the evaluation:
 
 Outputs include one JSON file per variant/seed, `aggregate.partial.json` during execution, and `aggregate.json` at completion. `ten_seed_confirmatory_complete` is true only when all ten requested seeds have valid paired results for both variants. A run using `mac_cpu_experiment.yaml` is a resource-constrained CPU-profile experiment and must be labelled accordingly; it is not equivalent to the full dissertation-scale configuration.
 
+### Ten-seed paired evaluation: reduced CPU-profile pilot
+
+A ten-seed paired evaluation (seeds 42–51) is complete for full NADIP versus the source-only Transformer using `configs/mac_cpu_experiment.yaml`. All 20 per-variant/per-seed records completed with matching corpus and configuration fingerprints. The run reports 4,898 overall test observations, including 2,859 target observations across 307 groups. Threshold selection used source-validation labels and was frozen before test evaluation.
+
+| Held-out target metric | Full NADIP mean | Source-only mean | Paired benefit (95% CI) | Holm-adjusted p |
+|---|---:|---:|---:|---:|
+| AUPRC | **0.4657** | 0.4028 | +0.0629 [0.0308, 0.0949] | 0.0065 |
+| F1 | **0.4732** | 0.4003 | +0.0730 [0.0276, 0.1183] | 0.0163 |
+| RUL RMSE | **40.90** | 46.99 | +6.09 [1.07, 11.11] | 0.0254 |
+
+The six overall/target paired comparisons also remain below 0.05 after Holm correction. Full results, confidence intervals, effect sizes, protocol details, and limitations are documented in [docs/TEN_SEED_CPU_PILOT_20261205.md](docs/TEN_SEED_CPU_PILOT_20261205.md).
+
+**Interpretation:** this supports a repeatable mean benefit under the tested reduced CPU profile. That profile uses a 2-layer, 64-dimensional Transformer and short training schedules; it is explicitly exploratory and is not the dissertation-scale protocol. The comparison is full framework versus source-only Transformer, not a component-isolating ablation. The target domain is simulated from benchmark data, not Nigerian operator telemetry.
+
+The raw per-seed JSON records and aggregate remain in the local experiment output directory and have not yet been archived in Git. Preserve them and archive exact code/checkpoint provenance before final publication.
+
 ### Paired group-bootstrap comparison: NADIP vs source-only — 5 December 2026
 
 A paired group-bootstrap evaluation compared full NADIP with the source-only transformer using existing checkpoints for seeds 42, 43, and 44. No model retraining was performed.
@@ -112,8 +128,8 @@ Machine-readable report: `results/paired_group_bootstrap_20261205/paired_group_b
 
 The following items remain open and must not be described as completed:
 
-1. **Ten-seed evaluation:** ten seeds are configured, but only three completed seeds are currently recorded.
-2. **Confirmatory uncertainty analysis:** paired group-bootstrap intervals are now recorded for three seeds, conditional on each trained model. A ten-seed evaluation and a separate across-seed uncertainty analysis remain outstanding.
+1. **Full dissertation-scale evaluation:** the reduced CPU-profile ten-seed pilot is complete, but the full dissertation-scale architecture, training schedule, and compute protocol remain unrun.
+2. **Complementary uncertainty analysis:** the ten-seed paired across-seed comparison is complete for full NADIP versus source-only Transformer. Component-isolating ablations and paired group-bootstrap intervals remain separate requirements; across-seed intervals and within-seed group-resampling intervals answer different questions.
 3. **Component ablations:** the current three-seed comparison does not isolate the causal contribution of each component. The planned multi-variant evaluation must be completed and interpreted.
 4. **Objective 4 deployment evidence:** the corrected three-seed deployment simulation and neural-component ONNX exports are recorded below. Dedicated host CPU latency/throughput/memory benchmarking and full neural-plus-XGBoost serving validation remain outstanding. ONNX export covers the transformer-Weibull neural component only; the XGBoost ensemble is not exported.
 5. **Checkpoint provenance:** not every historical checkpoint has a provenance sidecar. A matching corpus/config fingerprint does not prove the exact Git commit that produced every historical weight file.
