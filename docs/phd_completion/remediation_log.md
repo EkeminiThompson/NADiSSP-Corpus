@@ -27,7 +27,7 @@
 
 ## Correction (final)
 
-- **O3-02**: `cluster_bootstrap_ci` is absent from `main` / this assessed ref, but present on `feat/industrial-self-supervised-pretraining` (`src/evaluation/metrics.py`). It resamples whole dataset/group clusters and produces marginal intervals. It does **not** provide paired group-bootstrap intervals for NADIP-minus-comparator differences or joint source/target paired resampling. Recorded as WARNING (not integrated), not as a claim that the research implementation lacks group bootstrap code.
+- **O3-02**: `cluster_bootstrap_ci` is integrated on `main` (`src/evaluation/metrics.py`). It resamples whole dataset/group clusters and produces marginal intervals. It does **not** provide paired group-bootstrap intervals for NADIP-minus-comparator differences or joint source/target paired resampling. The completion audit therefore distinguishes the implemented marginal bootstrap from the still-missing paired group-difference bootstrap.
 - Audit scope is explicit: assessed ref is recorded; absence on main is not treated as absence on other branches.
 - Reports regenerated from a clean working tree after the correction commit.
 
@@ -43,12 +43,12 @@ The following existing PRs have been merged into `main` using merge commits (no 
 | #5 | Objective 4 inference-only benchmark, deployment and economic evidence | `ed14160a5fc4ec82d4024043c67f0e6d59a6ba61` |
 | #6 | Objective 1 domain-shift evidence and target-parent integrity | `3f3abd6c831eb9d32743c961cdacf69e43d075bd` |
 
-All five were merged with GitHub merge commits. PR #8 remains open for the refreshed completion audit.
+All six PRs listed above, including PR #8 (comprehensive completion audit), were merged with GitHub merge commits. PR #8 merged on 2026-12-05; there are no outstanding PRs from this integration sequence.
 
 ## Verification and remaining evidence gates
 
 - **CI:** full test suites passed on the final source trees for PR #2, #3, #5, #6, and #7. The PR #5 high-loss packet-loss assertion was updated to expect the documented edge-cache strategy; the edge-cache test also covers all-missing windows.
-- **Objective 1:** the read-only multi-seed input-space report is integrated and restricted to held-out test rows. The actual multi-seed JSON still requires the user's processed corpus.
+- **Objective 1:** the read-only multi-seed input-space report is integrated and restricted to held-out test rows. The user generated and validated the three-seed JSON locally on `data/processed_candidate_v5` on 2026-12-05; the result is not yet confirmed as a tracked repository artifact.
 - **Objective 2:** new runs write immutable run metadata. Historical checkpoints without sidecars remain unverified; no retroactive provenance is claimed.
 - **Objective 3:** whole-group cluster bootstrap is now on main. Its current intervals are marginal; paired group-bootstrap intervals for model differences are not implemented.
 - **Objective 4:** inference-only loading and end-to-end CPU benchmark code are integrated. The multi-seed deployment JSON and host latency JSON still require the user's existing corpus and checkpoints. The exporter CI path passes, but target-Mac export and full-pipeline parity remain unverified; XGBoost is not included in ONNX.
@@ -56,7 +56,7 @@ All five were merged with GitHub merge commits. PR #8 remains open for the refre
 
 ## Still outstanding before dissertation completion
 
-1. Run and archive multi-seed held-out input-space diagnostics against `data/processed_candidate_v5`.
+1. Add the validated local `input_space_shift.json` to the evidence archive with its config, corpus path/provenance and seed list; do not describe the fixed-corpus composite MMD as a three-seed confidence interval.
 2. Run and archive `deployment.json` and `cpu_deployment_benchmark.json` against existing checkpoints; do not retrain unless explicitly approved.
 3. Verify run metadata against historical checkpoints and recover their original config/seed provenance where possible.
 4. If the thesis requires paired model-difference uncertainty, implement a paired group bootstrap using identical sampled groups for both models.
