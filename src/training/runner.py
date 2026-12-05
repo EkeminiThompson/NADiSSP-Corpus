@@ -507,6 +507,21 @@ def _write_run_metadata(root: Path, cfg: Dict, meta: Dict, seed: int,
         "numpy_version": str(np.__version__),
     }
     path = root / "run_metadata.json"
+    # Provenance is immutable once written. Never relabel resumed checkpoints as
+    # having been produced by the current source revision.
+    if path.exists():
+        return
+    existing_artifacts = sorted(
+        p.name for p in root.iterdir()
+        if p.is_file() and p.suffix in {".pt", ".joblib"}
+    )
+    metadata["provenance_status"] = (
+        "added_after_existing_artifacts_detected"
+        if existing_artifacts else "written_before_new_training"
+    )
+    metadata["existing_artifacts_at_metadata_creation"] = existing_artifacts
+    if existing_artifacts:
+        metadata["git_commit"] = None
     temporary = path.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(metadata, indent=2, sort_keys=True, default=str) + "\n",
                          encoding="utf-8")
