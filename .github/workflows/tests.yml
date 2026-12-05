@@ -49,3 +49,21 @@ jobs:
           done
       - name: Run complete test suite
         run: python -m pytest -q
+      - name: Regenerate completion audit against integrated tree
+        run: |
+          python scripts/audit_phd_completion.py --out /tmp/phd_completion_audit
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("/tmp/phd_completion_audit/phd_completion_audit.json")
+          report = json.loads(p.read_text())
+          print(json.dumps({
+              "commit": report.get("commit"),
+              "counts": report.get("counts"),
+              "checks": [
+                  {"id": c["id"], "result": c["result"], "evidence": c["evidence"],
+                   "explanation": c["explanation"], "recommendation": c["recommendation"]}
+                  for c in report.get("checks", [])
+              ],
+          }, indent=2))
+          PY
