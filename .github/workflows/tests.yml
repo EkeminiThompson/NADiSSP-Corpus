@@ -1,0 +1,51 @@
+name: NADiP tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Check whitespace errors
+        run: git diff --check
+      - name: Compile source and smoke-test available CLI entry points
+        run: |
+          python -m compileall -q src scripts
+          for script in \
+            scripts/run_all.py \
+            scripts/run_ablation.py \
+            scripts/evaluate.py \
+            scripts/run_economics.py \
+            scripts/deployment_sim.py \
+            scripts/benchmark_cpu_deployment.py \
+            scripts/report_input_space_shift.py \
+            scripts/verify_target_parent_integrity.py \
+            scripts/audit_phd_completion.py \
+            scripts/espset_experiment.py \
+            scripts/ai4i_experiment.py \
+            scripts/audit_corpus.py; do
+            if [ -f "$script" ]; then
+              python "$script" --help
+            fi
+          done
+      - name: Run complete test suite
+        run: python -m pytest -q
