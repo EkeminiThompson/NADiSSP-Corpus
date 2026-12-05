@@ -6,7 +6,7 @@
 
 | Item | Status |
 |---|---|
-| Packet-loss / outage + EWC | Implemented and unit-tested; full multi-seed `deployment.json` not yet archived on main |
+| Packet-loss / outage + EWC | Three-seed user-side simulation completed; summary archived in `deployment_simulation_summary_20261205.md`; raw `deployment.json` remains local and requires checksum/provenance archival |
 | ONNX export + parity | Target-Mac FP32 export and numerical parity measured for seeds 42–44 for the Transformer/Weibull neural component; XGBoost is excluded. Target-Mac INT8 accuracy/latency remains unmeasured |
 | Latency / memory / model size | Full PyTorch-plus-XGBoost host CPU benchmark and neural-only ONNX Runtime host latency measured; measurements are host-only |
 | Edge-device (Jetson, RPi, A100) latency | Not measured; Table 4.10 numbers remain projections |
@@ -102,12 +102,12 @@ NPV / TCO figures remain an **illustrative scenario** (zero default capex/opex, 
 
 ## ONNX status
 
-The exporter explicitly selects the legacy PyTorch ONNX exporter (`dynamo=False`) when that argument is available. On PyTorch versions without the argument (including the project's original 2.2.x environment), the legacy exporter remains the default. The CI compatibility path passes the ONNX export/parity/INT8 smoke test. This is a software-level check, not target-Mac deployment evidence.
+The exporter explicitly selects the legacy PyTorch ONNX exporter (`dynamo=False`) when that argument is available. On PyTorch versions without the argument (including the project's original 2.2.x environment), the legacy exporter remains the default. The CI compatibility path passes the ONNX export/parity/INT8 smoke test. In addition, target-Mac FP32 export, numerical parity, and neural-component ONNX Runtime latency were measured for seeds 42–44; detailed results are recorded below. Target-Mac INT8 and full-ensemble parity remain unmeasured.
 
 Important scope limits:
 - Exported graph contains the Transformer/Weibull neural component only; the XGBoost ensemble is not exported.
 - CI parity/quantization tests are software checks, not production-edge latency or accuracy measurements.
-- The user's target Mac environment has not yet been rerun after this compatibility change. Do not report target-machine ONNX/INT8 metrics until that run succeeds and full-pipeline parity is assessed.
+- Target-Mac FP32 neural-component parity and latency are now measured; do not generalise these results to INT8, the full neural-plus-XGBoost ensemble, or production edge hardware.
 ## Target-Mac ONNX parity and latency — 5 December 2026
 
 Target-machine FP32 ONNX numerical parity completed for seeds 42, 43, and 44. The export contains the Transformer/Weibull neural component only; it does not contain XGBoost. Maximum absolute RUL differences were 3.81e-5–4.58e-5, maximum absolute failure-probability differences were 1.79e-7–3.28e-7, and held-out test AUPRC differences between PyTorch neural and ONNX neural outputs were 7.35e-9–1.12e-7. Full results: [onnx_parity_20261205.json](onnx_parity_20261205.json).
