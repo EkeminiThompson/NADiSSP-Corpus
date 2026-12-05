@@ -71,7 +71,8 @@ def main():
             "threshold_protocol": "source-validation-only",
             "packet_loss": dp.packet_loss_curve(
                 trained, bundle, test_rows, thr,
-                dep["packet_loss_rates"], seed, dep["edge_cache_above_loss"],
+                dep["packet_loss_rates"], seed,
+                dep.get("edge_cache_above_loss", dep.get("zero_fill_above_loss", 0.30)),
             ),
             "outage_recovery": {
                 k: dp.simulate_outage(trained, bundle, h, cfg, seed)
