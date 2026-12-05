@@ -11,6 +11,7 @@ import numpy as np
 
 from .augmentation import NigerianAugmentor
 from .loaders import Series, load_all
+from .fingerprint import corpus_fingerprint
 from .preprocess import Normalizer, cap_rul, survival_event_from_rul
 from .sampling import assign_group_balanced_splits, assign_splits, sample_w3, stratified_sample
 from .schema import (
@@ -680,6 +681,9 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
         },
     }
 
+    # Persist a content-addressed identity covering every array and metadata field.
+    meta["fingerprint"] = corpus_fingerprint(corpus, meta)
+
     np.savez_compressed(
         out_dir / "corpus.npz",
         **corpus,
@@ -728,6 +732,18 @@ def load_corpus(processed_dir: Path) -> Dict:
         processed_dir / "corpus_meta.json"
     ) as f:
         meta = json.load(f)
+
+    # Legacy corpora are fingerprinted on load. New corpora are verified against
+    # their persisted digest so modified arrays cannot silently reuse checkpoints.
+    expected_fingerprint = meta.get("fingerprint")
+    actual_fingerprint = corpus_fingerprint(corpus, meta)
+    if expected_fingerprint and expected_fingerprint != actual_fingerprint:
+        raise ValueError(
+            "Processed corpus fingerprint mismatch: corpus.npz or corpus_meta.json "
+            "has changed since this corpus was prepared. Rebuild or restore the "
+            "matching processed corpus before training."
+        )
+    meta["fingerprint"] = actual_fingerprint
 
     return {
         "corpus": corpus,

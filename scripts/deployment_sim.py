@@ -1,8 +1,11 @@
 #!/usr/bin/env python
-"""Held-out robustness evaluation (packet loss, outage + EWC).
+"""Held-out robustness evaluation (packet loss, labelled-buffer outage adaptation + EWC).
 
-Inference-only. Requires existing full_nadip checkpoints. Never trains.
-Primary threshold is chosen on source-validation labels only.
+Packet-loss scoring is inference-only. Outage recovery performs supervised fine-tuning
+on labelled target-validation adaptation groups and selects an epoch on disjoint
+target-validation groups. Held-out test labels are used only for final evaluation.
+Requires existing full_nadip checkpoints; base models are not retrained.
+Primary classification threshold is chosen on source-validation labels only.
 ONNX export is attempted but a failure is recorded; it is not treated as success.
 
 Usage:
@@ -92,7 +95,8 @@ def main():
         per_seed.append(rec)
 
     result = {
-        "inference_only": True,
+        "packet_loss_inference_only": True,
+        "outage_adaptation": "supervised labelled-buffer fine-tuning with group-disjoint validation selection",
         "threshold_protocol": "source-validation-only",
         "seeds": seeds,
         "n_seeds": len(per_seed),

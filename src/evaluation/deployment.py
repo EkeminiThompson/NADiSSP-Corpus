@@ -111,55 +111,145 @@ def ewc_fisher(model: NADIP, bundle: Bundle, rows: np.ndarray, n: int = 256, see
     return fisher
 
 
+def first_recovery_epoch(reconnection_auprc: float, recovery_curve: List[Dict], clean_validation_auprc: float, tol: float = 0.02):
+    """Return 0 if recovered at reconnection, first qualifying epoch, or None.
+
+    Recovery is defined against a separate, group-held-out validation subset.
+    """
+    if np.isfinite(reconnection_auprc) and np.isfinite(clean_validation_auprc) and reconnection_auprc >= clean_validation_auprc - tol:
+        return 0
+    if not np.isfinite(clean_validation_auprc):
+        return None
+    for point in recovery_curve:
+        value = point.get("validation_auprc")
+        if value is not None and np.isfinite(value) and value >= clean_validation_auprc - tol:
+            return int(point["epoch"])
+    return None
+
+
 def simulate_outage(trained, bundle: Bundle, hours: float, cfg: Dict, seed: int = 42, tol: float = 0.02) -> Dict:
+    """Simulate labelled-buffer adaptation with group-held-out model selection.
+
+    Target-validation groups are partitioned before adaptation: one partition supplies
+    labelled adaptation data and a disjoint partition selects the epoch. Held-out test
+    labels are never used for checkpoint selection and are scored only after selection.
+    This is supervised buffered adaptation, not inference-only or unsupervised learning.
+    """
     dep = cfg["deployment"]
     if trained.model is None:
         return {"note": "needs a NADIP transformer"}
     rows_te = bundle.idx("test", 1)
-    rows_buf = bundle.idx("val", 1, labelled=True)
+    rows_target_val = bundle.idx("val", 1, labelled=True)
     rows_src = bundle.idx("train", 0)
-    if min(len(rows_te), len(rows_buf), len(rows_src)) == 0:
+    if min(len(rows_te), len(rows_target_val), len(rows_src)) == 0:
         return {"note": "needs target val/test rows and source train rows"}
-    strength = dep["drift_max_std"] * min(1.0, np.log1p(hours) / np.log1p(dep["outage_windows"]["quarter"]))
-    y = bundle.fail[rows_te].numpy()
-    use_w = trained.variant.use_weibull
-    clean = auprc(y, predict(trained.model, bundle.X[rows_te], use_w)["fail_prob"])
-    Xte = torch.from_numpy(apply_sensor_drift(bundle.X[rows_te].numpy(), bundle.dataset[rows_te], strength, seed))
-    Xbuf = torch.from_numpy(apply_sensor_drift(bundle.X[rows_buf].numpy(), bundle.dataset[rows_buf], strength, seed + 1))
-    at_reconnect = auprc(y, predict(trained.model, Xte, use_w)["fail_prob"])
 
-    rng = np.random.default_rng(seed)
+    # Split by parent group to prevent windows from the same group entering both
+    # the adaptation buffer and the validation-based checkpoint selector.
+    groups = np.asarray(bundle.group[rows_target_val]).astype(str)
+    unique_groups = np.unique(groups)
+    if len(unique_groups) < 2:
+        raise ValueError("Outage evaluation requires at least two target-validation groups for group-disjoint adaptation/selection.")
+    rng_split = np.random.default_rng(seed + 1701)
+    shuffled_groups = rng_split.permutation(unique_groups)
+    n_select_groups = max(1, int(np.ceil(0.20 * len(shuffled_groups))))
+    n_select_groups = min(n_select_groups, len(shuffled_groups) - 1)
+    select_groups = shuffled_groups[:n_select_groups]
+    adapt_groups = shuffled_groups[n_select_groups:]
+    rows_adapt = rows_target_val[np.isin(groups, adapt_groups)]
+    rows_select = rows_target_val[np.isin(groups, select_groups)]
+    if len(rows_adapt) < 2 or len(rows_select) == 0:
+        raise ValueError("Group-disjoint outage split produced insufficient adaptation or selection rows.")
+
+    strength = dep["drift_max_std"] * min(1.0, np.log1p(hours) / np.log1p(dep["outage_windows"]["quarter"]))
+    use_w = trained.variant.use_weibull
+    y_test = bundle.fail[rows_te].numpy()
+    X_test_clean = bundle.X[rows_te]
+    X_test_drift = torch.from_numpy(apply_sensor_drift(X_test_clean.numpy(), bundle.dataset[rows_te], strength, seed))
+
+    X_adapt = torch.from_numpy(apply_sensor_drift(bundle.X[rows_adapt].numpy(), bundle.dataset[rows_adapt], strength, seed + 1))
+    X_select_clean = bundle.X[rows_select]
+    X_select_drift = torch.from_numpy(apply_sensor_drift(X_select_clean.numpy(), bundle.dataset[rows_select], strength, seed + 2))
+    y_select = bundle.fail[rows_select].numpy()
+
+    # Respect the configured edge-cache horizon using adaptation groups only.
     cache_hours = dep.get("cache_limit_hours", 72)
-    keep = len(rows_buf) if hours <= cache_hours else max(4, int(0.1 * len(rows_buf)))
-    sel = rng.permutation(len(rows_buf))[:keep]
+    keep = len(rows_adapt) if hours <= cache_hours else max(4, int(0.1 * len(rows_adapt)))
+    keep = min(keep, len(rows_adapt))
+    rng = np.random.default_rng(seed)
+    sel = rng.permutation(len(rows_adapt))[:keep]
+    if len(sel) < 2:
+        raise ValueError("Outage adaptation buffer contains fewer than two rows.")
+
+    # Selection baseline and reconnection score are computed on the same held-out
+    # validation groups. Test data is not involved in any training or selection.
+    clean_validation = auprc(y_select, predict(trained.model, X_select_clean, use_w)["fail_prob"])
+    reconnect_validation = auprc(y_select, predict(trained.model, X_select_drift, use_w)["fail_prob"])
+
     model = copy.deepcopy(trained.model)
     fisher = ewc_fisher(model, bundle, rows_src, seed=seed)
     anchor = {k: p.detach().clone() for k, p in model.named_parameters() if k in fisher}
     opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=dep.get("recovery_lr", 1e-4))
     bs = cfg["training"]["batch_size"]
-    curve, recovered_at = [], None
+    curve, best_epoch, best_validation, best_model = [], None, -float("inf"), None
     for ep in range(1, dep["recovery_max_epochs"] + 1):
         model.train()
         for i in range(0, len(sel), bs):
             b = sel[i:i + bs]
             if len(b) < 2:
                 continue
-            r = torch.from_numpy(rows_buf[b])
-            out = model(Xbuf[b].to(DEVICE))
+            r = torch.from_numpy(rows_adapt[b])
+            out = model(X_adapt[b].to(DEVICE))
             loss = masked_mse(out["rul"] / model.rul_scale, bundle.rul[r].to(DEVICE) / model.rul_scale, bundle.has_rul[r].to(DEVICE)) \
                 + masked_bce(out["fail_logit"], bundle.fail[r].to(DEVICE), torch.ones(len(b), dtype=torch.bool, device=DEVICE))
             pen = sum((fisher[k] * (p - anchor[k]) ** 2).sum() for k, p in model.named_parameters() if k in fisher)
             loss = loss + 0.5 * dep["ewc_lambda"] * pen
-            opt.zero_grad(); loss.backward(); opt.step()
-        a = auprc(y, predict(model, Xte, use_w)["fail_prob"])
-        curve.append({"epoch": ep, "auprc": a})
-        if recovered_at is None and not np.isnan(a) and not np.isnan(clean) and a >= clean - tol:
-            recovered_at = ep
-    return {"outage_hours": hours, "drift_strength_std": float(strength), "buffer_rows": int(len(sel)),
-            "auprc_before_outage": clean, "auprc_at_reconnection": at_reconnect, "recovery_curve": curve,
-            "epochs_to_recovery": recovered_at, "auprc_after_recovery": curve[-1]["auprc"] if curve else None,
-            "recovery_tolerance": tol, "evaluated_with": "transformer only (XGBoost stage not updated online)"}
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
 
+        validation_score = auprc(y_select, predict(model, X_select_drift, use_w)["fail_prob"])
+        curve.append({"epoch": ep, "validation_auprc": validation_score})
+        if np.isfinite(validation_score) and validation_score > best_validation:
+            best_validation = float(validation_score)
+            best_epoch = ep
+            best_model = copy.deepcopy(model).eval()
+
+    if best_model is None:
+        raise RuntimeError("No finite validation AUPRC was produced; no adapted checkpoint can be selected.")
+
+    # Held-out test is evaluated only after validation has selected the checkpoint.
+    clean_test = auprc(y_test, predict(trained.model, X_test_clean, use_w)["fail_prob"])
+    reconnect_test = auprc(y_test, predict(trained.model, X_test_drift, use_w)["fail_prob"])
+    selected_test = auprc(y_test, predict(best_model, X_test_drift, use_w)["fail_prob"])
+    last_test = auprc(y_test, predict(model, X_test_drift, use_w)["fail_prob"])
+    recovered_at = first_recovery_epoch(reconnect_validation, curve, clean_validation, tol)
+
+    return {
+        "outage_hours": hours,
+        "drift_strength_std": float(strength),
+        "adaptation_buffer_rows": int(len(sel)),
+        "buffer_rows": int(len(sel)),  # backward-compatible alias used by deployment audit/tests
+        "adaptation_groups": int(len(adapt_groups)),
+        "selection_groups": int(len(select_groups)),
+        "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+        "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+        "test_labels_used_for_selection": False,
+        "clean_validation_auprc": float(clean_validation),
+        "reconnection_validation_auprc": float(reconnect_validation),
+        "clean_test_auprc": float(clean_test),
+        "reconnection_test_auprc": float(reconnect_test),
+        "recovery_curve": curve,
+        "epochs_to_recovery_validation": recovered_at,
+        "best_epoch_selected_on_validation": int(best_epoch),
+        "best_validation_auprc": float(best_validation),
+        "selected_model_test_auprc": float(selected_test),
+        "last_epoch_test_auprc": float(last_test),
+        "last_epoch_minus_selected_test_auprc": float(last_test - selected_test),
+        "recovery_tolerance": tol,
+        "evaluated_with": "transformer only (XGBoost stage not updated online)",
+        "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+    }
 
 class _Export(nn.Module):
     def __init__(self, model: NADIP, use_weibull: bool):
