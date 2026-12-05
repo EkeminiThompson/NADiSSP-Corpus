@@ -36,12 +36,13 @@ def drop_and_impute(X: np.ndarray, rate: float, mode: str, rng: np.random.Genera
         out[lost] = 0.0
         return out
     if mode == "edge_cache":
-        # Fill leading missing telemetry from the first available value,
+        # Backfill leading missing telemetry from the first available value,
         # then carry the most recent available value forward.
-        idx = np.where(~lost, np.arange(T)[None, :], T)
-        first = np.min(idx, axis=1)
-        idx = np.where(idx == T, first[:, None], idx)
-        np.minimum.accumulate(np.where(np.arange(T)[None, :] >= idx, idx, T), axis=1, out=idx)
+        idx = np.where(~lost, np.arange(T)[None, :], -1)
+        np.maximum.accumulate(idx, axis=1, out=idx)
+        leading = idx < 0
+        first = np.where(~lost, np.arange(T)[None, :], T).min(axis=1)
+        idx = np.where(leading, np.minimum(first, T - 1)[:, None], idx)
         return np.take_along_axis(out, idx[:, :, None], axis=1)
     if mode != "ffill":
         raise ValueError(f"Unknown imputation mode: {mode}")
