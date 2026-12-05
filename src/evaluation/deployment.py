@@ -32,14 +32,26 @@ def drop_and_impute(X: np.ndarray, rate: float, mode: str, rng: np.random.Genera
     n, T, C = X.shape
     lost = rng.random((n, T)) < rate
     out = X.copy()
-    if mode == "edge_cache":
+    if mode == "zero_fill":
         out[lost] = 0.0
         return out
+    if mode == "edge_cache":
+        # Fill leading missing telemetry from the first available value,
+        # then carry the most recent available value forward.
+        idx = np.where(~lost, np.arange(T)[None, :], T)
+        first = np.min(idx, axis=1)
+        idx = np.where(idx == T, first[:, None], idx)
+        np.minimum.accumulate(np.where(np.arange(T)[None, :] >= idx, idx, T), axis=1, out=idx)
+        return np.take_along_axis(out, idx[:, :, None], axis=1)
+    if mode != "ffill":
+        raise ValueError(f"Unknown imputation mode: {mode}")
     idx = np.where(~lost, np.arange(T)[None, :], -1)
     np.maximum.accumulate(idx, axis=1, out=idx)
-    first = np.where(~lost, np.arange(T)[None, :], T).min(1)
-    idx = np.where(idx < 0, np.minimum(first, T - 1)[:, None], idx)
-    return np.take_along_axis(out, idx[:, :, None], axis=1)
+    leading = idx < 0
+    idx = np.maximum(idx, 0)
+    imputed = np.take_along_axis(out, idx[:, :, None], axis=1)
+    imputed[leading] = 0.0
+    return imputed
 
 
 def packet_loss_curve(trained, bundle: Bundle, rows: np.ndarray, thr: float, rates: List[float], seed: int = 42,
@@ -50,7 +62,7 @@ def packet_loss_curve(trained, bundle: Bundle, rows: np.ndarray, thr: float, rat
     for p in rates:
         rng = np.random.default_rng(seed)
         mode = "none" if p == 0 else ("edge_cache" if p > edge_cache_above else "ffill")
-        Xp = X if p == 0 else drop_and_impute(X, p, "edge_cache" if mode == "edge_cache" else "ffill", rng)
+        Xp = X if p == 0 else drop_and_impute(X, p, mode, rng)
         out = trained.predict(torch.from_numpy(Xp), bundle.dataset[rows])
         a = auprc(y, out["fail_prob"])
         base = a if p == 0 else base
@@ -100,7 +112,7 @@ def simulate_outage(trained, bundle: Bundle, hours: float, cfg: Dict, seed: int 
     if trained.model is None:
         return {"note": "needs a NADIP transformer"}
     rows_te = bundle.idx("test", 1)
-    rows_buf = bundle.idx("val", 1)
+    rows_buf = bundle.idx("val", 1, labelled=True)
     rows_src = bundle.idx("train", 0)
     if min(len(rows_te), len(rows_buf), len(rows_src)) == 0:
         return {"note": "needs target val/test rows and source train rows"}
@@ -161,7 +173,7 @@ def export_onnx(trained, path: Path, window: int, n_channels: int, opset: int = 
     m = _Export(copy.deepcopy(trained.model).cpu().eval(), trained.variant.use_weibull).eval()
     x = torch.randn(2, window, n_channels)
     import inspect
-    # torch >= 2.5 defaults to the dynamo exporter (needs onnxscript); torch 2.2 has no `dynamo` kwarg.
+    # torch >= 2.5 defaults to the dynamo exporter (needs onnxscript); torch 2.2 has no `dynamo` kwarg at all
     extra = {"dynamo": False} if "dynamo" in inspect.signature(torch.onnx.export).parameters else {}
     torch.onnx.export(m, (x,), str(path), input_names=["window"], output_names=["rul", "fail_prob"],
                       dynamic_axes={"window": {0: "batch"}, "rul": {0: "batch"}, "fail_prob": {0: "batch"}},
