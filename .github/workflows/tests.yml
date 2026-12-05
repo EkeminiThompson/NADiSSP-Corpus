@@ -35,5 +35,7 @@ jobs:
           python scripts/evaluate.py --help
           python scripts/run_economics.py --help
           python scripts/deployment_sim.py --help
+          python scripts/report_input_space_shift.py --help
+          python scripts/verify_target_parent_integrity.py --help
       - name: Run complete test suite
         run: python -m pytest -q
