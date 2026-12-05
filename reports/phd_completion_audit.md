@@ -1,7 +1,7 @@
 # PhD Completion Audit
 
-**Branch**: research/comprehensive-phd-completion-audit  
-**Commit**: 0572ce4152de6d5d7881d3624a63097460bde9f0  
+**Assessed ref**: `research/comprehensive-phd-completion-audit` @ `34bfa5dec6a28dc7bbca882241d06d7b0f5aab87`  
+**Scope**: This audit inspects the working tree of the assessed ref. Absence on this ref is not treated as absence on other research branches.  
 **Checks**: 22  
 
 ## Summary counts
@@ -9,19 +9,19 @@
 | Result | Count |
 |---|---|
 | PASS | 11 |
-| FAIL | 1 |
-| WARNING | 3 |
+| FAIL | 0 |
+| WARNING | 4 |
 | NOT RUN | 0 |
 | NOT VERIFIABLE | 7 |
 
-**Overall**: Implementation of the NADIP pipeline, group-wise splits, domain-shift diagnostics, robustness simulations and economic scenario model is present. Archived multi-seed held-out artifacts, a group-level cluster bootstrap, a verified ONNX path, and Nigerian field/operator data are not evidenced in this environment. Research is **not** ready for final thesis writing.
+**Overall**: Implementation of the NADIP pipeline, group-wise splits, domain-shift diagnostics, robustness simulations and economic scenario model is present on the assessed ref. Archived multi-seed held-out artifacts, a verified ONNX path, and Nigerian field/operator data are not evidenced here. Group-level cluster bootstrap exists on `feat/industrial-self-supervised-pretraining` and is not yet on main. Research is **not** ready for final thesis writing.
 
 ## Checks
 
 ### X-00 — Git working-tree status recorded
 - **Objective**: all
 - **Result**: PASS
-- **Evidence**: branch=research/comprehensive-phd-completion-audit commit=0572ce4152de porcelain_lines=4
+- **Evidence**: branch=research/comprehensive-phd-completion-audit commit=34bfa5dec6a2 porcelain_lines=4
 - **Paths**: .git
 - **Explanation**: Status is recorded for reproducibility. Untracked user files (e.g. results_economic_verify/) are left untouched.
 - **Recommendation**: None
@@ -126,14 +126,14 @@
 - **Recommendation**: None
 - **Safe to remediate automatically**: False
 
-### O3-02 — Group-level cluster bootstrap exists and resamples independent groups
+### O3-02 — Group-level cluster bootstrap: assessed ref vs feature branch
 - **Objective**: 3
-- **Result**: FAIL
-- **Evidence**: no cluster_bootstrap_ci (or equivalent) in metrics.py or stats.py
-- **Paths**: src/evaluation/metrics.py, src/evaluation/stats.py
-- **Explanation**: Only seed-level summarise() and paired_comparison() exist. No resampling of engines/wells that keeps (pred, label, group) aligned.
-- **Recommendation**: Implement a cluster bootstrap or remove claims that rely on it.
-- **Safe to remediate automatically**: True
+- **Result**: WARNING
+- **Evidence**: assessed_ref_has_bootstrap=False; feature_branch_has_cluster_bootstrap_ci=True
+- **Paths**: src/evaluation/metrics.py (assessed); feat/industrial-self-supervised-pretraining:src/evaluation/metrics.py
+- **Explanation**: Absent from the assessed ref (main-based). Present on feat/industrial-self-supervised-pretraining in src/evaluation/metrics.py: cluster_bootstrap_ci resamples whole groups (never individual windows) and score_rows passes aligned y, fail_prob, rul, rul_pred, has_rul and groups. Not yet integrated into main. Do not claim the research implementation lacks a group bootstrap.
+- **Recommendation**: Integrate the feature-branch bootstrap into main via its PR after review. Do not claim it is absent from the research implementation.
+- **Safe to remediate automatically**: False
 
 ### O3-03 — Configured seed count supports statistical claims
 - **Objective**: 3

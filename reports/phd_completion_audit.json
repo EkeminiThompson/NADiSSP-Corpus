@@ -1,17 +1,17 @@
 {
   "repo": "EkeminiThompson/NADiSSP-Corpus",
   "branch": "research/comprehensive-phd-completion-audit",
-  "commit": "0572ce4152de6d5d7881d3624a63097460bde9f0",
+  "commit": "34bfa5dec6a28dc7bbca882241d06d7b0f5aab87",
   "git_status_porcelain": [
-    "M docs/phd_completion/remediation_log.md",
-    " M scripts/audit_phd_completion.py",
-    " M tests/test_audit_phd_completion.py",
+    "M reports/phd_completion_audit.json",
+    " M reports/phd_completion_audit.md",
+    " M reports/phd_completion_findings.csv",
     "?? results_economic_verify/"
   ],
   "counts": {
     "PASS": 11,
-    "FAIL": 1,
-    "WARNING": 3,
+    "FAIL": 0,
+    "WARNING": 4,
     "NOT RUN": 0,
     "NOT VERIFIABLE": 7
   },
@@ -22,7 +22,7 @@
       "objective": "all",
       "description": "Git working-tree status recorded",
       "result": "PASS",
-      "evidence": "branch=research/comprehensive-phd-completion-audit commit=0572ce4152de porcelain_lines=4",
+      "evidence": "branch=research/comprehensive-phd-completion-audit commit=34bfa5dec6a2 porcelain_lines=4",
       "paths": ".git",
       "explanation": "Status is recorded for reproducibility. Untracked user files (e.g. results_economic_verify/) are left untouched.",
       "recommendation": "None",
@@ -152,13 +152,13 @@
     {
       "id": "O3-02",
       "objective": "3",
-      "description": "Group-level cluster bootstrap exists and resamples independent groups",
-      "result": "FAIL",
-      "evidence": "no cluster_bootstrap_ci (or equivalent) in metrics.py or stats.py",
-      "paths": "src/evaluation/metrics.py, src/evaluation/stats.py",
-      "explanation": "Only seed-level summarise() and paired_comparison() exist. No resampling of engines/wells that keeps (pred, label, group) aligned.",
-      "recommendation": "Implement a cluster bootstrap or remove claims that rely on it.",
-      "safe_to_remediate": true
+      "description": "Group-level cluster bootstrap: assessed ref vs feature branch",
+      "result": "WARNING",
+      "evidence": "assessed_ref_has_bootstrap=False; feature_branch_has_cluster_bootstrap_ci=True",
+      "paths": "src/evaluation/metrics.py (assessed); feat/industrial-self-supervised-pretraining:src/evaluation/metrics.py",
+      "explanation": "Absent from the assessed ref (main-based). Present on feat/industrial-self-supervised-pretraining in src/evaluation/metrics.py: cluster_bootstrap_ci resamples whole groups (never individual windows) and score_rows passes aligned y, fail_prob, rul, rul_pred, has_rul and groups. Not yet integrated into main. Do not claim the research implementation lacks a group bootstrap.",
+      "recommendation": "Integrate the feature-branch bootstrap into main via its PR after review. Do not claim it is absent from the research implementation.",
+      "safe_to_remediate": false
     },
     {
       "id": "O3-03",
