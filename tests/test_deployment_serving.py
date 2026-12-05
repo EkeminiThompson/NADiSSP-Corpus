@@ -159,3 +159,22 @@ def test_service_feedback_buffer(client):
     a = c.post("/feedback", json={"asset_id": "A1", "failed": True, "rul_cycles": 12}).json()
     b = c.post("/feedback", json={"asset_id": "A1", "failed": False}).json()
     assert b["buffered"] == a["buffered"] + 1
+
+
+
+def test_recovery_epoch_counts_reconnection_as_epoch_zero():
+    assert dp.first_recovery_epoch(0.50, [{"epoch": 1, "validation_auprc": 0.60}], 0.49, 0.02) == 0
+
+
+def test_recovery_epoch_uses_validation_curve_and_reports_failure():
+    curve = [
+        {"epoch": 1, "validation_auprc": 0.40},
+        {"epoch": 2, "validation_auprc": 0.48},
+        {"epoch": 3, "validation_auprc": 0.44},
+    ]
+    assert dp.first_recovery_epoch(0.40, curve, 0.49, 0.02) == 2
+    assert dp.first_recovery_epoch(0.40, curve[:1], 0.49, 0.02) is None
+
+
+def test_recovery_epoch_handles_nonfinite_validation_baseline():
+    assert dp.first_recovery_epoch(0.5, [{"epoch": 1, "validation_auprc": 0.6}], float("nan"), 0.02) is None
