@@ -1,0 +1,11 @@
+# FULL dissertation-scale protocol. All scientific values come from configs/nadip.yaml
+# (12 layers, d_model 192, schedules 50 / 100 / 50 / 20); this file only pins them so that a change to the
+# defaults cannot silently shrink the headline experiment. Needs a GPU: see docs/FULL_SCALE_RUNBOOK.md.
+model: {d_model: 192, nhead: 8, num_layers: 12, dim_feedforward: 768}
+training:
+  batch_size: 64
+  stage1_industrial_pretrain: {enabled: true, epochs: 50, rows_per_epoch: 4096}
+  stage2_simclr: {epochs: 100, rows_per_epoch: 4096}
+  stage3_joint: {epochs: 50, early_stop_patience: 10}
+  stage4_weibull: {epochs: 20}
+  stage5_xgboost: {n_estimators: 300, max_depth: 7, early_stopping_rounds: 50}
