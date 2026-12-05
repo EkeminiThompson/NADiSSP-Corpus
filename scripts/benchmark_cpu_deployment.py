@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """CPU-only, inference-only deployment benchmark for Objective 4.
 
-Loads an existing checkpoint and measures PyTorch CPU latency, throughput,
-peak memory and model size on the host that runs it. Never trains.
+Loads the final Weibull checkpoint and XGBoost ensemble, then measures end-to-end
+Trained.predict CPU latency, throughput and peak memory on the host. Never trains.
 Fails clearly if the required checkpoint is missing.
 
 Usage (checkpoint must already exist):
@@ -58,11 +58,11 @@ def main():
 
     bench = benchmark_trained_cpu(trained, bundle, bundle.idx('test')[:1], repeats=a.repeats, threads=a.threads)
     out["measured"] = True
-    out["pytorch_cpu"] = bench
+    out["end_to_end_cpu"] = bench
     out["model_size_bytes"] = model_size_bytes(trained.model)
     stage = required_checkpoint(resolve_path(cfg, "checkpoint_dir"), a.seed, cfg, meta).parent
     out["checkpoint_files_bytes"] = {p.name: p.stat().st_size for p in list(stage.glob("*.pt")) + list(stage.glob("*.joblib"))}
-    out["note"] = "Host-only PyTorch CPU measurement. Not ONNX/INT8. Not production-edge hardware."
+    out["note"] = "Host-only end-to-end NADiP CPU measurement, including XGBoost when enabled. Not ONNX/INT8 or production-edge hardware."
 
     res_dir = resolve_path(cfg, "results_dir")
     res_dir.mkdir(parents=True, exist_ok=True)
