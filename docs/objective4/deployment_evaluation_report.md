@@ -52,7 +52,8 @@ Script: `scripts/deployment_sim.py`
 - `--seeds 42 43 44` (or `--seed` for one seed)
 - Inference-only: missing checkpoint → exit 2, no training
 - Primary threshold from **source-validation labels only** (`bundle.idx("val", domain=0, labelled=True)`)
-- Held-out test windows for packet loss; simulated outage + EWC recovery
+- Held-out test windows for packet loss; packet-loss metrics use the loaded full `Trained.predict` path (Transformer/Weibull plus XGBoost when enabled).
+- Outage/EWC recovery currently evaluates the Transformer/Weibull neural component only; the XGBoost stage is not updated online, and the output labels this limitation.
 - ONNX export is attempted for the Transformer/Weibull neural component only; the XGBoost ensemble is not exported. Failure is recorded and is **not** treated as success
 
 ```bash
