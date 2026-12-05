@@ -109,7 +109,7 @@ def load_nadip_for_inference(cfg, bundle, meta: Dict, seed: int, variant: str = 
             f"Required checkpoint missing: {stage}. "
             "Inference-only path will not train. Provide an existing checkpoint for this seed."
         )
-    model = NADIP(n_channels=bundle.C, mcfg=cfg["model"], rul_scale=cfg["model"].get("rul_scale", 130.0))
+    model = NADIP(n_channels=bundle.C, mcfg=cfg["model"], rul_scale=float(cfg["data"]["rul_cap"]))
     blob = torch.load(stage, map_location="cpu", weights_only=False)
     state = blob["model_state"] if isinstance(blob, dict) and "model_state" in blob else blob
     model.load_state_dict(state)
