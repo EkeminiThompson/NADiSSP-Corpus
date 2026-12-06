@@ -185,7 +185,7 @@ def _task_losses(model: NADIP, out: Dict, bundle: Bundle, rows: np.ndarray, use_
     l_cls = masked_bce(out["fail_logit"], fail, ones)
     l_surv = out["z"].sum() * 0.0
     if use_weibull and m_rul.any():
-        ev = bundle.survival_event[t].to(DEVICE)[m_rul].float()
+        ev = bundle.survival_event[t].to(device)[m_rul].float()
         l_surv = lam_surv * model.weibull.nll(rul[m_rul].clamp(min=1.0), ev, out["z"][m_rul])
     return l_rul, l_cls, l_surv
 
