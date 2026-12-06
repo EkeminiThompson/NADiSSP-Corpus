@@ -19,7 +19,7 @@ The simulated target domain is generated from public benchmark data and configur
 
 ## Results currently supported
 
-The completed legacy reduced-scale experiment contains 140 runs (14 variants × 10 seeds) using a 2-layer, d_model 64 architecture and short schedules. On the simulated target, full NADIP achieves AUPRC 0.462 vs 0.397 for source-only Transformer; paired benefit +0.065, 95% CI [+0.015, +0.115]. F1 benefit is +0.050, CI [−0.013, +0.113]; RUL RMSE benefit is +5.56 cycles, CI [−0.61, +11.73]. Only the AUPRC across-seed interval excludes zero. The pooled AUPRC difference depends on 3W: CMAPSS-only difference +0.027, CI [−0.025, +0.079].
+The completed legacy reduced-scale experiment contains 140 runs (14 variants × 10 seeds) using a 2-layer, d_model 64 architecture and short schedules. On the simulated target, full NADiP achieves AUPRC 0.462 vs 0.397 for source-only Transformer; paired benefit +0.065, 95% CI [+0.015, +0.115]. F1 benefit is +0.050, CI [−0.013, +0.113]; RUL RMSE benefit is +5.56 cycles, CI [−0.61, +11.73]. Only the AUPRC across-seed interval excludes zero. The pooled AUPRC difference depends on 3W: CMAPSS-only difference +0.027, CI [−0.025, +0.079].
 
 Legacy group-bootstrap analysis provides additional component contrasts, but GRL and SimCLR do not show robust independent AUPRC gains. Weibull has the strongest reduced-scale component evidence. These findings remain exploratory due to test-split reuse, reduced scale and the 3W simulated-target shortcut.
 
