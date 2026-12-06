@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 """Reproducible acquisition of the NADiSSP-Corpus public datasets.
 
-Downloads CMAPSS and AI4I, pins Petrobras 3W to the exact acquisition commit used
-for the corrected corpora, and verifies the files. ESPset is user-supplied and
-is verified locally; it is never fabricated or silently downloaded.
+Downloads CMAPSS, AI4I and ESPset, pins Petrobras 3W to the recorded
+acquisition commit, and verifies the resulting files.
 
 Examples:
   python scripts/download_datasets.py --all
   python scripts/download_datasets.py --only cmapss ai4i
-  python scripts/download_datasets.py --only 3w
+  python scripts/download_datasets.py --only espset
   python scripts/download_datasets.py --verify
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
-import os
+import json
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -38,9 +38,15 @@ CMAPSS_FILES = [
 
 AI4I_URL = "https://archive.ics.uci.edu/static/public/601/ai4i+2020+predictive+maintenance+dataset.zip"
 AI4I_SHA256 = "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e"
+
 THREEW_URL = "https://github.com/petrobras/3W.git"
 THREEW_COMMIT = "bfa7a6480c16fc14c81e64a5139080a1c6b80980"
 THREEW_VERSION = "2.0.0"
+
+ESPSET_ID = "m268jsw339"
+ESPSET_VERSION = 3
+ESPSET_API = f"https://api.data.mendeley.com/datasets/{ESPSET_ID}"
+ESPSET_FILES = {"spectrum.zip": "spectrum.csv", "features.zip": "features.csv"}
 
 
 def sha256(path: Path) -> str:
@@ -59,6 +65,17 @@ def md5(path: Path) -> str:
     return h.hexdigest()
 
 
+def request(url: str):
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "NADiSSP-Corpus-dataset-acquisition/1.0",
+            "Accept": "application/json, */*",
+        },
+    )
+    return urllib.request.urlopen(req, timeout=120)
+
+
 def download(url: str, destination: Path, attempts: int = 4) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists() and destination.stat().st_size:
@@ -68,8 +85,7 @@ def download(url: str, destination: Path, attempts: int = 4) -> None:
     last_error = None
     for attempt in range(1, attempts + 1):
         try:
-            request = urllib.request.Request(url, headers={"User-Agent": "NADiSSP-Corpus-dataset-acquisition/1.0"})
-            with urllib.request.urlopen(request, timeout=90) as response, partial.open("wb") as out:
+            with request(url) as response, partial.open("wb") as out:
                 shutil.copyfileobj(response, out, length=1024 * 1024)
             if not partial.exists() or partial.stat().st_size == 0:
                 raise RuntimeError("server returned an empty download")
@@ -145,7 +161,6 @@ def acquire_ai4i() -> None:
 
 
 def verify_ai4i() -> None:
-    import csv
     p = RAW / "AI4I" / "ai4i2020.csv"
     if not p.is_file():
         raise RuntimeError(f"AI4I file missing: {p}")
@@ -169,9 +184,7 @@ def acquire_3w() -> None:
         raise RuntimeError(f"{dest} exists but is not a Git clone. Move it aside after checking its contents; refusing to overwrite it.")
     else:
         dest.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run([
-            "git", "clone", "--filter=blob:none", "--sparse", THREEW_URL, str(dest)
-        ], check=True)
+        subprocess.run(["git", "clone", "--filter=blob:none", "--sparse", THREEW_URL, str(dest)], check=True)
         subprocess.run(["git", "-C", str(dest), "fetch", "origin", THREEW_COMMIT], check=True)
         subprocess.run(["git", "-C", str(dest), "checkout", "--detach", THREEW_COMMIT], check=True)
         subprocess.run(["git", "-C", str(dest), "sparse-checkout", "set", "dataset"], check=True)
@@ -194,17 +207,76 @@ def verify_3w() -> None:
     print(f"PASS 3W: dataset version {THREEW_VERSION}; commit {commit}; {len(files)} Parquet files found.")
 
 
+def esp_metadata() -> dict[str, dict]:
+    url = f"{ESPSET_API}/files?version={ESPSET_VERSION}"
+    with request(url) as response:
+        payload = json.load(response)
+    if isinstance(payload, dict):
+        payload = payload.get("results", payload.get("files", []))
+    if not isinstance(payload, list):
+        raise RuntimeError(f"Unexpected Mendeley file-list response: {type(payload).__name__}")
+    found = {}
+    for item in payload:
+        filename = item.get("filename") or item.get("name")
+        if filename in ESPSET_FILES:
+            found[filename] = item
+    missing = sorted(set(ESPSET_FILES) - set(found))
+    if missing:
+        raise RuntimeError(f"Mendeley ESPset v{ESPSET_VERSION} did not return expected archives: {missing}")
+    return found
+
+
+def acquire_esp() -> None:
+    root = RAW / "ESPset"
+    root.mkdir(parents=True, exist_ok=True)
+    metadata = esp_metadata()
+    for archive_name, csv_name in ESPSET_FILES.items():
+        item = metadata[archive_name]
+        file_id = item.get("id")
+        details = item.get("content_details") or {}
+        expected_hash = details.get("sha256_hash")
+        if not file_id or not expected_hash:
+            raise RuntimeError(f"Mendeley metadata lacks file ID or SHA-256 for {archive_name}")
+        archive = root / archive_name
+        download_url = f"{ESPSET_API}/files/{file_id}/file_downloaded?version={ESPSET_VERSION}"
+        download(download_url, archive)
+        actual_hash = sha256(archive)
+        if actual_hash.lower() != expected_hash.lower():
+            raise RuntimeError(f"{archive_name} SHA-256 mismatch: expected {expected_hash}, got {actual_hash}")
+        safe_extract_zip(archive, root, {csv_name})
+    verify_esp()
+    print(f"ESPset v{ESPSET_VERSION} acquired from Mendeley Data (DOI: 10.17632/{ESPSET_ID}.{ESPSET_VERSION}; CC BY 4.0).")
+
+
 def verify_esp() -> None:
     root = RAW / "ESPset"
-    expected = ("spectrum.csv", "features.csv")
-    missing = [name for name in expected if not (root / name).is_file()]
+    spectrum = root / "spectrum.csv"
+    features = root / "features.csv"
+    missing = [p.name for p in (spectrum, features) if not p.is_file()]
     if missing:
-        print(f"NOT PRESENT ESPset (user-supplied): missing {missing}; place the two files in {root}")
-        return
-    for name in expected:
-        p = root / name
-        print(f"ESPset {name}: {p.stat().st_size:,} bytes; SHA-256 {sha256(p)}")
-    print("NOTE ESPset is frequency-domain data, not a temporal trajectory dataset.")
+        raise RuntimeError(f"ESPset files missing under {root}: {missing}. Run python scripts/download_datasets.py --only espset")
+    for path in (spectrum, features):
+        if path.stat().st_size == 0:
+            raise RuntimeError(f"ESPset file is empty: {path}")
+    with spectrum.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.reader(f, delimiter=";")
+        first = next(reader, None)
+        if first is None or len(first) != 12103:
+            raise RuntimeError(f"ESPset spectrum.csv expected 12,103 columns; got {len(first) if first else 0}")
+        row_count = 1 + sum(1 for _ in reader)
+    if row_count != 6032:
+        raise RuntimeError(f"ESPset spectrum.csv expected 6,032 rows; got {row_count}")
+    with features.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.reader(f)
+        header = next(reader, None)
+        if not header or not {"esp_id", "label"}.issubset({x.strip() for x in header}):
+            raise RuntimeError("ESPset features.csv is missing the expected esp_id/label columns")
+        feature_rows = sum(1 for _ in reader)
+    if feature_rows != 6032:
+        raise RuntimeError(f"ESPset features.csv expected 6,032 data rows; got {feature_rows}")
+    for path in (spectrum, features):
+        print(f"PASS ESPset {path.name}: {path.stat().st_size:,} bytes; SHA-256 {sha256(path)}")
+    print("PASS ESPset: 6,032 spectra (12,103 bins) and 6,032 labelled feature rows; frequency-domain dataset.")
 
 
 def main() -> int:
@@ -212,7 +284,7 @@ def main() -> int:
     parser.add_argument("--only", nargs="+", choices=("cmapss", "ai4i", "3w", "espset"),
                         help="Acquire/verify only selected datasets.")
     parser.add_argument("--verify", action="store_true", help="Verify local datasets only; do not download.")
-    parser.add_argument("--all", action="store_true", help="Acquire CMAPSS, AI4I and 3W, then inventory ESPset.")
+    parser.add_argument("--all", action="store_true", help="Acquire all four datasets.")
     args = parser.parse_args()
     selected = set(args.only or ("cmapss", "ai4i", "3w", "espset"))
     RAW.mkdir(parents=True, exist_ok=True)
@@ -221,7 +293,7 @@ def main() -> int:
         "cmapss": (verify_cmapss if args.verify else acquire_cmapss),
         "ai4i": (verify_ai4i if args.verify else acquire_ai4i),
         "3w": (verify_3w if args.verify else acquire_3w),
-        "espset": verify_esp,
+        "espset": (verify_esp if args.verify else acquire_esp),
     }
     for name in ("cmapss", "ai4i", "3w", "espset"):
         if name not in selected:
@@ -240,7 +312,7 @@ def main() -> int:
             print(f"FAIL {name}: {error}")
         print(f"{len(failures)} dataset task(s) failed.")
         return 1
-    print("All selected dataset tasks passed or were explicitly reported as user-supplied/not present.")
+    print("All selected dataset tasks passed.")
     return 0
 
 
