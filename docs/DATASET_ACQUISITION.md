@@ -66,16 +66,18 @@ The extracted CSV is checked against the recorded SHA-256 and its row/column cou
 
 The script pins the repository commit rather than following a moving `main` branch. Verification checks the exact Git commit, `dataset.ini` version and presence of Parquet instances. The upstream 3W dataset files are licensed CC BY 4.0; retain attribution and consult the upstream release notes before changing versions.
 
-### ESPset (user-supplied)
+### ESPset v3
 
-ESPset was supplied to this project as two files:
+- Provider: Mendeley Data, [ESPset Version 3](https://data.mendeley.com/datasets/m268jsw339/3).
+- DOI: [10.17632/m268jsw339.3](https://doi.org/10.17632/m268jsw339.3).
+- Related project code: [NINFA-UFES/ESPset](https://github.com/NINFA-UFES/ESPset).
+- Licence: CC BY 4.0; cite the dataset and retain attribution.
+- Files: `spectrum.zip` (about 110 MB) and `features.zip` (about 258 KB), downloaded through the public Mendeley Data API.
+- Destination: `data/raw/ESPset/spectrum.csv` and `data/raw/ESPset/features.csv`.
 
-- `data/raw/ESPset/spectrum.csv`
-- `data/raw/ESPset/features.csv`
+The acquisition script queries the Version 3 file metadata, downloads both archive files, verifies each archive against the SHA-256 published by Mendeley, and extracts the expected CSV. It then validates the published dimensions: 6,032 spectra with 12,103 frequency bins, and 6,032 feature/label rows plus the CSV header. Run `python scripts/download_datasets.py --only espset` to acquire ESPset alone, or use `--all` to acquire all four datasets.
 
-These files are not downloaded by the script because the project does not have a verified public direct-download endpoint and licence record for the exact supplied files. Place them in the destination above. The script reports their sizes and SHA-256 hashes when present.
-
-**Scientific boundary:** the supplied ESPset files contain frequency-domain spectra/features, not temporal sensor histories. They must remain a separate spectral experiment and must not be silently treated as time-series trajectories or assigned RUL labels.
+**Scientific boundary:** ESPset contains frequency-domain vibration spectra and derived features, not temporal sensor histories. It remains a separate spectral experiment and must not be silently treated as time-series trajectories or assigned RUL labels.
 
 ## Expected local layout
 
