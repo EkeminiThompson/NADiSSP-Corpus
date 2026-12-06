@@ -25,6 +25,7 @@ from sklearn.preprocessing import StandardScaler
 
 from ..data.augmentation import NigerianAugmentor
 from ..data.preprocess import Normalizer
+from ..data.representation import from_raw, masks_missing, recover_mask, to_raw
 from ..data.schema import CHANNELS, DATASETS, DATASET_ID, N_CHANNELS, OFFSETS, STRESSORS, STRESSOR_ROLES, role_indices
 
 INTERVENTION_THRESHOLD = 0.40          # §4.2.1
@@ -157,9 +158,11 @@ def input_space_report(bundle, cfg: Dict, splits: Tuple[str, ...] = ("train", "v
         o, n = OFFSETS[name], len(CHANNELS[name])
         rng = np.random.default_rng(int(cfg.get("seed", 42)) + did)
         stressor_rows = np.sort(rng.choice(rs, size=min(len(rs), cfg["evaluation"]["max_samples"]), replace=False))
-        clean_raw = normalizer.inverse(
-            bundle.X[torch.from_numpy(stressor_rows)][:, :, o:o + n].numpy()
-        )
+        record = bundle.meta["normalizers"][name]
+        stored = bundle.X[torch.from_numpy(stressor_rows)][:, :, o:o + n].numpy()
+        level = bundle.c[f"{name}_level"][stressor_rows] if f"{name}_level" in bundle.c else None
+        mask_all = recover_mask(stored, record, level) if masks_missing(record) else None
+        clean_raw = (to_raw(stored, record, level) if masks_missing(record) else normalizer.inverse(stored))
         for si, s in enumerate(STRESSORS):
             if s not in cfg["augmentation"]["matrix"].get(name, []):
                 continue
@@ -176,7 +179,11 @@ def input_space_report(bundle, cfg: Dict, splits: Tuple[str, ...] = ("train", "v
             if len(augmented) < 8:
                 continue
             augmented_raw = np.stack(augmented)
-            augmented_norm = normalizer.transform(normalizer.clip(augmented_raw))
+            if masks_missing(record):
+                position = {int(r): i for i, r in enumerate(stressor_rows)}
+                augmented_norm = from_raw(augmented_raw, record, mask_all[[position[int(r)] for r in paired_rows]])
+            else:
+                augmented_norm = normalizer.transform(normalizer.clip(augmented_raw))
             source_features = _own_block(bundle, np.asarray(paired_rows, dtype=np.int64), name, ch)
             target_features = _window_features(augmented_norm[:, :, ch])
             rep["per_stressor"].append({

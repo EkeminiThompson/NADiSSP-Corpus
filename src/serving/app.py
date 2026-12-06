@@ -30,7 +30,9 @@ import numpy as np
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from ..data.loaders import never_observed_mask
 from ..data.preprocess import Normalizer
+from ..data.representation import is_centred, masks_missing
 from ..data.schema import CHANNELS, DATASETS, OFFSETS, N_CHANNELS, to_unified
 
 
@@ -79,6 +81,8 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
     early_rul = float(os.environ.get("NADIP_EARLY_RUL", 70))
 
     meta = json.load(open(meta_path))
+    if any(is_centred(v) for v in meta["normalizers"].values()):
+        raise ValueError("window_centred corpora are a sensitivity analysis and are not supported for serving")
     norms = {k: Normalizer.from_dict(v) for k, v in meta["normalizers"].items()}
     window = int(meta["window"])
     sess = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
@@ -124,6 +128,9 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
                 raise HTTPException(422, f"window must be {window} x {n_ch} for dataset '{req.dataset}', got {list(raw.shape)}")
             norm = norms[req.dataset]
             z = norm.transform(norm.clip(_ffill(raw)))
+            if masks_missing(meta["normalizers"][req.dataset]):
+                z = np.where(never_observed_mask(np.where(np.abs(raw) > np.finfo(np.float32).max, np.nan, raw)),
+                             0.0, z).astype(np.float32)
             x = to_unified(req.dataset, z[None]).astype(np.float32)
             rul, p = sess.run(None, {"window": x})
             rul_available = bool(meta.get("datasets", {}).get(req.dataset, {}).get("has_rul", False))

@@ -1,0 +1,53 @@
+# SENSITIVITY ANALYSIS, not a replacement: corrected missing handling plus per-window centring of 3W.
+# REDUCED-SCALE component-ablation profile. NOT the dissertation-scale protocol.
+# Identical to configs/mac_cpu_experiment.yaml (2-layer, d_model 64, 2/1/2/2 epochs) except one CPU thread,
+# so that two shards can run side by side on a 2-core machine.
+# Merge order: nadip.yaml <- this file. Keep the values below in step with mac_cpu_experiment.yaml
+# (tests/test_experiment_runner.py enforces it).
+model:
+  d_model: 64
+  nhead: 4
+  num_layers: 2
+  dim_feedforward: 128
+  dropout: 0.1
+  head_hidden: 32
+  discriminator_layers: 2
+  projector_layers: 2
+  freeze_lower_fraction: 0.5
+  freeze_epochs: 1
+
+training:
+  cpu_threads: 1
+  batch_size: 16
+  stage1_industrial_pretrain:
+    enabled: true
+    epochs: 2
+    lr: 0.001
+    temperature: 0.5
+    rows_per_epoch: 256
+    sampling_weight: {w3: 2.0}
+    mask_channel_frac: 0.10
+    time_warp_gamma: 0.5
+    jitter_sigma: 0.01
+    mask_ratio: 0.30
+    mask_channel_ratio: 0.10
+    reconstruction_weight: 1.0
+  stage2_simclr:
+    epochs: 1
+    rows_per_epoch: 256
+  stage3_joint:
+    epochs: 2
+    early_stop_patience: 1
+  stage4_weibull:
+    epochs: 2
+  stage5_xgboost:
+    n_estimators: 50
+    max_depth: 4
+    early_stopping_rounds: 5
+
+evaluation:
+  max_samples: 500
+
+data:
+  w3_missing_policy: train_mean
+  w3_representation: window_centred
