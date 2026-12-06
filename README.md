@@ -67,6 +67,10 @@ The audit found the non-feature arrays identical across v7 and v7c, with no unin
 
 ## 5. Running the project
 
+### Dataset acquisition (Codespaces)
+
+Reproduce the raw-data setup with `python scripts/download_datasets.py --all`. For individual downloads, checksum rules, the pinned Petrobras 3W commit, ESPset handling and recovery instructions, see [Reproducible dataset acquisition](docs/DATASET_ACQUISITION.md). Run `python scripts/download_datasets.py --verify` to audit an existing `data/raw/` directory. Raw datasets remain excluded from Git.
+
 Use Python 3.11 where possible and a virtual environment:
 
 ```bash
