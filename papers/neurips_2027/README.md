@@ -30,7 +30,7 @@
 
 ## Build
 
-Each paper directory contains a Markdown research draft and a LaTeX source. Figures are source-controlled in TikZ/SVG and tables are authored in both Markdown and LaTeX where practical. The LaTeX sources use standard article scaffolding pending adoption of the official NeurIPS style package for the target year.
+Each paper currently has a Markdown research draft. Three source-controlled Mermaid diagrams specify the proposed architecture, benchmark pipeline and alignment-risk analysis. The manuscript tables are in Markdown. A submission-format LaTeX conversion, final vector artwork and official NeurIPS style integration remain outstanding.
 
 ## Immediate scientific gates
 
