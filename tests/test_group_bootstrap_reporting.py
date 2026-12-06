@@ -1,6 +1,11 @@
+import sys
+from pathlib import Path
+
 import numpy as np
 
-from scripts.analyse_group_bootstrap import bootstrap_summary
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+from analyse_group_bootstrap import bootstrap_summary  # noqa: E402
 
 
 def test_unsupported_metric_uses_json_nulls():
