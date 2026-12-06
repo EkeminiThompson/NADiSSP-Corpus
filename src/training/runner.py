@@ -151,7 +151,7 @@ def predict_trained(t: Trained, X: torch.Tensor, dataset_ids: np.ndarray) -> Dic
     out = predict(t.model, X, t.variant.use_weibull)
     out["transformer_rul"], out["transformer_fail_prob"] = out["rul"].copy(), out["fail_prob"].copy()
     if t.xgb is not None:
-        feats, _ = window_features(X.numpy(), dataset_ids)
+        feats, _ = window_features(X.detach().cpu().numpy(), dataset_ids)
         Z = np.concatenate([out["z"], feats, out["rul"][:, None]], axis=1)
         w = t.xgb["weight"]
         if t.xgb.get("reg") is not None:
