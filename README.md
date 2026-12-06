@@ -25,6 +25,7 @@ Full record: [docs/EVIDENCE_20261205.md](docs/EVIDENCE_20261205.md). Tables and 
 | F1 | 0.445 | 0.395 | +0.050 [-0.013, +0.113] |
 | RUL RMSE | 40.40 | 45.96 | +5.56 [-0.61, +11.73] |
 
+- The pooled AUPRC gain depends on 3W. On CMAPSS alone it is +0.027 [-0.025, +0.079].
 - The Weibull head improves target AUPRC; pretraining improves RUL; XGBoost improves RUL (its AUPRC gain is not
   robust to test-group resampling).
 - **GRL and SimCLR show no demonstrated benefit at this scale.**
@@ -32,6 +33,11 @@ Full record: [docs/EVIDENCE_20261205.md](docs/EVIDENCE_20261205.md). Tables and 
 - Several variants detect 3W failures no better than chance.
 
 The target domain is benchmark-derived and stressor-simulated. It is not Nigerian operator telemetry.
+
+Earlier three-seed paired group-bootstrap run (historical, different corpus fingerprint `93a3b0c4ba5d6413`): the
+analysis script `scripts/paired_group_bootstrap.py` is tracked and covered by `tests/test_paired_group_bootstrap.py`,
+but that run's JSON output is not committed, so it cannot be reproduced from a clean checkout alone. Preserve the
+original report.
 
 ## 2. Reproducing the evidence
 

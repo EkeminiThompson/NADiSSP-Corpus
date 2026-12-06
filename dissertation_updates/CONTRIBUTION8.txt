@@ -3,7 +3,7 @@ SECTION 5.5, CONTRIBUTION 8 (replacement)
 8. A reproducible, component-isolating evaluation protocol for transfer learning in predictive maintenance:
 group-disjoint splits, source-validation thresholds, matched seeds, single-factor ablations and separate
 training-seed and test-asset uncertainty, applied to C-MAPSS and Petrobras 3W with a simulated target domain.
-At reduced scale it shows which components contribute (Weibull head, pretraining, XGBoost) and which do not yet
+At reduced scale it shows which components contribute (Weibull head to AUPRC; pretraining and XGBoost to RUL error) and which do not yet
 show a benefit (adversarial and contrastive adaptation).
 
 The earlier claim of demonstrated transfer to a real industrial facility is withdrawn: no experiment used a real

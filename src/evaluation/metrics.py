@@ -44,7 +44,20 @@ def cluster_bootstrap_ci(
     n_boot: int = 500, seed: int = 42,
 ) -> Dict:
     """Percentile CIs from resampling whole independent groups, never individual windows."""
-    groups = np.asarray(groups).astype(str)
+    arrays = {
+        "p": np.asarray(p),
+        "rul": np.asarray(rul),
+        "rul_pred": np.asarray(rul_pred),
+        "has_rul": np.asarray(has_rul),
+        "groups": np.asarray(groups),
+    }
+    n = len(np.asarray(y))
+    mismatched = {name: len(value) for name, value in arrays.items() if len(value) != n}
+    if mismatched:
+        raise ValueError(
+            f"All bootstrap inputs must have {n} rows; mismatches: {mismatched}"
+        )
+    groups = arrays["groups"].astype(str)
     unique = np.unique(groups)
     positive_groups = int(sum(np.any(np.asarray(y)[groups == g] == 1) for g in unique))
     if len(unique) < 2 or n_boot < 1:

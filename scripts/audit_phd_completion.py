@@ -227,10 +227,10 @@ def collect(root: Path) -> List[Check]:
     add(
         "O3-03", "3", "Configured seed count supports statistical claims",
         "WARNING" if n_seeds else "WARNING",
-        "nadip.yaml sets n_seeds: 10; reported Mac runs used 3 seeds",
+        "nadip.yaml sets n_seeds: 10; docs/TEN_SEED_CPU_PILOT_20261205.md records 10 matched seeds under the reduced CPU profile",
         "configs/nadip.yaml",
-        "Config requests 10 seeds. Published intervals from n=3 are wide. Do not claim significance from n=3.",
-        "Prefer reporting intervals; larger seed budget if significance is required.",
+        "A ten-seed paired pilot is documented, but it uses a reduced 2-layer CPU profile. The dissertation-scale multi-seed run and component ablations remain outstanding; do not present the reduced-profile result as full-scale confirmation.",
+        "Run the dissertation-scale configuration across the pre-specified independent seeds and archive per-seed outputs, aggregate statistics, configuration and checkpoint provenance.",
     )
     add(
         "O3-04", "3", "Held-out multi-seed evaluation artifacts present and consistent",

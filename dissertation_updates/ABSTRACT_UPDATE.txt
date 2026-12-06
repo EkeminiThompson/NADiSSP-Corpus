@@ -4,7 +4,8 @@ The framework was evaluated on public benchmarks (NASA C-MAPSS and Petrobras 3W 
 simulated from them with stressors intended to represent Nigerian operating conditions. In a ten-seed experiment
 using a reduced model and training schedule, the full NADIP configuration achieved a higher mean target-domain
 AUPRC than a source-only Transformer (0.462 against 0.397); differences in F1 and
-remaining-useful-life error favoured NADIP on average but their 95% confidence intervals included zero. Component
+remaining-useful-life error favoured NADIP on average but their 95% confidence intervals included zero. The AUPRC difference
+was driven by the 3W subset; on C-MAPSS alone its interval also included zero. Component
 ablations attributed AUPRC gains to the Weibull survival head and remaining-useful-life gains to source
 self-supervised pretraining and the XGBoost ensemble. They showed no measurable benefit from adversarial or
 contrastive domain adaptation, and source and target representations remained separable. These results are

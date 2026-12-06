@@ -207,3 +207,16 @@ def test_evaluation_reports_group_counts_and_provenance(bundle):
     assert result["overall"]["n_groups"] >= 1
     assert result["overall"]["group_cluster_bootstrap"]["method"] == "percentile_group_cluster_bootstrap"
     assert "by_provenance" in result
+
+
+def test_group_cluster_bootstrap_rejects_misaligned_arrays():
+    from src.evaluation.metrics import cluster_bootstrap_ci
+
+    y = np.array([0, 1, 0, 1])
+    p = np.array([0.1, 0.9, 0.2])
+    rul = np.array([10., 8., 9., 7.])
+    pred = rul.copy()
+    has = np.ones(4, dtype=bool)
+    groups = np.array(["a", "a", "b", "b"])
+    with pytest.raises(ValueError, match="p"):
+        cluster_bootstrap_ci(y, p, rul, pred, has, groups, 0.5, n_boot=10)

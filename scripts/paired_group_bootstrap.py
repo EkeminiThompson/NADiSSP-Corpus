@@ -48,7 +48,27 @@ def metric_values(y, p, rul, rul_pred, has_rul, threshold):
 def paired_bootstrap(y, full, source, rul, has_rul, groups,
                      full_threshold, source_threshold, n_boot=2000, seed=42):
     """Resample identical whole groups for both models in every replicate."""
+    y = np.asarray(y)
+    rul = np.asarray(rul)
+    has_rul = np.asarray(has_rul, dtype=bool)
     groups = np.asarray(groups).astype(str)
+    n = len(y)
+    arrays = {
+        "rul": rul,
+        "has_rul": has_rul,
+        "groups": groups,
+        "full.fail_prob": np.asarray(full["fail_prob"]),
+        "full.rul": np.asarray(full["rul"]),
+        "source.fail_prob": np.asarray(source["fail_prob"]),
+        "source.rul": np.asarray(source["rul"]),
+    }
+    mismatched = {name: len(value) for name, value in arrays.items() if len(value) != n}
+    if mismatched:
+        raise ValueError(f"All bootstrap inputs must have {n} rows; mismatches: {mismatched}")
+    if n_boot < 1:
+        raise ValueError(f"n_boot must be at least 1; got {n_boot}")
+    if len(groups) == 0:
+        raise ValueError("Paired group bootstrap requires at least one row.")
     unique = np.unique(groups)
 
     if len(unique) < 2:
@@ -103,6 +123,22 @@ def paired_bootstrap(y, full, source, rul, has_rul, groups,
         }
 
     return result
+
+
+def _json_safe(value):
+    """Convert NumPy scalars and non-finite floats to strict JSON values."""
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, (np.integer,)):
+        return int(value)
+    if isinstance(value, (np.floating, float)):
+        number = float(value)
+        return number if np.isfinite(number) else None
+    if isinstance(value, np.ndarray):
+        return _json_safe(value.tolist())
+    return value
 
 
 def main():
@@ -296,7 +332,7 @@ def main():
         )
 
     report_path = out_dir / "paired_group_bootstrap.json"
-    report_path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    report_path.write_text(json.dumps(_json_safe(report), indent=2, allow_nan=False) + "\n")
     print(json.dumps({"wrote": str(report_path), "seeds": args.seeds}, indent=2))
 
 
