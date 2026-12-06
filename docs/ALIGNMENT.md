@@ -24,7 +24,7 @@
 
 ### Table 4.9a vs 4.9b
 
-Closed form (verified by `tests/test_evaluation.py`): NPV mean = annuity x ((lambda_reactive - lambda_NADIP) x 8.4 +
+Closed form (verified by `tests/test_evaluation.py`): NPV mean = annuity x ((lambda_reactive - lambda_NADiP) x 8.4 +
 (42.1 - 31.4) + (26.8 - 17.3)) in $M. With the 4.9a inputs this gives a reactive TCO of about $108M and an
 intervention NPV of about $189M, not $456M / $892M. Either the 4.9b figures use inputs not listed in 4.9a, or the
 parameters in 4.9a are wrong; the dissertation needs one of them corrected.
