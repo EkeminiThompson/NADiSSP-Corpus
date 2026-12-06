@@ -254,7 +254,7 @@ def verify_esp() -> None:
     if row_count != 6032:
         raise RuntimeError(f"ESPset spectrum.csv expected 6,032 rows; got {row_count}")
     with features.open("r", encoding="utf-8-sig", newline="") as f:
-        reader = csv.reader(f)
+        reader = csv.reader(f, delimiter=";")
         header = next(reader, None)
         if not header or not {"esp_id", "label"}.issubset({x.strip() for x in header}):
             raise RuntimeError("ESPset features.csv is missing the expected esp_id/label columns")
