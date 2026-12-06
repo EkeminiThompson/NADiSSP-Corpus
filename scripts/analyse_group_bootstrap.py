@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--output-dir", required=True)
     ap.add_argument("--replicates", type=int, default=1000)
     ap.add_argument("--rng-seed", type=int, default=20261205)
+    ap.add_argument("--dataset", default=None, choices=["cmapss", "w3"],
+                    help="restrict to one dataset's simulated-target test rows (default: all datasets pooled)")
     a = ap.parse_args()
     exp, out = Path(a.experiment_dir), Path(a.output_dir)
     if (out / "group_bootstrap.json").exists():
@@ -58,7 +60,7 @@ def main():
     if corpus_fingerprint(raw["corpus"], raw["meta"]) != manifest["corpus_fingerprint"]:
         raise SystemExit("corpus differs from the experiment's corpus")
 
-    rows = bundle.idx("test", domain=1)
+    rows = bundle.idx("test", domain=1, datasets=[a.dataset] if a.dataset else None)
     y = bundle.fail[rows].numpy().astype(bool)
     rul_true = bundle.rul[rows].numpy()
     has_rul = bundle.has_rul[rows].numpy().astype(bool)
@@ -113,7 +115,7 @@ def main():
         print(name, {m: (round(v["point"], 4), round(v["ci95_low"], 4), round(v["ci95_high"], 4))
                      for m, v in entry["results"].items()}, flush=True)
 
-    write_json({"scope": "simulated target domain, held-out test", "n_rows": int(len(rows)),
+    write_json({"scope": "simulated target domain, held-out test" + (f", {a.dataset} only" if a.dataset else ", all datasets pooled"), "n_rows": int(len(rows)),
                 "n_groups": int(len(members)), "replicates": a.replicates, "rng_seed": a.rng_seed,
                 "resampling": "groups within dataset, with replacement; statistic averaged over training seeds",
                 "sign_convention": "positive favours treatment; not multiplicity-adjusted",
