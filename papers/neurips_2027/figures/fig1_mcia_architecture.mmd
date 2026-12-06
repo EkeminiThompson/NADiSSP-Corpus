@@ -1,0 +1,19 @@
+flowchart LR
+  X["Observed values X_obs"] --> VX["Value encoder"]
+  M["Availability mask M"] --> VX
+  M --> OM["Observation-process encoder"]
+  DT["Elapsed time / sensor metadata"] --> OM
+  D["Domain context"] --> DC["Context encoder"]
+  VX --> F["Gated fusion"]
+  OM --> F
+  DC --> F
+  F --> Z["Predictive representation"]
+  Z --> TASK["Failure / RUL heads"]
+  Z --> REC["Masked-value reconstruction"]
+  OM --> OBS["Observation-process objective"]
+  Z --> ALIGN["Support-aware conditional alignment"]
+  TASK --> LOSS["Joint objective"]
+  REC --> LOSS
+  OBS --> LOSS
+  ALIGN --> LOSS
+  style ALIGN stroke-dasharray: 5 5
