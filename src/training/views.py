@@ -17,6 +17,7 @@ import torch
 
 from ..data.augmentation import NigerianAugmentor
 from ..data.preprocess import Normalizer
+from ..data.representation import from_raw, masks_missing, recover_mask, to_raw
 from ..data.schema import DATASETS, OFFSETS, CHANNELS, to_unified
 
 
@@ -71,7 +72,8 @@ class ViewMaker:
     def __init__(self, bundle, meta: Dict, aug_cfg: Dict, seed: int):
         self.bundle = bundle
         self.aug = NigerianAugmentor(aug_cfg, seed=seed)
-        self.norms = {k: Normalizer.from_dict(v) for k, v in meta["normalizers"].items()}
+        self.records = meta["normalizers"]
+        self.norms = {k: Normalizer.from_dict(v) for k, v in self.records.items()}
         self.names = {i: d for i, d in enumerate(DATASETS)}
 
     def view_b(self, rows: np.ndarray) -> torch.Tensor:
@@ -86,7 +88,17 @@ class ViewMaker:
                 continue
             o, n = OFFSETS[name], len(CHANNELS[name])
             norm = self.norms[name]
-            raw = norm.inverse(b.X[base, :, o:o + n].numpy())
+            record = self.records[name]
+            stored = b.X[base, :, o:o + n].numpy()
+            if masks_missing(record):
+                # Opt-in policies: never-observed samples stay absent and the view is clipped like the corpus.
+                level = b.level(base, name)
+                mask = recover_mask(stored[None], record, level)
+                raw = to_raw(stored[None], record, level)[0]
+                xa, _ = self.aug.apply(raw, name)
+                out[k] = to_unified(name, from_raw(xa[None], record, mask))[0]
+                continue
+            raw = norm.inverse(stored)
             xa, _ = self.aug.apply(raw, name)
             out[k] = to_unified(name, norm.transform(xa)[None])[0]
         return torch.from_numpy(out)

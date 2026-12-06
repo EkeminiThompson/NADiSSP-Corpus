@@ -1,0 +1,304 @@
+{
+  "contrasts": {
+    "full_vs_source_only_transformer": {
+      "reference": "source_only_transformer",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.4532698641631757,
+          "ci95_low": 0.028721868177279453,
+          "point": 0.12248781692698392,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.5236220530759468,
+          "ci95_low": 0.15541864505597217,
+          "point": 0.2803967436512361,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": NaN,
+          "ci95_low": NaN,
+          "point": NaN,
+          "valid_replicates": 0
+        }
+      },
+      "single_factor": false,
+      "treatment": "full_nadip"
+    },
+    "grl_added_to_pretrained": {
+      "reference": "source_pretrained_transformer",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.02214068267728933,
+          "ci95_low": -0.02563768087198476,
+          "point": -0.004522780212574471,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.06378778024115073,
+          "ci95_low": -0.042124980773878835,
+          "point": 0.011155537564973811,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": NaN,
+          "ci95_low": NaN,
+          "point": NaN,
+          "valid_replicates": 0
+        }
+      },
+      "single_factor": true,
+      "treatment": "grl_only"
+    },
+    "grl_removed_from_full": {
+      "reference": "no_grl",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.03698647952054458,
+          "ci95_low": -0.03640470885216933,
+          "point": -0.001810493871540822,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.020790817054586495,
+          "ci95_low": -0.030995568391927665,
+          "point": -0.0017537222500548706,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": NaN,
+          "ci95_low": NaN,
+          "point": NaN,
+          "valid_replicates": 0
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    },
+    "pretraining_added_to_source_only": {
+      "reference": "source_only_transformer",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.08739391483472736,
+          "ci95_low": -0.08899439225523868,
+          "point": 0.010611270722404142,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.07409752256783216,
+          "ci95_low": 0.0,
+          "point": 0.04924526655614693,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": NaN,
+          "ci95_low": NaN,
+          "point": NaN,
+          "valid_replicates": 0
+        }
+      },
+      "single_factor": true,
+      "treatment": "source_pretrained_transformer"
+    },
+    "pretraining_removed_from_full": {
+      "reference": "no_pretrain",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.08767485814852163,
+          "ci95_low": -0.031946589014943655,
+          "point": 0.027703095006216677,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.06991765050155378,
+          "ci95_low": -0.0767507603977052,
+          "point": 0.0142526798064385,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": NaN,
+          "ci95_low": NaN,
+          "point": NaN,
+          "valid_replicates": 0
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    },
+    "simclr_added_to_pretrained": {
+      "reference": "source_pretrained_transformer",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.020187553347094454,
+          "ci95_low": -0.07167554395845865,
+          "point": -0.016742462198679975,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.0003175650043547368,
+          "ci95_low": -0.04013771354894122,
+          "point": -0.020936263183422232,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": NaN,
+          "ci95_low": NaN,
+          "point": NaN,
+          "valid_replicates": 0
+        }
+      },
+      "single_factor": true,
+      "treatment": "simclr_only"
+    },
+    "simclr_removed_from_full": {
+      "reference": "no_simclr",
+      "results": {
+        "auprc": {
+          "ci95_high": -0.011846754642249546,
+          "ci95_low": -0.11519187988851746,
+          "point": -0.05010177409264793,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.07447597740684521,
+          "ci95_low": -0.038056172064323664,
+          "point": 0.02812551067727277,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": NaN,
+          "ci95_low": NaN,
+          "point": NaN,
+          "valid_replicates": 0
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    },
+    "w3_removed_from_training": {
+      "reference": "no_3w_espset",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.3894396993218448,
+          "ci95_low": -0.18862622500324694,
+          "point": -0.022235950186593457,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.5236220530759468,
+          "ci95_low": 0.15541864505597217,
+          "point": 0.2803967436512361,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": NaN,
+          "ci95_low": NaN,
+          "point": NaN,
+          "valid_replicates": 0
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    },
+    "weibull_added_to_grl": {
+      "reference": "grl_only",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.16646905358511835,
+          "ci95_low": -0.05385385319206519,
+          "point": 0.06048258096461754,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.07640346549021883,
+          "ci95_low": -0.12077325004411833,
+          "point": -0.022261269237399812,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": NaN,
+          "ci95_low": NaN,
+          "point": NaN,
+          "valid_replicates": 0
+        }
+      },
+      "single_factor": true,
+      "treatment": "grl_weibull"
+    },
+    "weibull_removed_from_full": {
+      "reference": "no_weibull",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.08146694286726318,
+          "ci95_low": -0.015811371235455483,
+          "point": 0.031295758608423783,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.03815945763946593,
+          "ci95_low": -0.05695452667837832,
+          "point": 0.006722018552417955,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": NaN,
+          "ci95_low": NaN,
+          "point": NaN,
+          "valid_replicates": 0
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    },
+    "xgboost_removed_from_full": {
+      "reference": "no_xgb",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.48384622023700163,
+          "ci95_low": 0.010757980077409279,
+          "point": 0.11990722267689766,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.5236220530759468,
+          "ci95_low": 0.15541864505597217,
+          "point": 0.2803967436512361,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": NaN,
+          "ci95_low": NaN,
+          "point": NaN,
+          "valid_replicates": 0
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    }
+  },
+  "corpus_fingerprint": "b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d",
+  "experiment_fingerprint": "3001b000a84af1f8ab6f3dcca9194a6a37312731b2335728bc91482b7d3f6764",
+  "git": {
+    "commit": "773d68d9da75992f7d74470e33232cfbbac84931",
+    "dirty": false
+  },
+  "n_groups": 53,
+  "n_rows": 824,
+  "replicates": 1000,
+  "resampling": "groups within dataset, with replacement; statistic averaged over training seeds",
+  "rng_seed": 20261205,
+  "scope": "simulated target domain, held-out test, w3 only",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "sign_convention": "positive favours treatment; not multiplicity-adjusted"
+}

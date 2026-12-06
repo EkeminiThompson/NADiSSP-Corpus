@@ -13,6 +13,7 @@ from .augmentation import NigerianAugmentor
 from .loaders import Series, load_all
 from .fingerprint import corpus_fingerprint
 from .preprocess import Normalizer, cap_rul, survival_event_from_rul
+from .representation import MISSING_POLICIES, REPRESENTATIONS, centred_scale, centred_transform
 from .sampling import assign_group_balanced_splits, assign_splits, sample_w3, stratified_sample
 from .schema import (
     CHANNELS,
@@ -147,6 +148,8 @@ def _build_domain_block(
     # Materialise only the selected windows.
     n_channels = int(series_list[0].X.shape[1])
     X = np.empty((len(idx), window, n_channels), dtype=np.float32)
+    has_mask = "missing_mask" in series_list[0].meta
+    mask = np.zeros(X.shape, dtype=bool) if has_mask else None
 
     for output_idx, candidate_idx in enumerate(idx):
         series_idx = int(owner[candidate_idx])
@@ -154,9 +157,14 @@ def _build_domain_block(
         X[output_idx] = series_list[series_idx].X[
             window_start:window_start + window
         ]
+        if has_mask:
+            mask[output_idx] = series_list[series_idx].meta["missing_mask"][
+                window_start:window_start + window
+            ]
 
     return {
         "X": X,
+        **({"mask": mask} if has_mask else {}),
         "rul": rul[idx],
         "fail": fail[idx],
         "event": event[idx],
@@ -194,6 +202,14 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
     rul_cap = float(dcfg.get("rul_cap", 130))
 
     aug = NigerianAugmentor(cfg["augmentation"], seed=seed)
+
+    missing_policy = str(dcfg.get("w3_missing_policy", "zero_raw"))
+    representation = str(dcfg.get("w3_representation", "global"))
+    if missing_policy not in MISSING_POLICIES or representation not in REPRESENTATIONS:
+        raise ValueError(f"unknown w3_missing_policy={missing_policy!r} or w3_representation={representation!r}")
+    if representation == "window_centred" and missing_policy != "train_mean":
+        raise ValueError("w3_representation=window_centred requires w3_missing_policy=train_mean")
+    masks = {}                       # dataset -> never-observed flags, in that dataset's row order
 
     blocks = []
     meta_ds = {}
@@ -328,6 +344,9 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
             size=n_tgt,
             replace=(n_tgt > n),
         )
+
+        if blk.get("mask") is not None and missing_policy != "zero_raw":
+            masks[name] = np.concatenate([blk["mask"], blk["mask"][tgt_idx]], axis=0)
 
         X_t_list = []
         gaps = []
@@ -555,15 +574,40 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
 
         sub = X[rows_fit][:, :, o:o + nch]
 
+        mask = masks.get(d)
+        if mask is not None:
+            # Rows of this dataset appear in corpus order: source block, then target block.
+            if len(mask) != len(rows_all):
+                raise RuntimeError(f"{d}: missing-value mask is not aligned with the corpus rows")
+            local_fit = np.searchsorted(rows_all, rows_fit)
+            sub = np.where(mask[local_fit], np.nan, sub)
+
+        centred = d == "w3" and representation == "window_centred"
         nrm = Normalizer(
             iqr_k=iqr_k
         ).fit(sub)
 
-        normalizers[d] = nrm.to_dict()
+        record = nrm.to_dict()
+        if mask is not None:
+            record["missing_policy"] = missing_policy
 
-        clipped = nrm.clip(
-            X[rows_all][:, :, o:o + nch]
-        )
+        raw_block = X[rows_all][:, :, o:o + nch]
+
+        if centred:
+            fit_raw = X[rows_fit][:, :, o:o + nch]
+            scale = centred_scale(fit_raw, mask[local_fit])
+            record.update(representation="window_centred", std=scale.tolist(),
+                          mean=[0.0] * nch, clip_z=10.0)
+            transformed, level = centred_transform(raw_block, scale, mask)
+            levels = np.zeros((len(X), nch), dtype=np.float64)
+            levels[rows_all] = level
+            corpus["w3_level"] = levels
+        else:
+            transformed = nrm.transform(nrm.clip(raw_block))
+            if mask is not None:
+                transformed = np.where(mask, 0.0, transformed).astype(np.float32)
+
+        normalizers[d] = record
 
         X[
             np.ix_(
@@ -571,7 +615,7 @@ def build_corpus(cfg: Dict, raw_dir: Path, out_dir: Path) -> Dict:
                 np.arange(X.shape[1]),
                 np.arange(o, o + nch),
             )
-        ] = nrm.transform(clipped)
+        ] = transformed
 
         other = np.r_[
             np.arange(0, o),

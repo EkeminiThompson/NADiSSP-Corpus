@@ -46,5 +46,10 @@ class Bundle:
             m &= self.label_avail == labelled
         return np.flatnonzero(m)
 
+    def level(self, row: int, dataset: str):
+        """Stored per-window level (1, C) for window-centred corpora, else None."""
+        key = f"{dataset}_level"
+        return self.c[key][row][None] if key in self.c else None
+
     def present_datasets(self) -> list:
         return [d for d in DATASETS if (self.dataset == DATASET_ID[d]).any()]

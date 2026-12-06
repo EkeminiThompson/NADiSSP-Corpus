@@ -189,3 +189,16 @@ def test_window_backfill_ffill_uses_first_observation_within_completed_window():
     X = np.array([[[1.0], [2.0], [3.0], [4.0]]], dtype=np.float32)
     out = dp.drop_and_impute(X, 0.5, "window_backfill_ffill", FixedMaskRng())
     np.testing.assert_array_equal(out, np.array([[[3.0], [3.0], [3.0], [3.0]]]))
+
+
+def test_service_does_not_report_healthy_for_a_mostly_missing_window(client):
+    c, bundle = client
+    n = len(CHANNELS["w3"])
+    empty = {"asset_id": "E", "dataset": "w3", "window": [[None] * n for _ in range(bundle.T)]}
+    j = c.post("/predict", json=empty).json()
+    assert j["data_quality"] == "insufficient" and j["alert"] == "unknown"
+    ok = c.post("/predict", json=_req(bundle, asset="OK")).json()
+    assert ok["data_quality"] == "ok" and ok["alert"] in ("green", "amber", "red")
+    degraded = _req(bundle, asset="D")
+    degraded["window"] = [[None if k < n // 2 + 1 else v for k, v in enumerate(row)] for row in degraded["window"]]
+    assert c.post("/predict", json=degraded).json()["data_quality"] in ("degraded", "insufficient")

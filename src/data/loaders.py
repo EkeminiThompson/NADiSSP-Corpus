@@ -183,7 +183,14 @@ def _w3_group_id(path: Path) -> str:
     raise ValueError(f"Unrecognised 3W filename for grouping: {path.name}")
 
 
-def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int] = None) -> List[Series]:
+def never_observed_mask(X: np.ndarray) -> np.ndarray:
+    """True where a channel has no valid sample at or before this row (absent, or a leading gap)."""
+    valid = np.isfinite(np.asarray(X, dtype=np.float32))
+    return ~np.maximum.accumulate(valid, axis=0)
+
+
+def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int] = None,
+            keep_mask: bool = False) -> List[Series]:
     root = Path(raw_dir) / "3W"
     files = sorted(list(root.rglob("*.parquet")) + list(root.rglob("*.csv")))
     if not files:
@@ -230,6 +237,7 @@ def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int
                 if c in segment_df.columns else np.full(len(segment_df), np.nan, dtype=np.float32)
                 for c in W3_SENSORS
             ], axis=1)
+            mask = never_observed_mask(X) if keep_mask else None
             X, missing_fraction = _ffill_sensor_gaps(X)
 
             event_idx = np.flatnonzero(cls != 0)
@@ -238,6 +246,7 @@ def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int
             if hi - lo < window:
                 continue
             cls, X = cls[lo:hi], X[lo:hi]
+            extra_meta = {"missing_mask": mask[lo:hi]} if keep_mask else {}
             fail = np.isin(cls, list(STEADY)).astype(np.int8)
             health = np.where(fail == 1, 2, np.where(np.isin(cls, list(TRANSIENT)), 1, 0)).astype(np.int8)
             ev = np.where(cls >= 100, cls - 100, cls).astype(np.int16)
@@ -246,6 +255,7 @@ def load_w3(raw_dir: Path, half_width: int, window: int, max_files: Optional[int
                 rul_raw=np.full(len(cls), np.nan, dtype=np.float32), has_rul=False,
                 fail=fail, health=health, event_class=ev,
                 meta={
+                    **extra_meta,
                     "provenance": prov, "source_file": f.name, "segment_index": int(segment_idx),
                     "missing_fraction_by_channel": dict(zip(W3_SENSORS, missing_fraction.tolist())),
                     "all_missing_channels": [
@@ -350,6 +360,10 @@ def load_espset(raw_dir: Path, cfg: Optional[Dict] = None) -> List[Series]:
     return out
 
 
+def _w3_needs_mask(d: Dict) -> bool:
+    return d.get("w3_missing_policy", "zero_raw") != "zero_raw" or d.get("w3_representation", "global") != "global"
+
+
 def load_all(raw_dir: Path, cfg: Dict):
     """Returns (found, missing): dict dataset -> [Series], dict dataset -> reason."""
     """Load every requested dataset; datasets that are absent are skipped and reported by the caller."""
@@ -357,7 +371,7 @@ def load_all(raw_dir: Path, cfg: Dict):
     loaders = {
         "cmapss": lambda: load_cmapss(raw_dir, d["cmapss_subsets"], d["critical_rul"], d["early_degradation_rul"]),
         "ai4i": lambda: load_ai4i(raw_dir),
-        "w3": lambda: load_w3(raw_dir, d["w3_half_width"], d["window"]),
+        "w3": lambda: load_w3(raw_dir, d["w3_half_width"], d["window"], keep_mask=_w3_needs_mask(d)),
         "espset": lambda: load_espset(raw_dir, cfg),
     }
     found: Dict[str, List[Series]] = {}
