@@ -13,6 +13,26 @@ from src.experiment.provenance import (experiment_fingerprint, portable_config, 
 from src.training import runner
 
 
+@pytest.mark.parametrize("value, expected", [
+    ("0/1", (0, 1)),
+    ("2/4", (2, 4)),
+    ("9/10", (9, 10)),
+])
+def test_parse_shard_accepts_valid_zero_based_shards(value, expected):
+    from scripts.run_experiment import parse_shard
+
+    assert parse_shard(value) == expected
+
+
+@pytest.mark.parametrize("value", ["", "1", "1/2/3", "x/2", "0/0", "1/0", "-1/2", "2/2"])
+def test_parse_shard_rejects_invalid_shards(value):
+    from scripts.run_experiment import parse_shard
+    import argparse
+
+    with pytest.raises(argparse.ArgumentTypeError):
+        parse_shard(value)
+
+
 def test_full_config_is_dissertation_scale():
     cfg = load_config("configs/dissertation_full.yaml")
     assert (cfg["model"]["num_layers"], cfg["model"]["d_model"]) == (12, 192)
