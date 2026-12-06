@@ -44,7 +44,7 @@ jobs:
             scripts/ai4i_experiment.py \
             scripts/audit_corpus.py \
             scripts/run_ten_seed_evaluation.py \
-            scripts/run_experiment.py \
+            scripts/run_experiment.py scripts/validate_checkpoints.py \
             scripts/run_objective1_diagnostics.py \
             scripts/make_experiment_report.py \
             scripts/analyse_group_bootstrap.py \
