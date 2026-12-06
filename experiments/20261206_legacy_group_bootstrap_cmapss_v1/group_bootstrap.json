@@ -1,0 +1,304 @@
+{
+  "contrasts": {
+    "full_vs_source_only_transformer": {
+      "reference": "source_only_transformer",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.052189374691685865,
+          "ci95_low": 0.0010999902279067821,
+          "point": 0.027289463852775052,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.022829449987223107,
+          "ci95_low": -0.012912797415692305,
+          "point": 0.005156647489597094,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": 6.627929905645507,
+          "ci95_low": 4.405704635461425,
+          "point": 5.561916904174934,
+          "valid_replicates": 1000
+        }
+      },
+      "single_factor": false,
+      "treatment": "full_nadip"
+    },
+    "grl_added_to_pretrained": {
+      "reference": "source_pretrained_transformer",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.020142857067360704,
+          "ci95_low": -0.017623094583467672,
+          "point": 0.0002589016574361225,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": -0.0076713267778573384,
+          "ci95_low": -0.04677362793311982,
+          "point": -0.026645828423492158,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": -0.37959792924529084,
+          "ci95_low": -1.6062999037341674,
+          "point": -0.9781298351168161,
+          "valid_replicates": 1000
+        }
+      },
+      "single_factor": true,
+      "treatment": "grl_only"
+    },
+    "grl_removed_from_full": {
+      "reference": "no_grl",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.023186018577113568,
+          "ci95_low": -0.002846156963535257,
+          "point": 0.01100609962913619,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.006406261851022906,
+          "ci95_low": -0.013000145219651774,
+          "point": -0.003547097162357843,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": 3.0165749747781145,
+          "ci95_low": 1.761936308685394,
+          "point": 2.404727030974111,
+          "valid_replicates": 1000
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    },
+    "pretraining_added_to_source_only": {
+      "reference": "source_only_transformer",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.016207440347017363,
+          "ci95_low": -0.06399785251163832,
+          "point": -0.022564163991335335,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.08060757062421611,
+          "ci95_low": 0.031044251268784094,
+          "point": 0.057481102853731335,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": 13.511031122762756,
+          "ci95_low": 9.799578018039314,
+          "point": 11.65793114839903,
+          "valid_replicates": 1000
+        }
+      },
+      "single_factor": true,
+      "treatment": "source_pretrained_transformer"
+    },
+    "pretraining_removed_from_full": {
+      "reference": "no_pretrain",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.023098290385640614,
+          "ci95_low": -0.02647705559008802,
+          "point": -0.001663755421263302,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": -0.026250873335243168,
+          "ci95_low": -0.059445725942841844,
+          "point": -0.04337992927162491,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": 7.191579336104218,
+          "ci95_low": 5.064003610648629,
+          "point": 6.152394495823158,
+          "valid_replicates": 1000
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    },
+    "simclr_added_to_pretrained": {
+      "reference": "source_pretrained_transformer",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.032771104342706706,
+          "ci95_low": -0.00678089064222304,
+          "point": 0.013781546082040703,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.01682784471454329,
+          "ci95_low": -0.03452244119197188,
+          "point": -0.008128432814725122,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": -0.5831132786654395,
+          "ci95_low": -2.2157892081424566,
+          "point": -1.4187835593586566,
+          "valid_replicates": 1000
+        }
+      },
+      "single_factor": true,
+      "treatment": "simclr_only"
+    },
+    "simclr_removed_from_full": {
+      "reference": "no_simclr",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.01957164578672894,
+          "ci95_low": -0.004971127742625377,
+          "point": 0.006842599807625615,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.028538834757160007,
+          "ci95_low": 0.009737227663142747,
+          "point": 0.019366530460013704,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": -1.4191636021663876,
+          "ci95_low": -1.9830790162369216,
+          "point": -1.7090457450056775,
+          "valid_replicates": 1000
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    },
+    "w3_removed_from_training": {
+      "reference": "no_3w_espset",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.013866881143413631,
+          "ci95_low": -0.028118861047717797,
+          "point": -0.007109685409020105,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": -0.042314478428221405,
+          "ci95_low": -0.08804938256516452,
+          "point": -0.06579078949588107,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": -3.425994093351042,
+          "ci95_low": -4.524225383729367,
+          "point": -3.9789803768945737,
+          "valid_replicates": 1000
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    },
+    "weibull_added_to_grl": {
+      "reference": "grl_only",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.06198535896876128,
+          "ci95_low": 0.023375420793226305,
+          "point": 0.04254835529665683,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.07730694566127819,
+          "ci95_low": 0.04141309580461248,
+          "point": 0.05864603103126398,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": -4.7336441222378385,
+          "ci95_low": -6.588577593760812,
+          "point": -5.638279209338217,
+          "valid_replicates": 1000
+        }
+      },
+      "single_factor": true,
+      "treatment": "grl_weibull"
+    },
+    "weibull_removed_from_full": {
+      "reference": "no_weibull",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.08266336362899906,
+          "ci95_low": 0.036787935226573684,
+          "point": 0.06096319759089909,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": 0.10160419262753848,
+          "ci95_low": 0.06366655807536792,
+          "point": 0.08207364072786019,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": 0.8368806255204915,
+          "ci95_low": -0.7721336026514163,
+          "point": 0.05532774116093044,
+          "valid_replicates": 1000
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    },
+    "xgboost_removed_from_full": {
+      "reference": "no_xgb",
+      "results": {
+        "auprc": {
+          "ci95_high": 0.014342462736150818,
+          "ci95_low": -0.04393922077066938,
+          "point": -0.014242304259850336,
+          "valid_replicates": 1000
+        },
+        "f1": {
+          "ci95_high": -0.03407741147799318,
+          "ci95_low": -0.11588818035015054,
+          "point": -0.07634944528951171,
+          "valid_replicates": 1000
+        },
+        "rul_rmse": {
+          "ci95_high": 3.1446102606869037,
+          "ci95_low": 1.8319333311520396,
+          "point": 2.4699847972757,
+          "valid_replicates": 1000
+        }
+      },
+      "single_factor": true,
+      "treatment": "full_nadip"
+    }
+  },
+  "corpus_fingerprint": "b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d",
+  "experiment_fingerprint": "3001b000a84af1f8ab6f3dcca9194a6a37312731b2335728bc91482b7d3f6764",
+  "git": {
+    "commit": "773d68d9da75992f7d74470e33232cfbbac84931",
+    "dirty": false
+  },
+  "n_groups": 254,
+  "n_rows": 2035,
+  "replicates": 1000,
+  "resampling": "groups within dataset, with replacement; statistic averaged over training seeds",
+  "rng_seed": 20261205,
+  "scope": "simulated target domain, held-out test, cmapss only",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "sign_convention": "positive favours treatment; not multiplicity-adjusted"
+}

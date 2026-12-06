@@ -1,0 +1,1102 @@
+{
+  "experiment_dir": "experiments/20261205_reduced_cpu_ablation_v1",
+  "variants": {
+    "full_nadip": {
+      "contrastive": {
+        "mean_by_epoch": [
+          2.3747,
+          2.3514
+        ],
+        "sd_by_epoch": [
+          0.03,
+          0.0204
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.5909,
+          0.3913
+        ],
+        "sd_by_epoch": [
+          0.0396,
+          0.07
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.5515,
+          0.5234
+        ],
+        "sd_by_epoch": [
+          0.0173,
+          0.0452
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.6886,
+          0.6929
+        ],
+        "sd_by_epoch": [
+          0.0029,
+          0.0214
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.9866,
+          0.9999
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage2_epochs": 1,
+      "stage2_nt_xent_first_last_mean": [
+        2.5179144129157067,
+        2.5179144129157067
+      ],
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.3392,
+          0.227
+        ],
+        "sd_by_epoch": [
+          0.0132,
+          0.0093
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.0767,
+          0.0454
+        ],
+        "sd_by_epoch": [
+          0.0088,
+          0.0022
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.3046,
+          0.2957
+        ],
+        "sd_by_epoch": [
+          0.0153,
+          0.0153
+        ]
+      }
+    },
+    "grl_only": {
+      "contrastive": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.674,
+          0.5633
+        ],
+        "sd_by_epoch": [
+          0.0487,
+          0.0655
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.5083,
+          0.4957
+        ],
+        "sd_by_epoch": [
+          0.0242,
+          0.0421
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.6979,
+          0.7062
+        ],
+        "sd_by_epoch": [
+          0.0069,
+          0.0265
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.9866,
+          0.9999
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.3504,
+          0.2402
+        ],
+        "sd_by_epoch": [
+          0.0154,
+          0.0124
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.0796,
+          0.0489
+        ],
+        "sd_by_epoch": [
+          0.0127,
+          0.0034
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.3408,
+          0.3256
+        ],
+        "sd_by_epoch": [
+          0.0241,
+          0.0188
+        ]
+      }
+    },
+    "grl_weibull": {
+      "contrastive": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.656,
+          0.4838
+        ],
+        "sd_by_epoch": [
+          0.0499,
+          0.059
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.5444,
+          0.5024
+        ],
+        "sd_by_epoch": [
+          0.0213,
+          0.0792
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.6888,
+          0.7002
+        ],
+        "sd_by_epoch": [
+          0.0043,
+          0.0226
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.9866,
+          0.9999
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.3378,
+          0.2358
+        ],
+        "sd_by_epoch": [
+          0.0126,
+          0.0059
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.0766,
+          0.0458
+        ],
+        "sd_by_epoch": [
+          0.0122,
+          0.0029
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.3134,
+          0.3004
+        ],
+        "sd_by_epoch": [
+          0.0184,
+          0.0132
+        ]
+      }
+    },
+    "no_3w_espset": {
+      "contrastive": {
+        "mean_by_epoch": [
+          2.7334,
+          2.6426
+        ],
+        "sd_by_epoch": [
+          0.0526,
+          0.03
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.3331,
+          0.0536
+        ],
+        "sd_by_epoch": [
+          0.0699,
+          0.0207
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.5374,
+          0.5501
+        ],
+        "sd_by_epoch": [
+          0.0199,
+          0.1006
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.6918,
+          0.6864
+        ],
+        "sd_by_epoch": [
+          0.0029,
+          0.0216
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.9866,
+          0.9999
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage2_epochs": 1,
+      "stage2_nt_xent_first_last_mean": [
+        2.988586354255676,
+        2.988586354255676
+      ],
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.3249,
+          0.1889
+        ],
+        "sd_by_epoch": [
+          0.0191,
+          0.0066
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.0845,
+          0.0483
+        ],
+        "sd_by_epoch": [
+          0.0137,
+          0.0033
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.2015,
+          0.1884
+        ],
+        "sd_by_epoch": [
+          0.0096,
+          0.0089
+        ]
+      }
+    },
+    "no_grl": {
+      "contrastive": {
+        "mean_by_epoch": [
+          2.356,
+          2.3041
+        ],
+        "sd_by_epoch": [
+          0.0305,
+          0.0146
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.5,
+          0.5
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage2_epochs": 1,
+      "stage2_nt_xent_first_last_mean": [
+        2.5179144129157067,
+        2.5179144129157067
+      ],
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.337,
+          0.2208
+        ],
+        "sd_by_epoch": [
+          0.0137,
+          0.0071
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.0762,
+          0.0441
+        ],
+        "sd_by_epoch": [
+          0.0092,
+          0.0028
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.298,
+          0.2868
+        ],
+        "sd_by_epoch": [
+          0.0103,
+          0.0087
+        ]
+      }
+    },
+    "no_pretrain": {
+      "contrastive": {
+        "mean_by_epoch": [
+          2.4319,
+          2.3962
+        ],
+        "sd_by_epoch": [
+          0.019,
+          0.0313
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.6712,
+          0.4394
+        ],
+        "sd_by_epoch": [
+          0.0393,
+          0.0596
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.4954,
+          0.4419
+        ],
+        "sd_by_epoch": [
+          0.0327,
+          0.1342
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.7052,
+          0.7217
+        ],
+        "sd_by_epoch": [
+          0.0135,
+          0.0513
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.9866,
+          0.9999
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage2_epochs": 1,
+      "stage2_nt_xent_first_last_mean": [
+        2.6846593841910362,
+        2.6846593841910362
+      ],
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.3115,
+          0.2105
+        ],
+        "sd_by_epoch": [
+          0.0073,
+          0.0086
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.0684,
+          0.042
+        ],
+        "sd_by_epoch": [
+          0.0064,
+          0.0021
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.304,
+          0.2934
+        ],
+        "sd_by_epoch": [
+          0.0111,
+          0.0115
+        ]
+      }
+    },
+    "no_simclr": {
+      "contrastive": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.656,
+          0.4838
+        ],
+        "sd_by_epoch": [
+          0.0499,
+          0.059
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.5444,
+          0.5024
+        ],
+        "sd_by_epoch": [
+          0.0213,
+          0.0792
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.6888,
+          0.7002
+        ],
+        "sd_by_epoch": [
+          0.0043,
+          0.0226
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.9866,
+          0.9999
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.3378,
+          0.2358
+        ],
+        "sd_by_epoch": [
+          0.0126,
+          0.0059
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.0766,
+          0.0458
+        ],
+        "sd_by_epoch": [
+          0.0122,
+          0.0029
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.3134,
+          0.3004
+        ],
+        "sd_by_epoch": [
+          0.0184,
+          0.0132
+        ]
+      }
+    },
+    "no_weibull": {
+      "contrastive": {
+        "mean_by_epoch": [
+          2.3773,
+          2.363
+        ],
+        "sd_by_epoch": [
+          0.0325,
+          0.043
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.6056,
+          0.511
+        ],
+        "sd_by_epoch": [
+          0.0352,
+          0.1459
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.5245,
+          0.4354
+        ],
+        "sd_by_epoch": [
+          0.0175,
+          0.0662
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.696,
+          0.7239
+        ],
+        "sd_by_epoch": [
+          0.0028,
+          0.024
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.9866,
+          0.9999
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage2_epochs": 1,
+      "stage2_nt_xent_first_last_mean": [
+        2.5179144129157067,
+        2.5179144129157067
+      ],
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.3525,
+          0.229
+        ],
+        "sd_by_epoch": [
+          0.0142,
+          0.0061
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.0798,
+          0.0484
+        ],
+        "sd_by_epoch": [
+          0.0092,
+          0.0028
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.3249,
+          0.3094
+        ],
+        "sd_by_epoch": [
+          0.0181,
+          0.0178
+        ]
+      }
+    },
+    "no_xgb": {
+      "contrastive": {
+        "mean_by_epoch": [
+          2.3747,
+          2.3514
+        ],
+        "sd_by_epoch": [
+          0.03,
+          0.0204
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.5909,
+          0.3913
+        ],
+        "sd_by_epoch": [
+          0.0396,
+          0.07
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.5515,
+          0.5234
+        ],
+        "sd_by_epoch": [
+          0.0173,
+          0.0452
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.6886,
+          0.6929
+        ],
+        "sd_by_epoch": [
+          0.0029,
+          0.0214
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.9866,
+          0.9999
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage2_epochs": 1,
+      "stage2_nt_xent_first_last_mean": [
+        2.5179144129157067,
+        2.5179144129157067
+      ],
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.3392,
+          0.227
+        ],
+        "sd_by_epoch": [
+          0.0132,
+          0.0093
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.0767,
+          0.0454
+        ],
+        "sd_by_epoch": [
+          0.0088,
+          0.0022
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.3046,
+          0.2957
+        ],
+        "sd_by_epoch": [
+          0.0153,
+          0.0153
+        ]
+      }
+    },
+    "simclr_only": {
+      "contrastive": {
+        "mean_by_epoch": [
+          2.3511,
+          2.2923
+        ],
+        "sd_by_epoch": [
+          0.0337,
+          0.0197
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.5,
+          0.5
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage2_epochs": 1,
+      "stage2_nt_xent_first_last_mean": [
+        2.5179144129157067,
+        2.5179144129157067
+      ],
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.3514,
+          0.2268
+        ],
+        "sd_by_epoch": [
+          0.0171,
+          0.0107
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.0793,
+          0.0472
+        ],
+        "sd_by_epoch": [
+          0.0098,
+          0.0034
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.3202,
+          0.3024
+        ],
+        "sd_by_epoch": [
+          0.0156,
+          0.0133
+        ]
+      }
+    },
+    "source_only_lstm": {
+      "n_seeds": 10
+    },
+    "source_only_transformer": {
+      "contrastive": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.5,
+          0.5
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.3106,
+          0.2
+        ],
+        "sd_by_epoch": [
+          0.0114,
+          0.0057
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.068,
+          0.0411
+        ],
+        "sd_by_epoch": [
+          0.0085,
+          0.003
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.3028,
+          0.279
+        ],
+        "sd_by_epoch": [
+          0.0201,
+          0.0043
+        ]
+      }
+    },
+    "source_only_xgboost": {
+      "n_seeds": 10
+    },
+    "source_pretrained_transformer": {
+      "contrastive": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "dataset_domain": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "disc_acc": {
+        "mean_by_epoch": [
+          0.5,
+          0.5
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "domain": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "grl_lambda": {
+        "mean_by_epoch": [
+          0.0,
+          0.0
+        ],
+        "sd_by_epoch": [
+          0.0,
+          0.0
+        ]
+      },
+      "n_seeds": 10,
+      "stage3_epochs_common": 2,
+      "stage3_epochs_run_min_max": [
+        2,
+        2
+      ],
+      "task_cls": {
+        "mean_by_epoch": [
+          0.3481,
+          0.2294
+        ],
+        "sd_by_epoch": [
+          0.0163,
+          0.0116
+        ]
+      },
+      "task_rul": {
+        "mean_by_epoch": [
+          0.0792,
+          0.0464
+        ],
+        "sd_by_epoch": [
+          0.0128,
+          0.0026
+        ]
+      },
+      "val_source": {
+        "mean_by_epoch": [
+          0.3244,
+          0.3101
+        ],
+        "sd_by_epoch": [
+          0.0183,
+          0.0136
+        ]
+      }
+    }
+  }
+}
