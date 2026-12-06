@@ -5,7 +5,7 @@
 ## Papers
 
 1. **Missingness-aware domain adaptation for heterogeneous industrial time series** — methodological paper. The proposed method is a research hypothesis; the current repository has missing-aware corpus handling and masked reconstruction, but does not yet establish the complete proposed method or its novelty.
-2. **NADiSSP: a reproducible benchmark for industrial domain adaptation under heterogeneous shift** — benchmark/evaluation paper. Requires final v7 corpus audit, data licensing/provenance review, complete benchmark protocol and independent baseline reruns.
+2. **NADiP: a reproducible benchmark for industrial domain adaptation under heterogeneous shift** — benchmark/evaluation paper. Requires final v7 corpus audit, data licensing/provenance review, complete benchmark protocol and independent baseline reruns.
 3. **Beyond marginal alignment: when domain adaptation fails under compound industrial shifts** — empirical/analytical paper. Uses the December 5 reduced-scale evidence only as historical pilot evidence; the 6 December v7 run must finish and be audited before primary claims are updated.
 
 ## Evidence boundary
