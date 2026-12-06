@@ -1,6 +1,6 @@
-# NADiSSP-Corpus
+# NADiP — Nigerian-Adapted Domain-Invariant Prognostics
 
-**NADIP — Nigerian-Adapted Domain-Invariant Prognostics**
+**NADiP — Nigerian-Adapted Domain-Invariant Prognostics**
 
 Research code, dataset preparation and reproducible experiments for the dissertation:
 
@@ -8,7 +8,7 @@ Research code, dataset preparation and reproducible experiments for the disserta
 
 This repository implements a multi-stage industrial time-series learning framework and keeps non-temporal datasets in separate modality-specific experiments.
 
-**Research status: 6 December 2026.** The corrected v7 and v7c corpora have been built and fingerprint-verified. The software suite passed **187 tests** on the corrected PR head. A reduced GPU smoke test passed, and one full-configuration NADIP run completed on a Colab NVIDIA T4 without out-of-memory failure. That one-run feasibility pilot is **not** the dissertation-scale confirmatory matrix. The primary v7 matrix (14 variants × 10 seeds = 140 runs) and separate v7c sensitivity matrix (140 runs) are not yet evidenced as complete in this repository. No Nigerian operator field validation has been performed.
+**Research status: 6 December 2026.** The corrected v7 and v7c corpora have been built and fingerprint-verified. The software suite passed **187 tests** on the corrected PR head. A reduced GPU smoke test passed, and one full-configuration NADiP run completed on a Colab NVIDIA T4 without out-of-memory failure. That one-run feasibility pilot is **not** the dissertation-scale confirmatory matrix. The primary v7 matrix (14 variants × 10 seeds = 140 runs) and separate v7c sensitivity matrix (140 runs) are not yet evidenced as complete in this repository. No Nigerian operator field validation has been performed.
 
 ## 1. Current verified status
 
@@ -29,7 +29,7 @@ See [the 6 December execution status](docs/evidence/EXECUTION_STATUS_20261206.md
 
 ## 2. Research design and model
 
-The main temporal NADIP pipeline comprises:
+The main temporal NADiP pipeline comprises:
 
 1. Self-supervised source-domain industrial time-series pretraining.
 2. Target-domain contrastive learning (SimCLR / NT-Xent).
@@ -108,7 +108,7 @@ The runner supports status inspection, resumption and aggregation. Resume with t
 - Do not claim Nigerian field validation; none has been performed.
 - Do not assign RUL targets to 3W, AI4I or ESPset where valid RUL labels are absent.
 - Do not claim GRL or SimCLR benefit from the earlier reduced-scale results; no benefit was demonstrated there.
-- The corrected full-configuration T4 pilot establishes that one full NADIP run can execute without OOM. It does not establish the full matrix results or model superiority.
+- The corrected full-configuration T4 pilot establishes that one full NADiP run can execute without OOM. It does not establish the full matrix results or model superiority.
 - Report v7 as the primary corrected preprocessing and v7c as sensitivity analysis. Do not pool their results.
 - Keep negative/null findings, uncertainty intervals, data provenance, configuration, seed lists and checkpoint hashes.
 - Economics remain scenario analysis unless supported by operator cost data. Edge-device performance remains unverified until tested on the intended hardware.
