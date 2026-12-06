@@ -13,7 +13,7 @@ This matrix records evidence status, not aspirational implementation. “Impleme
 
 | Gate | Status | Closure evidence |
 |---|---|---|
-| Reproducible code and CI | CI success on commit `1d9e902f...` (run 614); repository tests | Keep CI green on the final review branch and preserve exact run metadata |
+| Reproducible code and CI | **PASS on current `main`**: run 645 (`47643430698`) for `0871490e487140c364c2ec6312d4ac59ef23c843`; test job and completion-audit artifact completed | Keep CI green on subsequent changes and preserve exact run metadata |
 | Legacy run reproducibility | 140/140 reloads; max metric difference 0.0 | Durable archive location and independent clean-environment reproduction |
 | Corrected corpus identity | v7 and v7c fingerprints recomputed = recorded | Rebuild independently from licensed raw data and verify checksums |
 | Corrected experiment completion | Not complete in repository; execution ledger reports 0/280 | Seed-level manifests, predictions, aggregate, checkpoints and checksums for both profiles |
