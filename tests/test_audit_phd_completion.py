@@ -46,6 +46,12 @@ def _minimal_repo(tmp: Path, *, with_bootstrap: bool = False, with_corpus: bool 
     metrics = "def best_f1_threshold(y, p): return 0.5\ndef evaluate(trained, bundle, split='test'):\n    rows_val = []\n"
     if with_bootstrap:
         metrics += "\ndef cluster_bootstrap_ci(): pass\n"
+        (tmp / "scripts").mkdir()
+        (tmp / "scripts/analyse_group_bootstrap.py").write_text(
+            "rng.choice(names, size=len(names), replace=True)\\n"
+            "vals(treatment, s, d, idx)\\n"
+            "vals(reference, s, d, idx)\\n"
+        )
     (tmp / "src/evaluation/metrics.py").write_text(metrics)
     (tmp / "src/evaluation/stats.py").write_text("def summarise(v): return {}\ndef paired_comparison(a, b): return {}\n")
     (tmp / "src/evaluation/deployment.py").write_text(
