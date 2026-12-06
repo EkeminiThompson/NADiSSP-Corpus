@@ -39,6 +39,30 @@ def metrics(y, prob, pred, rul_true, rul_pred, has_rul):
     return out
 
 
+def bootstrap_summary(point, samples):
+    """Summarise finite bootstrap draws; encode unsupported metrics as strict JSON nulls."""
+    values = np.asarray(samples, dtype=float)
+    finite = values[np.isfinite(values)]
+    if not np.isfinite(point):
+        return {
+            "point": None, "ci95_low": None, "ci95_high": None,
+            "valid_replicates": int(len(finite)), "total_replicates": int(len(values)),
+            "status": "not_applicable",
+        }
+    if len(finite) == 0:
+        return {
+            "point": float(point), "ci95_low": None, "ci95_high": None,
+            "valid_replicates": 0, "total_replicates": int(len(values)),
+            "status": "insufficient_valid_replicates",
+        }
+    low, high = np.percentile(finite, [2.5, 97.5])
+    return {
+        "point": float(point), "ci95_low": float(low), "ci95_high": float(high),
+        "valid_replicates": int(len(finite)), "total_replicates": int(len(values)),
+        "status": "ok",
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--experiment-dir", required=True)
@@ -107,13 +131,13 @@ def main():
                 diffs[m].append(sign * np.mean([vals(treatment, s, d, idx)[m] - vals(reference, s, d, idx)[m]
                                                 for s in seeds]))
         for m, values in diffs.items():
-            boot = np.asarray(values[1:])
-            low, high = np.nanpercentile(boot, [2.5, 97.5])
-            entry["results"][m] = {"point": float(values[0]), "ci95_low": float(low), "ci95_high": float(high),
-                                   "valid_replicates": int(np.isfinite(boot).sum())}
+            entry["results"][m] = bootstrap_summary(values[0], values[1:])
         result[name] = entry
-        print(name, {m: (round(v["point"], 4), round(v["ci95_low"], 4), round(v["ci95_high"], 4))
-                     for m, v in entry["results"].items()}, flush=True)
+        print(name, {
+            m: tuple(round(v[k], 4) if v[k] is not None else None
+                     for k in ("point", "ci95_low", "ci95_high"))
+            for m, v in entry["results"].items()
+        }, flush=True)
 
     write_json({"scope": "simulated target domain, held-out test" + (f", {a.dataset} only" if a.dataset else ", all datasets pooled"), "n_rows": int(len(rows)),
                 "n_groups": int(len(members)), "replicates": a.replicates, "rng_seed": a.rng_seed,
