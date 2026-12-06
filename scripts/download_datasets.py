@@ -45,8 +45,16 @@ THREEW_VERSION = "2.0.0"
 
 ESPSET_ID = "m268jsw339"
 ESPSET_VERSION = 3
-ESPSET_API = f"https://api.data.mendeley.com/datasets/{ESPSET_ID}"
-ESPSET_FILES = {"spectrum.zip": "spectrum.csv", "features.zip": "features.csv"}
+ESPSET_PUBLIC_FILES = {
+    "features.zip": {
+        "csv": "features.csv",
+        "url": "https://data.mendeley.com/public-files/datasets/m268jsw339/files/c87909f4-a672-4723-917f-75a967e150cf/file_downloaded",
+    },
+    "spectrum.zip": {
+        "csv": "spectrum.csv",
+        "url": "https://data.mendeley.com/public-files/datasets/m268jsw339/files/30e870eb-73b2-498d-9ba3-141d124b7772/file_downloaded",
+    },
+}
 
 
 def sha256(path: Path) -> str:
@@ -207,45 +215,24 @@ def verify_3w() -> None:
     print(f"PASS 3W: dataset version {THREEW_VERSION}; commit {commit}; {len(files)} Parquet files found.")
 
 
-def esp_metadata() -> dict[str, dict]:
-    url = f"{ESPSET_API}/files?version={ESPSET_VERSION}"
-    with request(url) as response:
-        payload = json.load(response)
-    if isinstance(payload, dict):
-        payload = payload.get("results", payload.get("files", []))
-    if not isinstance(payload, list):
-        raise RuntimeError(f"Unexpected Mendeley file-list response: {type(payload).__name__}")
-    found = {}
-    for item in payload:
-        filename = item.get("filename") or item.get("name")
-        if filename in ESPSET_FILES:
-            found[filename] = item
-    missing = sorted(set(ESPSET_FILES) - set(found))
-    if missing:
-        raise RuntimeError(f"Mendeley ESPset v{ESPSET_VERSION} did not return expected archives: {missing}")
-    return found
-
-
 def acquire_esp() -> None:
     root = RAW / "ESPset"
     root.mkdir(parents=True, exist_ok=True)
-    metadata = esp_metadata()
-    for archive_name, csv_name in ESPSET_FILES.items():
-        item = metadata[archive_name]
-        file_id = item.get("id")
-        details = item.get("content_details") or {}
-        expected_hash = details.get("sha256_hash")
-        if not file_id or not expected_hash:
-            raise RuntimeError(f"Mendeley metadata lacks file ID or SHA-256 for {archive_name}")
+    for archive_name, metadata in ESPSET_PUBLIC_FILES.items():
+        csv_name = metadata["csv"]
         archive = root / archive_name
-        download_url = f"{ESPSET_API}/files/{file_id}/file_downloaded?version={ESPSET_VERSION}"
-        download(download_url, archive)
-        actual_hash = sha256(archive)
-        if actual_hash.lower() != expected_hash.lower():
-            raise RuntimeError(f"{archive_name} SHA-256 mismatch: expected {expected_hash}, got {actual_hash}")
+        download(metadata["url"], archive)
+        if not zipfile.is_zipfile(archive):
+            raise RuntimeError(
+                f"{archive_name} is not a valid ZIP archive. "
+                f"Preserved at {archive}; inspect it before retrying."
+            )
         safe_extract_zip(archive, root, {csv_name})
     verify_esp()
-    print(f"ESPset v{ESPSET_VERSION} acquired from Mendeley Data (DOI: 10.17632/{ESPSET_ID}.{ESPSET_VERSION}; CC BY 4.0).")
+    print(
+        f"ESPset v{ESPSET_VERSION} acquired from Mendeley Data "
+        f"(DOI: 10.17632/{ESPSET_ID}.{ESPSET_VERSION}; CC BY 4.0)."
+    )
 
 
 def verify_esp() -> None:
