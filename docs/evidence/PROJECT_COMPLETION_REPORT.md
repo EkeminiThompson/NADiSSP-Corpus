@@ -1,6 +1,6 @@
 # Project completion report — evidence-bounded status
 
-**Repository snapshot:** `work/outstanding-20261206`, head `1d9e902fce16f1cd531a1fbbb7ff0ef3c5f76ad0`  
+**Repository snapshot:** `main`, head `0871490e487140c364c2ec6312d4ac59ef23c843`  
 **Report date:** 6 December 2026  
 **Purpose:** distinguish repository implementation, completed reduced-scale experiments, corrected-corpus work, deployment evidence and external dependencies. This is not a declaration that the dissertation is complete.
 
@@ -24,7 +24,7 @@ The repository contains a substantial, tested research implementation and a comp
 | ESPset | Modality assessment only | Spectral data are not temporal sensor histories; no ESPset raw dataset is verified in this snapshot |
 | Nigerian operational validation | Protocol only | No ethics-approved operator telemetry, independent field cohort or facility-level validation |
 | Edge-device validation | Not measured | No Jetson/Raspberry Pi/industrial edge hardware evidence |
-| Tests / CI | CI passed on current branch head | GitHub Actions run 614, conclusion success, commit `1d9e902f...`; this is software validation only |
+| Tests / CI | **PASS on current `main`** | GitHub Actions run **645** (`47643430698`), commit `0871490e487140c364c2ec6312d4ac59ef23c843`; complete test job and completion-audit artifact uploaded. This is software validation only |
 
 ## What can be claimed
 
