@@ -1,0 +1,538 @@
+{
+  "composite": {
+    "above_intervention_threshold": true,
+    "mmd": 0.4101081572153675,
+    "n_source": 2039,
+    "n_target": 2859,
+    "w1_1d_mean": 0.8518379123800246,
+    "w1_sinkhorn": 2.8999227056374126
+  },
+  "intervention_threshold": 0.4,
+  "per_channel": [
+    {
+      "channel": "s1",
+      "dataset": "cmapss",
+      "mmd": 0.1217744832397113,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "temperature",
+      "w1_1d_mean": 0.37335376072754894,
+      "w1_sinkhorn": 0.4243450832451091
+    },
+    {
+      "channel": "s2",
+      "dataset": "cmapss",
+      "mmd": 0.11841572210794149,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "temperature",
+      "w1_1d_mean": 0.34994133223898216,
+      "w1_sinkhorn": 0.39794009666862734
+    },
+    {
+      "channel": "s3",
+      "dataset": "cmapss",
+      "mmd": 0.11946062093655488,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "temperature",
+      "w1_1d_mean": 0.3112342045364148,
+      "w1_sinkhorn": 0.3737022388579402
+    },
+    {
+      "channel": "s4",
+      "dataset": "cmapss",
+      "mmd": 0.10904283888274417,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "temperature",
+      "w1_1d_mean": 0.29512215059418995,
+      "w1_sinkhorn": 0.35029650035284926
+    },
+    {
+      "channel": "s5",
+      "dataset": "cmapss",
+      "mmd": 0.11026807265730464,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "pressure",
+      "w1_1d_mean": 0.2705086724962093,
+      "w1_sinkhorn": 0.2931497267790514
+    },
+    {
+      "channel": "s6",
+      "dataset": "cmapss",
+      "mmd": 0.10935704819323716,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "pressure",
+      "w1_1d_mean": 0.2655846638869159,
+      "w1_sinkhorn": 0.290416654584642
+    },
+    {
+      "channel": "s7",
+      "dataset": "cmapss",
+      "mmd": 0.1096203599382945,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "pressure",
+      "w1_1d_mean": 0.2551059222587293,
+      "w1_sinkhorn": 0.2841806612741462
+    },
+    {
+      "channel": "s8",
+      "dataset": "cmapss",
+      "mmd": 0.48110225855347294,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "pressure",
+      "w1_1d_mean": 0.865623378508198,
+      "w1_sinkhorn": 0.9823462019953408
+    },
+    {
+      "channel": "s9",
+      "dataset": "cmapss",
+      "mmd": 0.028234812788091274,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "speed",
+      "w1_1d_mean": 0.04385467188094807,
+      "w1_sinkhorn": 0.0878648195364192
+    },
+    {
+      "channel": "s10",
+      "dataset": "cmapss",
+      "mmd": 0.25265109564229826,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "pressure",
+      "w1_1d_mean": 0.5315631757034659,
+      "w1_sinkhorn": 0.5738238882656723
+    },
+    {
+      "channel": "s11",
+      "dataset": "cmapss",
+      "mmd": 0.12272037298894843,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "temperature",
+      "w1_1d_mean": 0.27912599268352983,
+      "w1_sinkhorn": 0.34212605733507023
+    },
+    {
+      "channel": "s12",
+      "dataset": "cmapss",
+      "mmd": 0.11092672472574591,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "pressure",
+      "w1_1d_mean": 0.25581604311958667,
+      "w1_sinkhorn": 0.28830909269854904
+    },
+    {
+      "channel": "s13",
+      "dataset": "cmapss",
+      "mmd": 0.0439336344466708,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "speed",
+      "w1_1d_mean": 0.03997818746252516,
+      "w1_sinkhorn": 0.17231489263816932
+    },
+    {
+      "channel": "s14",
+      "dataset": "cmapss",
+      "mmd": 0.8465451165701202,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "pressure",
+      "w1_1d_mean": 2.097608560972493,
+      "w1_sinkhorn": 2.245271325649564
+    },
+    {
+      "channel": "s15",
+      "dataset": "cmapss",
+      "mmd": 0.3577757825771326,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "pressure",
+      "w1_1d_mean": 0.6366567300320842,
+      "w1_sinkhorn": 0.7466662170566943
+    },
+    {
+      "channel": "s16",
+      "dataset": "cmapss",
+      "mmd": 0.1783849513329263,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "pressure",
+      "w1_1d_mean": 0.40976313535505476,
+      "w1_sinkhorn": 0.45964647469667974
+    },
+    {
+      "channel": "s17",
+      "dataset": "cmapss",
+      "mmd": 0.11748378992146126,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "temperature",
+      "w1_1d_mean": 0.30981248284614266,
+      "w1_sinkhorn": 0.36068893762059456
+    },
+    {
+      "channel": "s18",
+      "dataset": "cmapss",
+      "mmd": 0.03711549415553322,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "speed",
+      "w1_1d_mean": 0.051661167661406444,
+      "w1_sinkhorn": 0.10193445068746565
+    },
+    {
+      "channel": "s19",
+      "dataset": "cmapss",
+      "mmd": 0.0,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "speed",
+      "w1_1d_mean": 0.0,
+      "w1_sinkhorn": 0.0
+    },
+    {
+      "channel": "s20",
+      "dataset": "cmapss",
+      "mmd": 0.027133132746256745,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "flow",
+      "w1_1d_mean": 0.04224941065085644,
+      "w1_sinkhorn": 0.07288658853636518
+    },
+    {
+      "channel": "s21",
+      "dataset": "cmapss",
+      "mmd": 0.026619522422218753,
+      "n_source": 1645,
+      "n_target": 2035,
+      "role": "flow",
+      "w1_1d_mean": 0.04246233048745448,
+      "w1_sinkhorn": 0.07301881194190633
+    },
+    {
+      "channel": "P-PDG",
+      "dataset": "w3",
+      "mmd": 0.5412603865249257,
+      "n_source": 394,
+      "n_target": 824,
+      "role": "pressure",
+      "w1_1d_mean": 18.053022280729408,
+      "w1_sinkhorn": 23.366574906205315
+    },
+    {
+      "channel": "P-TPT",
+      "dataset": "w3",
+      "mmd": 0.7871492567574944,
+      "n_source": 394,
+      "n_target": 824,
+      "role": "pressure",
+      "w1_1d_mean": 3.9572186181974076,
+      "w1_sinkhorn": 5.27977172794025
+    },
+    {
+      "channel": "T-TPT",
+      "dataset": "w3",
+      "mmd": 0.5291780268507786,
+      "n_source": 394,
+      "n_target": 824,
+      "role": "temperature",
+      "w1_1d_mean": 2.048161169501531,
+      "w1_sinkhorn": 2.5643868345668706
+    },
+    {
+      "channel": "P-MON-CKP",
+      "dataset": "w3",
+      "mmd": 0.4994464521777688,
+      "n_source": 394,
+      "n_target": 824,
+      "role": "pressure",
+      "w1_1d_mean": 1.1069935590177373,
+      "w1_sinkhorn": 1.3007666159404554
+    },
+    {
+      "channel": "T-JUS-CKP",
+      "dataset": "w3",
+      "mmd": 0.626018572016428,
+      "n_source": 394,
+      "n_target": 824,
+      "role": "temperature",
+      "w1_1d_mean": 5.786651813113674,
+      "w1_sinkhorn": 8.22732630479322
+    },
+    {
+      "channel": "P-JUS-CKGL",
+      "dataset": "w3",
+      "mmd": 0.5307488493709297,
+      "n_source": 394,
+      "n_target": 824,
+      "role": "pressure",
+      "w1_1d_mean": 11.957194689483543,
+      "w1_sinkhorn": 14.902444706053723
+    },
+    {
+      "channel": "QGL",
+      "dataset": "w3",
+      "mmd": 0.028655354355269967,
+      "n_source": 394,
+      "n_target": 824,
+      "role": "flow",
+      "w1_1d_mean": 0.06250700369859258,
+      "w1_sinkhorn": 0.028488695273532285
+    }
+  ],
+  "per_dataset": {
+    "cmapss": {
+      "mmd": 0.3655867592995316,
+      "mmd_perm_p": 0.004975124378109453,
+      "n_source": 1645,
+      "n_target": 2035,
+      "w1_1d_mean": 0.3679536239316409,
+      "w1_sinkhorn": 0.7580091835119114
+    },
+    "w3": {
+      "mmd": 0.7351602426501207,
+      "mmd_perm_p": 0.004975124378109453,
+      "n_source": 394,
+      "n_target": 824,
+      "w1_1d_mean": 6.138887864428831,
+      "w1_sinkhorn": 15.286362689724497
+    }
+  },
+  "per_stressor": [
+    {
+      "channels": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s10",
+        "s11",
+        "s12",
+        "s14",
+        "s15",
+        "s16",
+        "s17"
+      ],
+      "dataset": "cmapss",
+      "method": "single_stressor_counterfactual",
+      "mmd": 0.1510707161820386,
+      "n_augmented": 500,
+      "n_source": 500,
+      "n_target": 500,
+      "stressor": "humidity",
+      "w1_1d_mean": 0.1645284728993709,
+      "w1_sinkhorn": 0.504461386957873
+    },
+    {
+      "channels": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s10",
+        "s11",
+        "s12",
+        "s14",
+        "s15",
+        "s16",
+        "s17"
+      ],
+      "dataset": "cmapss",
+      "method": "single_stressor_counterfactual",
+      "mmd": 0.11723689388363279,
+      "n_augmented": 500,
+      "n_source": 500,
+      "n_target": 500,
+      "stressor": "dropout",
+      "w1_1d_mean": 0.23896791379771493,
+      "w1_sinkhorn": 0.3469684820115586
+    },
+    {
+      "channels": [
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s10",
+        "s12",
+        "s14",
+        "s15",
+        "s16"
+      ],
+      "dataset": "cmapss",
+      "method": "single_stressor_counterfactual",
+      "mmd": 0.5867632235445452,
+      "n_augmented": 500,
+      "n_source": 500,
+      "n_target": 500,
+      "stressor": "corrosion",
+      "w1_1d_mean": 0.5174627808219207,
+      "w1_sinkhorn": 0.953490108771006
+    },
+    {
+      "channels": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19",
+        "s20",
+        "s21"
+      ],
+      "dataset": "cmapss",
+      "method": "single_stressor_counterfactual",
+      "mmd": 0.0678160376573523,
+      "n_augmented": 500,
+      "n_source": 500,
+      "n_target": 500,
+      "stressor": "sampling",
+      "w1_1d_mean": 0.12409239721770679,
+      "w1_sinkhorn": 0.2574172837737519
+    },
+    {
+      "channels": [
+        "P-PDG",
+        "P-TPT",
+        "T-TPT",
+        "P-MON-CKP",
+        "T-JUS-CKP",
+        "P-JUS-CKGL"
+      ],
+      "dataset": "w3",
+      "method": "single_stressor_counterfactual",
+      "mmd": 0.724539702869119,
+      "n_augmented": 394,
+      "n_source": 394,
+      "n_target": 394,
+      "stressor": "humidity",
+      "w1_1d_mean": 1.9880219165096027,
+      "w1_sinkhorn": 4.039441678620582
+    },
+    {
+      "channels": [
+        "P-PDG",
+        "P-TPT",
+        "T-TPT",
+        "P-MON-CKP",
+        "T-JUS-CKP",
+        "P-JUS-CKGL"
+      ],
+      "dataset": "w3",
+      "method": "single_stressor_counterfactual",
+      "mmd": 0.03714839856680573,
+      "n_augmented": 394,
+      "n_source": 394,
+      "n_target": 394,
+      "stressor": "dropout",
+      "w1_1d_mean": 2.8585576442191374,
+      "w1_sinkhorn": 5.008091230735408
+    },
+    {
+      "channels": [
+        "P-PDG",
+        "P-TPT",
+        "P-MON-CKP",
+        "P-JUS-CKGL"
+      ],
+      "dataset": "w3",
+      "method": "single_stressor_counterfactual",
+      "mmd": 0.7790049641484795,
+      "n_augmented": 394,
+      "n_source": 394,
+      "n_target": 394,
+      "stressor": "wave",
+      "w1_1d_mean": 6.631594132991991,
+      "w1_sinkhorn": 14.115495719179089
+    }
+  ],
+  "stressor_cooccurrence": {
+    "cmapss": {
+      "counts": {
+        "corrosion": 2035,
+        "dropout": 1608,
+        "humidity": 2035,
+        "sabotage": 0,
+        "sampling": 608,
+        "wave": 0
+      },
+      "n_target": 2035,
+      "pairs": {
+        "corrosion+sampling": 608,
+        "corrosion+wave": 0,
+        "dropout+corrosion": 1608,
+        "dropout+sabotage": 0,
+        "dropout+sampling": 478,
+        "dropout+wave": 0,
+        "humidity+corrosion": 2035,
+        "humidity+dropout": 1608,
+        "humidity+sabotage": 0,
+        "humidity+sampling": 608,
+        "humidity+wave": 0,
+        "sabotage+corrosion": 0,
+        "sabotage+sampling": 0,
+        "sabotage+wave": 0,
+        "sampling+wave": 0
+      }
+    },
+    "w3": {
+      "counts": {
+        "corrosion": 0,
+        "dropout": 676,
+        "humidity": 824,
+        "sabotage": 0,
+        "sampling": 0,
+        "wave": 824
+      },
+      "n_target": 824,
+      "pairs": {
+        "corrosion+sampling": 0,
+        "corrosion+wave": 0,
+        "dropout+corrosion": 0,
+        "dropout+sabotage": 0,
+        "dropout+sampling": 0,
+        "dropout+wave": 676,
+        "humidity+corrosion": 0,
+        "humidity+dropout": 676,
+        "humidity+sabotage": 0,
+        "humidity+sampling": 0,
+        "humidity+wave": 824,
+        "sabotage+corrosion": 0,
+        "sabotage+sampling": 0,
+        "sabotage+wave": 0,
+        "sampling+wave": 0
+      }
+    }
+  }
+}

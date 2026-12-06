@@ -43,7 +43,12 @@ jobs:
             scripts/espset_experiment.py \
             scripts/ai4i_experiment.py \
             scripts/audit_corpus.py \
-            scripts/run_ten_seed_evaluation.py; do
+            scripts/run_ten_seed_evaluation.py \
+            scripts/run_experiment.py \
+            scripts/run_objective1_diagnostics.py \
+            scripts/make_experiment_report.py \
+            scripts/analyse_group_bootstrap.py \
+            scripts/estimate_full_scale_cost.py; do
             if [ -f "$script" ]; then
               python "$script" --help
             fi

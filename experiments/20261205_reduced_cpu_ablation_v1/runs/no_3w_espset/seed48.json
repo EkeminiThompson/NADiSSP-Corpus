@@ -1,0 +1,268 @@
+{
+  "checkpoints": [
+    {
+      "bytes": 383721,
+      "file": "no_3w_espset/seed48/f4fb0ae2b7fb2ed6/stage1_industrial_pretrain.pt",
+      "sha256": "bce8fe226b5425ae60a9b60594206387445835ef08de2b78d2c93191e8131eed"
+    },
+    {
+      "bytes": 382749,
+      "file": "no_3w_espset/seed48/f4fb0ae2b7fb2ed6/stage2_simclr.pt",
+      "sha256": "721b867d2ae812c2cd0e31e36346daf987d382e1b50c23fce5a6a6026d271883"
+    },
+    {
+      "bytes": 383009,
+      "file": "no_3w_espset/seed48/f4fb0ae2b7fb2ed6/stage3_joint.pt",
+      "sha256": "277b4c0df916287b9efbffb083291b52b8940055b2e1f534f80165b9c48c2053"
+    },
+    {
+      "bytes": 383001,
+      "file": "no_3w_espset/seed48/f4fb0ae2b7fb2ed6/stage4_weibull.pt",
+      "sha256": "0b221ffdcf11b852a556882dc0e4e81244cc10c15d304fdb578f864043d3cff4"
+    },
+    {
+      "bytes": 181939,
+      "file": "no_3w_espset/seed48/f4fb0ae2b7fb2ed6/stage5_xgb.joblib",
+      "sha256": "705e80c6723a3f177c0de66428a918b7f56f4de7b37a078add4238118023046c"
+    }
+  ],
+  "corpus_fingerprint": "b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d",
+  "description": "Ablation 5: CMAPSS-only temporal corpus (without 3W; AI4I and ESPset are separate modality experiments)",
+  "experiment_fingerprint": "3001b000a84af1f8ab6f3dcca9194a6a37312731b2335728bc91482b7d3f6764",
+  "finished_utc": "2026-12-05T20:27:03+00:00",
+  "git": {
+    "commit": "155d04c0ced864348ce5861ac871441dfa88470c",
+    "dirty": false
+  },
+  "history": {
+    "stage1_industrial_pretrain": [
+      {
+        "epoch": 1,
+        "epoch_seconds": 0.8766763210296631,
+        "masked_reconstruction_mse": 0.5240581221878529,
+        "n_batches": 16,
+        "n_source_train_windows": 256,
+        "nt_xent": 2.8374277502298355,
+        "total_loss": 3.3614858835935593
+      },
+      {
+        "epoch": 2,
+        "epoch_seconds": 0.9682583808898926,
+        "masked_reconstruction_mse": 0.371897891163826,
+        "n_batches": 16,
+        "n_source_train_windows": 256,
+        "nt_xent": 2.5272732824087143,
+        "total_loss": 2.899171143770218
+      }
+    ],
+    "stage2_simclr": [
+      {
+        "epoch": 1,
+        "epoch_seconds": 0.8156514167785645,
+        "n_batches": 16,
+        "n_target_train_windows": 256,
+        "nt_xent": 3.0316155403852463
+      }
+    ],
+    "stage3_joint": [
+      {
+        "contrastive": 2.723257483774527,
+        "dataset_domain": 0.4251304813095428,
+        "disc_acc": 0.5466040462427746,
+        "domain": 0.6890332416302896,
+        "epoch": 1,
+        "epoch_seconds": 28.798290252685547,
+        "grl_lambda": 0.9866142981514305,
+        "lr": 0.0003,
+        "survival": 3.609791201663155,
+        "task_cls": 0.3100375971310056,
+        "task_rul": 0.07718626926572336,
+        "val_source": 0.2070364918410416
+      },
+      {
+        "contrastive": 2.618030926395703,
+        "dataset_domain": 0.05479965819788806,
+        "disc_acc": 0.4340077071003831,
+        "domain": 0.7141736091216865,
+        "epoch": 2,
+        "epoch_seconds": 30.74535822868347,
+        "grl_lambda": 0.9999105105949271,
+        "lr": 1e-05,
+        "survival": 3.4152977308096912,
+        "task_cls": 0.19143938169830796,
+        "task_rul": 0.048987756725508355,
+        "val_source": 0.20112055295655099
+      }
+    ],
+    "stage4_weibull": [
+      {
+        "beta": 1.7447984218597412,
+        "epoch": 1,
+        "eta": 99.50836181640625,
+        "loss_name": "weibull",
+        "nll": 3.4423389427923743,
+        "train_loss": 3.4423389427923743,
+        "val_loss": 3.2462141513824463,
+        "val_nll": 3.2462141513824463
+      },
+      {
+        "beta": 1.774411678314209,
+        "epoch": 2,
+        "eta": 93.47865295410156,
+        "loss_name": "weibull",
+        "nll": 3.4182150653331953,
+        "train_loss": 3.4182150653331953,
+        "val_loss": 3.16121506690979,
+        "val_nll": 3.16121506690979
+      }
+    ]
+  },
+  "model_info": {
+    "n_pretrain_source_train": 5532,
+    "n_source_train": 5532,
+    "n_source_val": 823,
+    "n_supervised_train": 5532,
+    "n_target_train": 6659,
+    "pretrained": true,
+    "pretraining": {
+      "data_scope": "source_train_only",
+      "epochs": 2,
+      "method": "source_domain_hybrid_masked_reconstruction_plus_nt_xent",
+      "n_windows": 5532
+    }
+  },
+  "protocol_version": "nadip-hybrid-masked-heterogeneous-v9",
+  "seconds": 68.35974526405334,
+  "seed": 48,
+  "started_utc": "2026-12-05T20:25:55+00:00",
+  "status": "ok",
+  "test": {
+    "by_dataset": {
+      "cmapss": {
+        "auprc": 0.7121134747940693,
+        "f1": 0.657074340527578,
+        "fail_prevalence": 0.12880434095859528,
+        "n": 3680,
+        "n_groups": 258,
+        "n_with_rul": 3680,
+        "rul_rmse": 30.719432830810547
+      },
+      "w3": {
+        "auprc": 0.3618877522014787,
+        "f1": 0.0,
+        "fail_prevalence": 0.1978653520345688,
+        "n": 1218,
+        "n_groups": 55,
+        "n_with_rul": 0,
+        "rul_rmse": NaN
+      }
+    },
+    "by_dataset_domain": {
+      "ai4i": {},
+      "cmapss": {
+        "source": {
+          "auprc": 0.8462313816730604,
+          "f1": 0.7311827956989247,
+          "fail_prevalence": 0.12948328256607056,
+          "n": 1645,
+          "n_groups": 258,
+          "n_with_rul": 1645,
+          "rul_rmse": 27.076173782348633
+        },
+        "target": {
+          "auprc": 0.6065081014155845,
+          "f1": 0.5974025974025974,
+          "fail_prevalence": 0.12825553119182587,
+          "n": 2035,
+          "n_groups": 254,
+          "n_with_rul": 2035,
+          "rul_rmse": 33.37504959106445
+        }
+      },
+      "espset": {},
+      "w3": {
+        "source": {
+          "auprc": 0.3479847078854399,
+          "f1": 0.0,
+          "fail_prevalence": 0.18527919054031372,
+          "n": 394,
+          "n_groups": 55,
+          "n_with_rul": 0,
+          "rul_rmse": NaN
+        },
+        "target": {
+          "auprc": 0.37067767958276576,
+          "f1": 0.0,
+          "fail_prevalence": 0.20388349890708923,
+          "n": 824,
+          "n_groups": 53,
+          "n_with_rul": 0,
+          "rul_rmse": NaN
+        }
+      }
+    },
+    "by_domain": {
+      "source": {
+        "auprc": 0.6869530575243563,
+        "f1": 0.6112359550561798,
+        "fail_prevalence": 0.1402648389339447,
+        "n": 2039,
+        "n_groups": 313,
+        "n_with_rul": 1645,
+        "rul_rmse": 27.076173782348633
+      },
+      "target": {
+        "auprc": 0.4291968398353319,
+        "f1": 0.4380952380952381,
+        "fail_prevalence": 0.15005247294902802,
+        "n": 2859,
+        "n_groups": 307,
+        "n_with_rul": 2035,
+        "rul_rmse": 33.37504959106445
+      }
+    },
+    "by_provenance": {
+      "real": {
+        "auprc": 0.33413373572027466,
+        "f1": 0.0,
+        "fail_prevalence": 0.17898383736610413,
+        "n": 866,
+        "n_groups": 12,
+        "n_with_rul": 0,
+        "rul_rmse": NaN
+      },
+      "simulated": {
+        "auprc": 0.9266788025310171,
+        "f1": 0.0,
+        "fail_prevalence": 0.2443181872367859,
+        "n": 352,
+        "n_groups": 43,
+        "n_with_rul": 0,
+        "rul_rmse": NaN
+      }
+    },
+    "overall": {
+      "auprc": 0.5311973731063642,
+      "f1": 0.5097674418604651,
+      "fail_prevalence": 0.1459779441356659,
+      "n": 4898,
+      "n_groups": 313,
+      "n_with_rul": 3680,
+      "rul_rmse": 30.719432830810547
+    },
+    "split": "test",
+    "threshold": 0.5316864252090454,
+    "transformer_only": {
+      "auprc": 0.49275941831495584,
+      "f1": 0.42884990253411304,
+      "fail_prevalence": 0.1459779441356659,
+      "n": 4898,
+      "n_groups": 313,
+      "n_with_rul": 3680,
+      "rul_rmse": 34.823272705078125
+    }
+  },
+  "threshold": 0.5316864252090454,
+  "threshold_protocol": "source-validation best-F1, frozen before test",
+  "variant": "no_3w_espset"
+}

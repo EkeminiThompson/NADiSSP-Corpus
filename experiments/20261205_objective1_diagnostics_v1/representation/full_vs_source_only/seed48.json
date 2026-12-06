@@ -1,0 +1,45 @@
+{
+  "adapted": {
+    "cmapss": {
+      "domain_probe_balanced_accuracy": 0.9939265199787852,
+      "mmd": 0.3590964293421592,
+      "model_discriminator_balanced_accuracy": 0.5772350134052262,
+      "w1_1d_mean": 0.4322357179490268,
+      "w1_sinkhorn": 0.5964512782643228
+    },
+    "pooled": {
+      "domain_probe_balanced_accuracy": 0.8803535669090369,
+      "mmd": 0.2916570190115839,
+      "model_discriminator_balanced_accuracy": 0.5681288158283188,
+      "w1_1d_mean": 0.34028641971524143,
+      "w1_sinkhorn": 0.5171615227534552
+    },
+    "w3": {
+      "domain_probe_balanced_accuracy": 0.5218298964064586,
+      "mmd": 0.0312056702845932,
+      "model_discriminator_balanced_accuracy": 0.48714947513676016,
+      "w1_1d_mean": 0.057671418108370925,
+      "w1_sinkhorn": 0.10248204752276778
+    }
+  },
+  "reference": {
+    "cmapss": {
+      "domain_probe_balanced_accuracy": 0.9917535028459407,
+      "mmd": 0.4324528768550281,
+      "w1_1d_mean": 0.5870107612914282,
+      "w1_sinkhorn": 0.8446320697419146
+    },
+    "pooled": {
+      "domain_probe_balanced_accuracy": 0.8772354958876422,
+      "mmd": 0.28979080336648716,
+      "w1_1d_mean": 0.38780954187104305,
+      "w1_sinkhorn": 0.5669019372421562
+    },
+    "w3": {
+      "domain_probe_balanced_accuracy": 0.5188148816282261,
+      "mmd": 0.027261194283895993,
+      "w1_1d_mean": 0.05645369213753633,
+      "w1_sinkhorn": 0.0999315368304349
+    }
+  }
+}

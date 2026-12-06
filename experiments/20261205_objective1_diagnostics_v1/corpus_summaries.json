@@ -1,0 +1,280 @@
+{
+  "label_prevalence": [
+    {
+      "dataset": "cmapss",
+      "domain": "source",
+      "event_class_counts": {
+        "0": 3815,
+        "1": 1037,
+        "2": 680
+      },
+      "failure_prevalence": 0.1229211837053299,
+      "groups": 899,
+      "label_available_fraction": 1.0,
+      "rul_available_fraction": 1.0,
+      "split": "train",
+      "windows": 5532
+    },
+    {
+      "dataset": "cmapss",
+      "domain": "source",
+      "event_class_counts": {
+        "0": 585,
+        "1": 142,
+        "2": 96
+      },
+      "failure_prevalence": 0.1166464164853096,
+      "groups": 128,
+      "label_available_fraction": 1.0,
+      "rul_available_fraction": 1.0,
+      "split": "val",
+      "windows": 823
+    },
+    {
+      "dataset": "cmapss",
+      "domain": "source",
+      "event_class_counts": {
+        "0": 1099,
+        "1": 333,
+        "2": 213
+      },
+      "failure_prevalence": 0.12948328256607056,
+      "groups": 258,
+      "label_available_fraction": 1.0,
+      "rul_available_fraction": 1.0,
+      "split": "test",
+      "windows": 1645
+    },
+    {
+      "dataset": "cmapss",
+      "domain": "target",
+      "event_class_counts": {
+        "0": 4561,
+        "1": 1285,
+        "2": 813
+      },
+      "failure_prevalence": 0.1220904067158699,
+      "groups": 873,
+      "label_available_fraction": 0.29689142513890976,
+      "rul_available_fraction": 1.0,
+      "split": "train",
+      "windows": 6659
+    },
+    {
+      "dataset": "cmapss",
+      "domain": "target",
+      "event_class_counts": {
+        "0": 643,
+        "1": 164,
+        "2": 99
+      },
+      "failure_prevalence": 0.10927152633666992,
+      "groups": 123,
+      "label_available_fraction": 0.29911699779249445,
+      "rul_available_fraction": 1.0,
+      "split": "val",
+      "windows": 906
+    },
+    {
+      "dataset": "cmapss",
+      "domain": "target",
+      "event_class_counts": {
+        "0": 1361,
+        "1": 413,
+        "2": 261
+      },
+      "failure_prevalence": 0.12825553119182587,
+      "groups": 254,
+      "label_available_fraction": 0.29778869778869776,
+      "rul_available_fraction": 1.0,
+      "split": "test",
+      "windows": 2035
+    },
+    {
+      "dataset": "w3",
+      "domain": "source",
+      "event_class_counts": {
+        "0": 203,
+        "1": 141,
+        "2": 136,
+        "3": 152,
+        "4": 108,
+        "5": 137,
+        "6": 156,
+        "7": 94,
+        "8": 138,
+        "9": 144
+      },
+      "failure_prevalence": 0.18452803790569305,
+      "groups": 159,
+      "label_available_fraction": 1.0,
+      "rul_available_fraction": 0.0,
+      "split": "train",
+      "windows": 1409
+    },
+    {
+      "dataset": "w3",
+      "domain": "source",
+      "event_class_counts": {
+        "0": 31,
+        "1": 36,
+        "2": 17,
+        "3": 20,
+        "4": 12,
+        "5": 12,
+        "6": 14,
+        "7": 14,
+        "8": 23,
+        "9": 18
+      },
+      "failure_prevalence": 0.16243654489517212,
+      "groups": 28,
+      "label_available_fraction": 1.0,
+      "rul_available_fraction": 0.0,
+      "split": "val",
+      "windows": 197
+    },
+    {
+      "dataset": "w3",
+      "domain": "source",
+      "event_class_counts": {
+        "0": 56,
+        "1": 23,
+        "2": 48,
+        "3": 30,
+        "4": 43,
+        "5": 52,
+        "6": 30,
+        "7": 34,
+        "8": 39,
+        "9": 39
+      },
+      "failure_prevalence": 0.18527919054031372,
+      "groups": 55,
+      "label_available_fraction": 1.0,
+      "rul_available_fraction": 0.0,
+      "split": "test",
+      "windows": 394
+    },
+    {
+      "dataset": "w3",
+      "domain": "target",
+      "event_class_counts": {
+        "0": 461,
+        "1": 287,
+        "2": 291,
+        "3": 360,
+        "4": 218,
+        "5": 312,
+        "6": 387,
+        "7": 204,
+        "8": 275,
+        "9": 328
+      },
+      "failure_prevalence": 0.1850784569978714,
+      "groups": 151,
+      "label_available_fraction": 0.3089977585654819,
+      "rul_available_fraction": 0.0,
+      "split": "train",
+      "windows": 3123
+    },
+    {
+      "dataset": "w3",
+      "domain": "target",
+      "event_class_counts": {
+        "0": 65,
+        "1": 86,
+        "2": 41,
+        "3": 38,
+        "4": 33,
+        "5": 30,
+        "6": 34,
+        "7": 34,
+        "8": 57,
+        "9": 35
+      },
+      "failure_prevalence": 0.15673288702964783,
+      "groups": 28,
+      "label_available_fraction": 0.2781456953642384,
+      "rul_available_fraction": 0.0,
+      "split": "val",
+      "windows": 453
+    },
+    {
+      "dataset": "w3",
+      "domain": "target",
+      "event_class_counts": {
+        "0": 132,
+        "1": 45,
+        "2": 117,
+        "3": 56,
+        "4": 112,
+        "5": 100,
+        "6": 55,
+        "7": 60,
+        "8": 74,
+        "9": 73
+      },
+      "failure_prevalence": 0.20388349890708923,
+      "groups": 53,
+      "label_available_fraction": 0.30097087378640774,
+      "rul_available_fraction": 0.0,
+      "split": "test",
+      "windows": 824
+    }
+  ],
+  "missingness": {
+    "cmapss": {
+      "all_missing_series_count_by_channel": null,
+      "note": "loader records no raw missingness for this dataset",
+      "raw_missing_fraction_by_channel": null,
+      "target_windows_with_simulated_gaps": 7705
+    },
+    "w3": {
+      "all_missing_series_count_by_channel": {
+        "P-JUS-CKGL": 1369,
+        "P-MON-CKP": 397,
+        "P-PDG": 295,
+        "P-TPT": 159,
+        "QGL": 1613,
+        "T-JUS-CKP": 557,
+        "T-TPT": 299
+      },
+      "note": null,
+      "raw_missing_fraction_by_channel": {
+        "P-JUS-CKGL": 0.632496125965184,
+        "P-MON-CKP": 0.17200246143616832,
+        "P-PDG": 0.1196575757388456,
+        "P-TPT": 0.059470422367119934,
+        "QGL": 0.7252000078769186,
+        "T-JUS-CKP": 0.23178118568493594,
+        "T-TPT": 0.15089893965700368
+      },
+      "target_windows_with_simulated_gaps": 3527
+    }
+  },
+  "not_in_temporal_corpus": {
+    "ai4i": "static product rows; no temporal diagnostics",
+    "espset": "frequency spectra; no temporal diagnostics"
+  },
+  "stressor_cooccurrence_all_splits": {
+    "cmapss": {
+      "exact_combinations": {
+        "humidity+corrosion": 1335,
+        "humidity+corrosion+sampling": 560,
+        "humidity+dropout+corrosion": 5358,
+        "humidity+dropout+corrosion+sampling": 2347
+      },
+      "mean_stressors_per_window": 3.1054166666666667,
+      "n_target_windows": 9600
+    },
+    "w3": {
+      "exact_combinations": {
+        "humidity+dropout+wave": 3527,
+        "humidity+wave": 873
+      },
+      "mean_stressors_per_window": 2.8015909090909092,
+      "n_target_windows": 4400
+    }
+  }
+}

@@ -35,6 +35,9 @@ FULL = Variant("full_nadip", description="Transformer + GRL + SimCLR + Weibull +
 
 VARIANTS: Dict[str, Variant] = {v.name: v for v in [
     FULL,
+    # --- reference arm that differs from source_only_transformer ONLY by source self-supervised pretraining
+    Variant("source_pretrained_transformer", use_grl=False, use_simclr=False, use_weibull=False, use_xgb=False,
+            description="Source pretraining + source-supervised Transformer; no adaptation components"),
     # --- Table 4.3 baselines
     Variant("source_only_xgboost", kind="xgboost_source_only", use_grl=False, use_simclr=False, use_weibull=False,
             use_xgb=False, use_pretrained=False, description="XGBoost on window features, source data only"),

@@ -1,0 +1,402 @@
+{
+  "corpus_fingerprint": "b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d",
+  "git": {
+    "commit": "749496d430eb7e5c6fc3e5781912baf74ea178e1",
+    "dirty": false
+  },
+  "rows": [
+    {
+      "channel": "s1",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8335483074188232,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s2",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8427168130874634,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s3",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8577654361724854,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s4",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8359757661819458,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s5",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8085629940032959,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s6",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8043861389160156,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s7",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8016193509101868,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s8",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.9435608386993408,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s9",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8578054904937744,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s10",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8639057874679565,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s11",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8907700777053833,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s12",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8015474081039429,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s13",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8170109987258911,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s14",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.9169663190841675,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s15",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.9193183183670044,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s16",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.898158609867096,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s17",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8551096320152283,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s18",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.9438827037811279,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s19",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.0,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s20",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8080741167068481,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s21",
+      "dataset": "cmapss",
+      "domain": "source",
+      "median_within_window_sd": 0.8087751269340515,
+      "n_windows": 5532
+    },
+    {
+      "channel": "s1",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.7385108470916748,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s2",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.7538673877716064,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s3",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.7554956078529358,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s4",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.7348508834838867,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s5",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.7004209756851196,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s6",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.6969032883644104,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s7",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.6935768127441406,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s8",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.915507435798645,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s9",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.8421285152435303,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s10",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.784966230392456,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s11",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.7594448328018188,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s12",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.6962141394615173,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s13",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.7808939814567566,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s14",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 1.252152442932129,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s15",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.7631311416625977,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s16",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.8043379187583923,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s17",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.7554989457130432,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s18",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.9255197048187256,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s19",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.0,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s20",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.7937326431274414,
+      "n_windows": 6659
+    },
+    {
+      "channel": "s21",
+      "dataset": "cmapss",
+      "domain": "target",
+      "median_within_window_sd": 0.7938330173492432,
+      "n_windows": 6659
+    },
+    {
+      "channel": "P-PDG",
+      "dataset": "w3",
+      "domain": "source",
+      "median_within_window_sd": 6.657067501691927e-07,
+      "n_windows": 1409
+    },
+    {
+      "channel": "P-TPT",
+      "dataset": "w3",
+      "domain": "source",
+      "median_within_window_sd": 0.00020272433175705373,
+      "n_windows": 1409
+    },
+    {
+      "channel": "T-TPT",
+      "dataset": "w3",
+      "domain": "source",
+      "median_within_window_sd": 5.9299636632204056e-05,
+      "n_windows": 1409
+    },
+    {
+      "channel": "P-MON-CKP",
+      "dataset": "w3",
+      "domain": "source",
+      "median_within_window_sd": 3.954450221499428e-06,
+      "n_windows": 1409
+    },
+    {
+      "channel": "T-JUS-CKP",
+      "dataset": "w3",
+      "domain": "source",
+      "median_within_window_sd": 3.3187318422278622e-06,
+      "n_windows": 1409
+    },
+    {
+      "channel": "P-JUS-CKGL",
+      "dataset": "w3",
+      "domain": "source",
+      "median_within_window_sd": 1.1920928955078125e-07,
+      "n_windows": 1409
+    },
+    {
+      "channel": "QGL",
+      "dataset": "w3",
+      "domain": "source",
+      "median_within_window_sd": 2.980232238769531e-07,
+      "n_windows": 1409
+    },
+    {
+      "channel": "P-PDG",
+      "dataset": "w3",
+      "domain": "target",
+      "median_within_window_sd": 0.08506602793931961,
+      "n_windows": 3123
+    },
+    {
+      "channel": "P-TPT",
+      "dataset": "w3",
+      "domain": "target",
+      "median_within_window_sd": 0.13547563552856445,
+      "n_windows": 3123
+    },
+    {
+      "channel": "T-TPT",
+      "dataset": "w3",
+      "domain": "target",
+      "median_within_window_sd": 0.03152186796069145,
+      "n_windows": 3123
+    },
+    {
+      "channel": "P-MON-CKP",
+      "dataset": "w3",
+      "domain": "target",
+      "median_within_window_sd": 0.04134174436330795,
+      "n_windows": 3123
+    },
+    {
+      "channel": "T-JUS-CKP",
+      "dataset": "w3",
+      "domain": "target",
+      "median_within_window_sd": 0.015188279561698437,
+      "n_windows": 3123
+    },
+    {
+      "channel": "P-JUS-CKGL",
+      "dataset": "w3",
+      "domain": "target",
+      "median_within_window_sd": 1.1920928955078125e-07,
+      "n_windows": 3123
+    },
+    {
+      "channel": "QGL",
+      "dataset": "w3",
+      "domain": "target",
+      "median_within_window_sd": 2.980232238769531e-07,
+      "n_windows": 3123
+    }
+  ],
+  "unit": "normalised (source-train z-score) units; train split"
+}

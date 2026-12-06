@@ -1,3 +1,5 @@
+> **Superseded (5 December 2026):** numbers below come from earlier 3-seed or pilot runs. Current evidence: [EVIDENCE_20261205.md](../EVIDENCE_20261205.md).
+
 # Objective 4 Robustness Audit (updated)
 
 **Updated**: 2026-12-05 with completed Objective 3 held-out results (seeds 42, 43, 44).

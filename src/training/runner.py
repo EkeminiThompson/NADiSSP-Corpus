@@ -51,6 +51,65 @@ def build_model(cfg: Dict, n_channels: int) -> NADIP:
     return NADIP(n_channels, cfg["model"], rul_scale=float(cfg["data"]["rul_cap"])).to(DEVICE)
 
 
+# ------------------------------------------------------------------------------ resumable state
+class CheckpointError(RuntimeError):
+    """A checkpoint is corrupt or was produced by a different run; never silently reused."""
+
+
+def _rng_state(rng: Optional[np.random.Generator] = None, vm: Optional[ViewMaker] = None) -> Dict:
+    """Every random stream that influences training, so a resumed run equals an uninterrupted one."""
+    state: Dict = {"torch": torch.get_rng_state()}
+    if torch.cuda.is_available():
+        state["cuda"] = torch.cuda.get_rng_state_all()
+    if rng is not None:
+        state["numpy"] = rng.bit_generator.state
+    if vm is not None:
+        state["view"] = vm.aug.rng.bit_generator.state
+    return state
+
+
+def _restore_rng(state: Dict, rng: Optional[np.random.Generator] = None, vm: Optional[ViewMaker] = None) -> None:
+    if "torch" in state:
+        torch.set_rng_state(state["torch"])
+    if "cuda" in state and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(state["cuda"])
+    if rng is not None and "numpy" in state:
+        rng.bit_generator.state = state["numpy"]
+    if vm is not None and "view" in state:
+        vm.aug.rng.bit_generator.state = state["view"]
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _atomic_torch_save(blob: Dict, path: Path) -> None:
+    """Write checkpoint then checksum sidecar; a partial write never replaces a good file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    torch.save(blob, tmp)
+    digest = _sha256_file(tmp)
+    tmp.replace(path)
+    path.with_suffix(path.suffix + ".sha256").write_text(digest + "\n", encoding="utf-8")
+
+
+def _load_checkpoint(path: Path, identity: Optional[Dict] = None) -> Dict:
+    """Load after verifying checksum and run identity. Files written before sidecars existed still load."""
+    sidecar = path.with_suffix(path.suffix + ".sha256")
+    if sidecar.exists() and sidecar.read_text(encoding="utf-8").strip() != _sha256_file(path):
+        raise CheckpointError(f"checksum mismatch for {path}; delete it (and its .sha256) to retrain that stage")
+    blob = torch.load(path, map_location="cpu", weights_only=False)
+    for key, expected in (identity or {}).items():
+        found = blob.get("identity", {}).get(key, expected)
+        if found != expected:
+            raise CheckpointError(f"{path}: checkpoint {key}={found!r} does not match this run ({expected!r})")
+    return blob
+
+
 # ------------------------------------------------------------------------------ inference
 @torch.no_grad()
 def predict(model: NADIP, X: torch.Tensor, use_weibull: bool, batch: int = 256) -> Dict[str, np.ndarray]:
@@ -172,13 +231,14 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
     history: List[Dict] = []
     first_epoch = 0
     if progress_path is not None and progress_path.exists():
-        saved = torch.load(progress_path, map_location="cpu", weights_only=False)
+        saved = _load_checkpoint(progress_path, {"seed": int(seed)})
         model.load_state_dict(saved["model_state"])
         opt.load_state_dict(saved["optimizer_state"])
         history = list(saved.get("history", []))
         first_epoch = int(saved.get("next_epoch", 0))
         if "rng_state" in saved:
             rng.bit_generator.state = saved["rng_state"]
+        _restore_rng(saved.get("rng", {}))
         log(f"[stage1] resuming at epoch {first_epoch + 1}/{int(c['epochs'])} from {progress_path.name}")
     log(f"[stage1] source-train windows={len(rows_source)}; sampled/epoch={rows_per_epoch}; "
         f"batch_size={batch_size}; epochs={int(c['epochs'])}; "
@@ -240,12 +300,10 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
         }
         history.append(record)
         if progress_path is not None:
-            progress_path.parent.mkdir(parents=True, exist_ok=True)
-            tmp_path = progress_path.with_suffix(progress_path.suffix + ".tmp")
-            torch.save({"model_state": model.state_dict(), "optimizer_state": opt.state_dict(),
-                        "history": history, "next_epoch": epoch + 1, "seed": int(seed),
-                        "rng_state": rng.bit_generator.state}, tmp_path)
-            tmp_path.replace(progress_path)
+            _atomic_torch_save({"model_state": model.state_dict(), "optimizer_state": opt.state_dict(),
+                                "history": history, "next_epoch": epoch + 1, "seed": int(seed),
+                                "identity": {"seed": int(seed)},
+                                "rng_state": rng.bit_generator.state, "rng": _rng_state()}, progress_path)
         log(f"[stage1] epoch {epoch + 1}/{int(c['epochs'])} "
             f"loss={record['total_loss']:.5f} nt_xent={record['nt_xent']:.5f} "
             f"masked_mse={record['masked_reconstruction_mse']:.5f} "
@@ -254,7 +312,8 @@ def stage1_industrial_pretrain(model: NADIP, bundle: Bundle, cfg: Dict,
 
 
 # ---------------------------------------------------------------------------- stage 2
-def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t: np.ndarray, seed: int, log=print) -> List[Dict]:
+def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t: np.ndarray, seed: int, log=print,
+                  progress_path: Optional[Path] = None) -> List[Dict]:
     c = cfg["training"]["stage2_simclr"]
     rng = np.random.default_rng(seed)
     opt = torch.optim.Adam(list(model.backbone.parameters()) + list(model.projector.parameters()), lr=c["lr"])
@@ -264,8 +323,15 @@ def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t
         weights[bundle.dataset[rows_t] == DATASET_ID[name]] = float(w)
     weights /= weights.sum()
     per_epoch = min(len(rows_t), int(c.get("rows_per_epoch", 4096)))
-    hist = []
-    for ep in range(c["epochs"]):
+    hist, first_epoch = [], 0
+    if progress_path is not None and progress_path.exists():
+        saved = _load_checkpoint(progress_path, {"seed": int(seed)})
+        model.load_state_dict(saved["model_state"])
+        opt.load_state_dict(saved["optimizer_state"])
+        hist, first_epoch = list(saved["history"]), int(saved["next_epoch"])
+        _restore_rng(saved["rng"], rng, vm)
+        log(f"[stage2] resuming at epoch {first_epoch + 1}/{int(c['epochs'])}")
+    for ep in range(first_epoch, c["epochs"]):
         epoch_started = time.time()
         model.train()
         rows = rng.choice(rows_t, size=per_epoch, replace=len(rows_t) < per_epoch, p=weights)
@@ -286,6 +352,10 @@ def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t
                   "n_target_train_windows": int(per_epoch), "n_batches": len(losses),
                   "epoch_seconds": float(time.time() - epoch_started)}
         hist.append(record)
+        if progress_path is not None:
+            _atomic_torch_save({"model_state": model.state_dict(), "optimizer_state": opt.state_dict(),
+                                "history": hist, "next_epoch": ep + 1, "identity": {"seed": int(seed)},
+                                "rng": _rng_state(rng, vm)}, progress_path)
         log(f"[stage2] epoch {ep + 1}/{int(c['epochs'])} nt_xent={record['nt_xent']:.5f} "
             f"batches={record['n_batches']} time={record['epoch_seconds']:.1f}s")
     return hist
@@ -293,7 +363,8 @@ def stage2_simclr(model: NADIP, bundle: Bundle, vm: ViewMaker, cfg: Dict, rows_t
 
 # ---------------------------------------------------------------------------- stage 3
 def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dict, variant: Variant,
-                 rows_s: np.ndarray, rows_t: np.ndarray, rows_val: np.ndarray, seed: int, log=print) -> List[Dict]:
+                 rows_s: np.ndarray, rows_t: np.ndarray, rows_val: np.ndarray, seed: int, log=print,
+                 progress_path: Optional[Path] = None) -> List[Dict]:
     c, tr = cfg["training"]["stage3_joint"], cfg["training"]
     rng = np.random.default_rng(seed + 1)
     main_p, disc_p = model.param_groups()
@@ -308,7 +379,21 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
         bool(cfg["model"].get("pretrained_init"))
         or bool(cfg["training"].get("stage1_industrial_pretrain", {}).get("enabled", False))
     )
-    for ep in range(c["epochs"]):
+    first_epoch, stopped = 0, False
+    if progress_path is not None and progress_path.exists():
+        saved = _load_checkpoint(progress_path, {"seed": int(seed)})
+        model.load_state_dict(saved["model_state"])
+        # requires_grad is re-applied each epoch below; optimiser states do not depend on it
+        opt.load_state_dict(saved["optimizer_state"])
+        opt_d.load_state_dict(saved["disc_optimizer_state"])
+        hist, first_epoch, step = list(saved["history"]), int(saved["next_epoch"]), int(saved["step"])
+        best, best_state, bad = saved["best"], saved["best_state"], int(saved["bad"])
+        stopped = bool(saved["stopped"])
+        _restore_rng(saved["rng"], rng, vm)
+        log(f"[stage3] resuming at epoch {first_epoch + 1}/{int(c['epochs'])}")
+    for ep in range(first_epoch, c["epochs"]):
+        if stopped:
+            break
         epoch_started = time.time()
         lr = c["lr_end"] + 0.5 * (c["lr_start"] - c["lr_end"]) * (1 + math.cos(math.pi * ep / max(c["epochs"] - 1, 1)))
         for o in (opt, opt_d):
@@ -383,7 +468,13 @@ def stage3_joint(model: NADIP, bundle: Bundle, vm: Optional[ViewMaker], cfg: Dic
                 bad += 1
                 if bad >= c["early_stop_patience"]:
                     rec["stopped_early"] = True
-                    break
+                    stopped = True
+        if progress_path is not None:
+            _atomic_torch_save({"model_state": model.state_dict(), "optimizer_state": opt.state_dict(),
+                                "disc_optimizer_state": opt_d.state_dict(), "history": hist, "next_epoch": ep + 1,
+                                "step": step, "best": best, "best_state": best_state, "bad": bad,
+                                "stopped": stopped, "identity": {"seed": int(seed)},
+                                "rng": _rng_state(rng, vm)}, progress_path)
     if best_state is not None:
         model.load_state_dict(best_state)
     return hist
@@ -606,22 +697,34 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
             f"initialising randomly before configured self-supervised pretraining")
     vm = ViewMaker(bundle, meta, cfg["augmentation"], seed) if variant.use_simclr and len(rows_t) else None
 
+    identity = {"variant": variant.name, "seed": int(seed), "config_id": cfg_id}
+
     def run(name, fn):
         p = _stage_path(root, name) if root else None
         if p is not None and p.exists() and not force:
-            blob = torch.load(p, map_location="cpu", weights_only=False)
+            blob = _load_checkpoint(p, identity)
             model.load_state_dict(blob["model_state"]); t.history[name] = blob.get("history", [])
+            _restore_rng(blob.get("rng", {}), vm=vm)
             log(f"[{variant.name}|seed {seed}] {name}: resumed from {p.name}")
             return
         t0 = time.time()
         t.history[name] = fn()
         log(f"[{variant.name}|seed {seed}] {name}: done in {time.time() - t0:.1f}s")
         if p is not None:
-            torch.save({"model_state": model.state_dict(), "history": t.history[name]}, p)
+            _atomic_torch_save({"model_state": model.state_dict(), "history": t.history[name],
+                                "identity": identity, "rng": _rng_state(vm=vm)}, p)
+
+    def progress(name):
+        if not root:
+            return None
+        p = root / f"{name}.progress.pt"
+        if force and p.exists():
+            p.unlink()
+        return p
 
     pre_cfg = cfg["training"].get("stage1_industrial_pretrain", {})
     if variant.use_pretrained and pre_cfg.get("enabled", False):
-        progress_path = (root / "stage1_industrial_pretrain.progress.pt") if root else None
+        progress_path = progress("stage1_industrial_pretrain")
         run("stage1_industrial_pretrain",
             lambda: stage1_industrial_pretrain(
                 model, bundle, cfg, rows_pretrain, seed, progress_path=progress_path, log=log
@@ -635,8 +738,10 @@ def train_variant(cfg: Dict, bundle: Bundle, meta: Dict, variant: Variant, seed:
         }
 
     if variant.use_simclr and len(rows_t):
-        run("stage2_simclr", lambda: stage2_simclr(model, bundle, vm, cfg, rows_t, seed, log=log))
-    run("stage3_joint", lambda: stage3_joint(model, bundle, vm, cfg, variant, rows_s, rows_t, rows_val, seed, log=log))
+        run("stage2_simclr", lambda: stage2_simclr(model, bundle, vm, cfg, rows_t, seed, log=log,
+                                                   progress_path=progress("stage2_simclr")))
+    run("stage3_joint", lambda: stage3_joint(model, bundle, vm, cfg, variant, rows_s, rows_t, rows_val, seed, log=log,
+                                             progress_path=progress("stage3_joint")))
     if variant.use_weibull:
         run("stage4_weibull", lambda: stage4_weibull(model, bundle, cfg, rows_s, rows_val, seed))
     if variant.use_xgb:
