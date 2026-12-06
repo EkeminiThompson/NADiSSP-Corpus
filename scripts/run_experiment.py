@@ -146,6 +146,7 @@ def main() -> None:
     ap.add_argument("--aggregate-only", action="store_true")
     ap.add_argument("--allow-dirty", action="store_true", help="permit uncommitted source (smoke runs only)")
     a = ap.parse_args()
+    shard, n_shards = a.shard
     if not a.output_dir:
         ap.error("--output-dir is required")
     if len(set(a.seeds)) != len(a.seeds):
