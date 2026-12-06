@@ -109,17 +109,25 @@ def required_checkpoint(ckpt_root, seed: int, cfg: Dict, meta: Dict,
     if stage is None:
         stage = "stage4_weibull.pt" if VARIANTS[variant].use_weibull else "stage3_joint.pt"
     if PROTOCOL_VERSION is not None:
-        payload = json.dumps(
-            {"protocol_version": PROTOCOL_VERSION, "config": cfg, "corpus_meta": meta},
-            sort_keys=True, separators=(",", ":"), default=str,
-        )
-        config_id = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
-        candidate = base / config_id
+        # run_experiment.py hashes the path-free configuration; older scripts hashed the full one. Accept either.
+        from ..experiment.provenance import portable_config
+
+        def config_id_of(config) -> str:
+            payload = json.dumps(
+                {"protocol_version": PROTOCOL_VERSION, "config": config, "corpus_meta": meta},
+                sort_keys=True, separators=(",", ":"), default=str,
+            )
+            return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+        candidates = [base / config_id_of(portable_config(cfg)), base / config_id_of(cfg)]
+        existing = [c for c in candidates if c.is_dir()]
         has_fingerprinted_runs = base.is_dir() and any(
             child.is_dir() and len(child.name) == 16 for child in base.iterdir()
         )
-        if candidate.is_dir() or has_fingerprinted_runs or not base.exists():
-            base = candidate
+        if existing:
+            base = existing[0]
+        elif has_fingerprinted_runs or not base.exists():
+            base = candidates[0]
     return base / stage
 
 

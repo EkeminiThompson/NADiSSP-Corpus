@@ -79,6 +79,8 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
     buffer_path = Path(os.environ.get("NADIP_FEEDBACK_BUFFER", "feedback_buffer.jsonl"))
     critical_rul = float(os.environ.get("NADIP_CRITICAL_RUL", 30))
     early_rul = float(os.environ.get("NADIP_EARLY_RUL", 70))
+    max_missing = float(os.environ.get("NADIP_MAX_MISSING", 0.8))      # at or above: no alert is issued
+    degraded_missing = float(os.environ.get("NADIP_DEGRADED_MISSING", 0.3))
 
     meta = json.load(open(meta_path))
     if any(is_centred(v) for v in meta["normalizers"].values()):
@@ -138,6 +140,11 @@ def create_app(model_path: Optional[str] = None, meta_path: Optional[str] = None
             pred = {"rul_cycles": rul_value, "rul_available": rul_available,
                     "fault_probability": float(p[0]), "alert": tier(rul_value, float(p[0])),
                     "source": "cloud", "missing_fraction": float(((~np.isfinite(raw)) | (np.abs(raw) > np.finfo(np.float32).max)).mean())}
+            quality = ("insufficient" if pred["missing_fraction"] >= max_missing
+                       else "degraded" if pred["missing_fraction"] >= degraded_missing else "ok")
+            pred["data_quality"] = quality
+            if quality == "insufficient":                        # a mostly-empty window must never read as "healthy"
+                pred["alert"] = "unknown"
         except HTTPException:
             raise
         except Exception as e:                                   # inference failure -> edge-cache fallback

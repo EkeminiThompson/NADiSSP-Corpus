@@ -171,3 +171,20 @@ def test_output_path_uses_default_results_directory_when_not_supplied(tmp_path):
 
     path = resolve_output_path(None, tmp_path / "results", "cpu_deployment_benchmark.json")
     assert path == tmp_path / "results" / "cpu_deployment_benchmark.json"
+
+
+def test_inference_helpers_find_checkpoints_written_by_the_experiment_runner(cfg, bundle, meta, tmp_path):
+    """Regression: run_experiment.py hashes the path-free config; the deployment helpers hashed the full one
+    and reported 'checkpoint missing' for runner-produced checkpoints."""
+    from src.evaluation.cpu_benchmark import load_trained_for_inference, required_checkpoint
+    from src.experiment.provenance import portable_config
+    from src.training.runner import train_variant
+    from src.training.variants import VARIANTS
+
+    train_variant(portable_config(cfg), bundle, meta, VARIANTS["source_only_transformer"], 0, ckpt_root=tmp_path,
+                  log=lambda *a: None)
+    full_cfg = {**cfg, "paths": {**cfg["paths"], "checkpoint_dir": str(tmp_path)}}
+    stage = required_checkpoint(tmp_path, 0, full_cfg, meta, "source_only_transformer")
+    assert stage.is_file()
+    trained = load_trained_for_inference(full_cfg, bundle, meta, 0, "source_only_transformer")
+    assert trained.predict(bundle.X[:4], bundle.dataset[:4])["fail_prob"].shape == (4,)
