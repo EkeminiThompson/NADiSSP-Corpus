@@ -18,7 +18,7 @@ This matrix separates verified software/corpus work, reduced-scale research evid
 
 | Item | Status | Evidence / gap |
 |---|---|---|
-| NADIP implementation and resumable runner | Implemented | Source code, configuration and regression tests |
+| NADiP implementation and resumable runner | Implemented | Source code, configuration and regression tests |
 | CPU/CUDA device-handling correction | Complete | PR #34 merged as `aa10be7f79914ac9f2e9fc793f38b22428a0e140` |
 | Automated tests | Passed | 187 passed on the corrected PR head |
 | Reduced-scale component ablations | Complete, exploratory only | Legacy 140-run reduced ablation; not a substitute for full schedule |
@@ -56,7 +56,7 @@ This matrix separates verified software/corpus work, reduced-scale research evid
 - [x] CPU/CUDA device fix merged.
 - [x] 187 automated tests passed on the corrected PR head.
 - [x] Reduced GPU smoke test passed.
-- [x] One full-configuration NADIP feasibility run completed on a T4 without OOM.
+- [x] One full-configuration NADiP feasibility run completed on a T4 without OOM.
 - [ ] Corrected v7 primary 140-run matrix completed and audited.
 - [ ] Corrected v7c sensitivity 140-run matrix completed and audited.
 - [ ] Full-scale matched-seed, Holm-adjusted and test-group bootstrap analyses generated.
