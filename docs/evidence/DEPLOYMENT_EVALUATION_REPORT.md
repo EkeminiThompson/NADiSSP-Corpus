@@ -1,0 +1,48 @@
+# Deployment evaluation report
+
+## Evidence status
+
+Deployment implementation exists, and prior host-only measurements are recorded. This is not a completed edge deployment or operational validation.
+
+| Component | Evidence status |
+|---|---|
+| FastAPI inference service | Implemented; input validation, missing-data quality status and cached-prediction fallback are covered by tests |
+| Neural ONNX export/parity | Earlier host-side neural-only measurements are documented; do not infer XGBoost ensemble parity |
+| INT8 quantisation | New evaluator contains a measured comparison path; no corrected-v7 completed output artifact verified |
+| XGBoost ONNX / end-to-end ensemble | Evaluation code exists; no verified corrected-model result artifact; serving API note states API serves neural ONNX only |
+| Host CPU latency | Prior Mac measurement: mean 11.735 ms, p50 11.678 ms, p95 12.779 ms, 85.22 sequences/s, peak RSS 433.29 MB; local JSON artifact not committed |
+| Packet-loss/outage/EWC simulation | Earlier three-seed user-side simulation described in the objective-4 report; raw JSON is local and requires archival |
+| Edge hardware | Not measured |
+| Production facility | Not executed |
+
+## Interpretation of the Mac benchmark
+
+The 11.735 ms mean latency is a single-host, batch-one inference measurement under the documented reduced configuration, Python 3.11.15 / PyTorch 2.2.2 on macOS 10.15.8 x86_64. It is not a Jetson, Raspberry Pi, A100, or industrial edge-device result. It does not establish network latency, concurrency, thermal stability, power use or production availability. The JSON and exact run provenance remain to be archived for clean-checkout reproducibility.
+
+## Current evaluator
+
+`scripts/deployment_evaluation.py` was added to the current branch for neural ONNX, INT8, XGBoost ONNX, end-to-end parity and in-process API checks. Its own docstring specifies that it does not train and that host metrics are not edge-device metrics. It must be run with a matching corrected corpus and trained checkpoints before its outputs can be reported. Any failed parity/export/API check must remain a failure, not be silently converted to a pass.
+
+Example invocation after the corrected v7 checkpoints exist:
+
+```bash
+python scripts/deployment_evaluation.py \
+  --config configs/corpus_v7_missing_aware.yaml \
+  --seeds 42 43 \
+  --n-rows 1000 \
+  --output-dir experiments/<dated>_deployment_v7_v1 \
+  --set paths.processed_dir=data/processed_v7 \
+  --set paths.checkpoint_dir=<persistent-v7-checkpoints>
+```
+
+Confirm the script's CLI options against the checked-out version before execution.
+
+## Required closure
+
+1. Execute against the final corrected model/checkpoints and archive the JSON plus SHA256SUMS.
+2. Resolve any API/evaluator failures and document the exact serving graph (neural-only vs full ensemble).
+3. Measure the target edge device itself, including cold/warm latency, p50/p95/p99, throughput, memory, CPU, power and thermal behaviour.
+4. Run sustained-load, concurrent-request, network interruption, cache expiry and fault-injection tests.
+5. Add production security controls: authentication/authorisation, TLS termination, rate limiting, request limits, audit logging and monitoring.
+6. Complete operator workflow, maintenance escalation and human oversight design.
+7. Do not call simulated packet loss, cached predictions or in-process TestClient latency “field deployment”.
