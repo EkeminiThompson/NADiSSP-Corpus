@@ -138,3 +138,22 @@ ESPset is loaded as frequency-domain spectra and is handled by a separate fault-
 3. Explicitly label every table that uses the simulated target as “benchmark-derived simulated stressor domain”.
 4. Archive the full `input_space_report` and `domain_report` JSON from the three-seed evaluation so thesis tables can be regenerated without re-running.
 5. Do not claim significant domain-discrepancy reduction until a larger seed budget or a tighter interval is obtained.
+
+
+---
+
+## 8. Current Objective A implementation update — 7 December 2026
+
+The current reproducible analysis protocol is maintained in [`docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md`](../OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md). The implementation now:
+
+- Computes paired RBF-MMD over all matched equipment groups by default; the previous implicit 300-group cap has been removed.
+- Allows an explicit `--mmd-max-groups N` cap for a separately identified sensitivity run.
+- Uses 1,999 paired group-swap permutations by default, with plus-one p-value resolution of 0.0005.
+- Records available and sampled group counts in the machine-readable output.
+- Validates matched source/target matrix shapes and rejects invalid group-cap settings.
+
+The full-group behavior and explicit-cap behavior have regression tests. The repository CI run associated with this analysis update passed the whitespace, compile/smoke, full-test-suite, completion-audit and evidence-upload jobs.
+
+**Execution status:** the corrected v7 primary and v7c sensitivity analyses at 1,999 permutations have not yet been rerun against the restored processed corpora. No new MMD² values or permutation p-values are claimed in this update. The expected matched analysis groups are 873 for CMAPSS and 151 for 3W; the actual counts must be confirmed from each run's output. The v7c W3 representation is window-centred and remains a sensitivity representation; raw W3 MMD² values must not be treated as directly comparable with v7 values across different feature spaces.
+
+**Superseded execution-status note (7 December 2026):** the corrected v7 primary and v7c sensitivity analyses have now been executed using all matched groups and 1,999 paired permutations. Independent deterministic replay validation passed for all four dataset/representation summaries and their feature/missingness CSVs. The results, validation report, provenance manifest and checksums are archived in `results/objective_a_archive_20261207/`; archive commit `a9ff76d394ac03404db88fdb0d3a613efae891b7` is pushed to the Objective A feature branch. See [`docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md`](../OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md) and [`docs/OBJECTIVE_COMPLETION_MATRIX.md`](../OBJECTIVE_COMPLETION_MATRIX.md) for current evidence. This archive does not establish model-performance benefit or Nigerian field generalisability.

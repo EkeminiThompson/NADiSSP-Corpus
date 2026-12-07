@@ -1,0 +1,62 @@
+{
+  "analysis_parameters": {
+    "classifier_group_splits": 5,
+    "datasets": [
+      "cmapss",
+      "w3"
+    ],
+    "matched_groups": {
+      "cmapss": 873,
+      "w3": 151
+    },
+    "mmd_max_groups": 0,
+    "permutations": 1999,
+    "seed": 42
+  },
+  "analysis_script_sha256": "79b6f29caf3c2c835010f2457d16726034b01f7ee9b2855286cdaf9163fe4f41",
+  "archive_created_utc": "2026-12-07T08:41:33.454169+00:00",
+  "branch": "feat/objective-a-domain-shift-analysis",
+  "corpus_arrays": "Full corpus.npz arrays intentionally excluded; corpus metadata and fingerprints are included.",
+  "corpus_fingerprints": {
+    "v7": "d32870e90d7197237c028f373ad06aa2bcff8500aeabbd65d48970a47f6b474f",
+    "v7c": "1385a0607203dfb53115e94f79b71b43339b09c009c2ff9441869ab6fccd2bdb"
+  },
+  "repository": "EkeminiThompson/NADiSSP-Corpus",
+  "source_commit_before_archive": "527d9fba6c1afe40161bb05bab1a2af11228b13e",
+  "validated_metrics": {
+    "v7_cmapss": {
+      "auc_mean": 1.0,
+      "auc_sd": 0.0,
+      "mmd2": 0.2494066276063081,
+      "pvalue": 0.0005
+    },
+    "v7_w3": {
+      "auc_mean": 0.9965373961218837,
+      "auc_sd": 0.0047476832412749,
+      "mmd2": 0.011930375270203904,
+      "pvalue": 0.0005
+    },
+    "v7c_cmapss": {
+      "auc_mean": 1.0,
+      "auc_sd": 0.0,
+      "mmd2": 0.2494066276063081,
+      "pvalue": 0.0005
+    },
+    "v7c_w3": {
+      "auc_mean": 0.9942520775623269,
+      "auc_sd": 0.01209336401805022,
+      "mmd2": 0.7633234891711993,
+      "pvalue": 0.0005
+    }
+  },
+  "validation": {
+    "cmapss_v7_v7c_consistency": true,
+    "feature_shift_csv_reproduced": true,
+    "json_metrics_reproduced_exactly": true,
+    "pvalue_note": "0.0005 is the plus-one resolution floor for 1,999 permutations, not p=0.",
+    "raw_3w_mmd2_cross_representation_comparison": "not performed; feature representations differ",
+    "raw_missingness_csv_reproduced": true,
+    "status": "passed"
+  },
+  "validation_checkout_commit": "f822a16fa1fb377ca757a72079132b85eeb2350e"
+}

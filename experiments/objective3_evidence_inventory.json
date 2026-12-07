@@ -1,0 +1,3188 @@
+{
+  "purpose": "Objective 3 evidence inventory; extraction only, no new experiments",
+  "files": {
+    "experiments/20261205_reduced_cpu_ablation_v1/aggregate.json": {
+      "top_level_keys": [
+        "contrasts",
+        "corpus_fingerprint",
+        "experiment_fingerprint",
+        "generated_utc",
+        "interval",
+        "protocol_version",
+        "seeds_requested",
+        "sign_convention",
+        "variants"
+      ],
+      "numeric_evidence": []
+    },
+    "experiments/20261205_reduced_cpu_ablation_v1/manifest.json": {
+      "top_level_keys": [
+        "config",
+        "config_file",
+        "corpus_fingerprint",
+        "corpus_meta",
+        "created_utc",
+        "environment",
+        "experiment_fingerprint",
+        "git",
+        "overrides",
+        "protocol_version",
+        "seeds",
+        "split_rows",
+        "test_rows_sha256",
+        "variants"
+      ],
+      "numeric_evidence": [
+        {
+          "path": "$.config.augmentation.wave.sample_rate_hz",
+          "value": 1.0
+        },
+        {
+          "path": "$.config.deployment.latency_repeats",
+          "value": 200
+        },
+        {
+          "path": "$.config.deployment.zero_fill_above_loss",
+          "value": 0.3
+        },
+        {
+          "path": "$.config.economics.downtime_cost_mean_usd",
+          "value": 8400000.0
+        },
+        {
+          "path": "$.config.economics.downtime_cost_sd_usd",
+          "value": 1600000.0
+        },
+        {
+          "path": "$.config.espset.experiment.bootstrap",
+          "value": 1000
+        },
+        {
+          "path": "$.config.espset.experiment.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.config.evaluation.max_samples",
+          "value": 500
+        },
+        {
+          "path": "$.config.evaluation.mmd_sigma",
+          "value": 1.0
+        },
+        {
+          "path": "$.config.evaluation.targets.auprc",
+          "value": 0.85
+        },
+        {
+          "path": "$.config.evaluation.targets.mmd",
+          "value": 0.28
+        },
+        {
+          "path": "$.config.evaluation.targets.rul_rmse",
+          "value": 13.5
+        },
+        {
+          "path": "$.config.model.n_dataset_domains",
+          "value": 4
+        },
+        {
+          "path": "$.config.seed",
+          "value": 42
+        },
+        {
+          "path": "$.config.training.stage1_industrial_pretrain.time_warp_gamma",
+          "value": 0.5
+        },
+        {
+          "path": "$.config.training.stage2_simclr.time_warp_gamma",
+          "value": 0.5
+        },
+        {
+          "path": "$.corpus_meta.seed",
+          "value": 42
+        }
+      ]
+    },
+    "experiments/20261205_reduced_cpu_ablation_v1/seed_completion.json": {
+      "top_level_keys": [
+        "full_nadip",
+        "grl_only",
+        "grl_weibull",
+        "no_3w_espset",
+        "no_grl",
+        "no_pretrain",
+        "no_simclr",
+        "no_weibull",
+        "no_xgb",
+        "simclr_only",
+        "source_only_lstm",
+        "source_only_transformer",
+        "source_only_xgboost",
+        "source_pretrained_transformer"
+      ],
+      "numeric_evidence": []
+    },
+    "experiments/20261205_ai4i_static_v1/aggregate.json": {
+      "top_level_keys": [
+        "data_source",
+        "environment",
+        "experiment",
+        "failure_prevalence",
+        "git",
+        "metrics",
+        "missing_values_in_predictors",
+        "n_rows",
+        "seeds",
+        "variation"
+      ],
+      "numeric_evidence": [
+        {
+          "path": "$.failure_prevalence",
+          "value": 0.0339
+        }
+      ]
+    },
+    "experiments/20261205_full_scale_cost_estimate/cost_estimate_cpu.json": {
+      "top_level_keys": [
+        "batch_size",
+        "device",
+        "environment",
+        "git",
+        "hours_full_variant_set_one_seed",
+        "hours_full_variant_set_ten_seeds",
+        "hours_headline_pair_ten_seeds",
+        "hours_per_run",
+        "kind",
+        "parameters",
+        "sample_passes_per_run",
+        "seconds_per_training_sample_pass",
+        "torch_threads"
+      ],
+      "numeric_evidence": [
+        {
+          "path": "$.hours_full_variant_set_one_seed",
+          "value": 114.0964267110383
+        },
+        {
+          "path": "$.hours_full_variant_set_ten_seeds",
+          "value": 1140.964267110383
+        },
+        {
+          "path": "$.hours_headline_pair_ten_seeds",
+          "value": 150.08238210377317
+        },
+        {
+          "path": "$.seconds_per_training_sample_pass",
+          "value": 0.017050241430600483
+        }
+      ]
+    },
+    "experiments/20261206_checkpoint_reproducibility_v1/checkpoint_reproducibility.json": {
+      "top_level_keys": [
+        "corpus_fingerprint",
+        "counts",
+        "experiment_dir",
+        "experiment_fingerprint",
+        "rows",
+        "seconds",
+        "tolerance"
+      ],
+      "numeric_evidence": [
+        {
+          "path": "$.counts.reproduced",
+          "value": 140
+        },
+        {
+          "path": "$.rows[0].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[0].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[0].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[0].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[0].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[1].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[1].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[1].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[1].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[1].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[2].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[2].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[2].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[2].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[2].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[3].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[3].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[3].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[3].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[3].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[4].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[4].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[4].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[4].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[4].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[5].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[5].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[5].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[5].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[5].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[6].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[6].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[6].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[6].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[6].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[7].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[7].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[7].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[7].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[7].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[8].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[8].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[8].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[8].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[8].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[9].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[9].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[9].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[9].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[9].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[10].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[10].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[10].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[10].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[10].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[11].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[11].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[11].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[11].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[11].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[12].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[12].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[12].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[12].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[12].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[13].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[13].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[13].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[13].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[13].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[14].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[14].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[14].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[14].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[14].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[15].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[15].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[15].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[15].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[15].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[16].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[16].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[16].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[16].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[16].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[17].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[17].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[17].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[17].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[17].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[18].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[18].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[18].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[18].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[18].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[19].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[19].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[19].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[19].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[19].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[20].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[20].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[20].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[20].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[20].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[21].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[21].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[21].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[21].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[21].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[22].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[22].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[22].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[22].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[22].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[23].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[23].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[23].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[23].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[23].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[24].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[24].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[24].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[24].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[24].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[25].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[25].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[25].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[25].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[25].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[26].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[26].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[26].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[26].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[26].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[27].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[27].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[27].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[27].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[27].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[28].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[28].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[28].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[28].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[28].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[29].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[29].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[29].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[29].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[29].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[30].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[30].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[30].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[30].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[30].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[31].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[31].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[31].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[31].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[31].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[32].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[32].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[32].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[32].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[32].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[33].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[33].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[33].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[33].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[33].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[34].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[34].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[34].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[34].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[34].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[35].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[35].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[35].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[35].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[35].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[36].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[36].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[36].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[36].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[36].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[37].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[37].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[37].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[37].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[37].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[38].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[38].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[38].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[38].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[38].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[39].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[39].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[39].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[39].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[39].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[40].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[40].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[40].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[40].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[40].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[41].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[41].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[41].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[41].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[41].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[42].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[42].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[42].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[42].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[42].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[43].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[43].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[43].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[43].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[43].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[44].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[44].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[44].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[44].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[44].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[45].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[45].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[45].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[45].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[45].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[46].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[46].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[46].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[46].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[46].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[47].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[47].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[47].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[47].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[47].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[48].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[48].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[48].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[48].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[48].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[49].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[49].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[49].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[49].n_checkpoint_files",
+          "value": 5
+        },
+        {
+          "path": "$.rows[49].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[50].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[50].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[50].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[50].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[50].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[51].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[51].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[51].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[51].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[51].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[52].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[52].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[52].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[52].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[52].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[53].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[53].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[53].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[53].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[53].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[54].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[54].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[54].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[54].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[54].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[55].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[55].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[55].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[55].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[55].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[56].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[56].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[56].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[56].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[56].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[57].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[57].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[57].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[57].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[57].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[58].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[58].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[58].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[58].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[58].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[59].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[59].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[59].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[59].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[59].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[60].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[60].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[60].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[60].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[60].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[61].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[61].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[61].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[61].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[61].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[62].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[62].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[62].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[62].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[62].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[63].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[63].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[63].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[63].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[63].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[64].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[64].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[64].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[64].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[64].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[65].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[65].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[65].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[65].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[65].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[66].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[66].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[66].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[66].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[66].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[67].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[67].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[67].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[67].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[67].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[68].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[68].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[68].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[68].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[68].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[69].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[69].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[69].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[69].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[69].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[70].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[70].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[70].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[70].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[70].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[71].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[71].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[71].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[71].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[71].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[72].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[72].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[72].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[72].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[72].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[73].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[73].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[73].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[73].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[73].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[74].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[74].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[74].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[74].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[74].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[75].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[75].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[75].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[75].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[75].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[76].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[76].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[76].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[76].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[76].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[77].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[77].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[77].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[77].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[77].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[78].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[78].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[78].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[78].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[78].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[79].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[79].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[79].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[79].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[79].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[80].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[80].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[80].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[80].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[80].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[81].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[81].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[81].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[81].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[81].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[82].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[82].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[82].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[82].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[82].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[83].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[83].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[83].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[83].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[83].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[84].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[84].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[84].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[84].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[84].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[85].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[85].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[85].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[85].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[85].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[86].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[86].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[86].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[86].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[86].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[87].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[87].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[87].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[87].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[87].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[88].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[88].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[88].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[88].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[88].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[89].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[89].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[89].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[89].n_checkpoint_files",
+          "value": 4
+        },
+        {
+          "path": "$.rows[89].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[90].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[90].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[90].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[90].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[90].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[91].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[91].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[91].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[91].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[91].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[92].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[92].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[92].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[92].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[92].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[93].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[93].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[93].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[93].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[93].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[94].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[94].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[94].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[94].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[94].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[95].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[95].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[95].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[95].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[95].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[96].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[96].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[96].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[96].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[96].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[97].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[97].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[97].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[97].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[97].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[98].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[98].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[98].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[98].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[98].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[99].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[99].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[99].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[99].n_checkpoint_files",
+          "value": 3
+        },
+        {
+          "path": "$.rows[99].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[100].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[100].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[100].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[100].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[100].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[101].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[101].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[101].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[101].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[101].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[102].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[102].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[102].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[102].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[102].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[103].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[103].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[103].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[103].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[103].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[104].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[104].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[104].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[104].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[104].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[105].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[105].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[105].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[105].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[105].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[106].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[106].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[106].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[106].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[106].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[107].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[107].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[107].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[107].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[107].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[108].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[108].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[108].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[108].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[108].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[109].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[109].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[109].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[109].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[109].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[110].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[110].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[110].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[110].n_checkpoint_files",
+          "value": 1
+        },
+        {
+          "path": "$.rows[110].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[111].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[111].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[111].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[111].n_checkpoint_files",
+          "value": 1
+        },
+        {
+          "path": "$.rows[111].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[112].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[112].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[112].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[112].n_checkpoint_files",
+          "value": 1
+        },
+        {
+          "path": "$.rows[112].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[113].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[113].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[113].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[113].n_checkpoint_files",
+          "value": 1
+        },
+        {
+          "path": "$.rows[113].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[114].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[114].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[114].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[114].n_checkpoint_files",
+          "value": 1
+        },
+        {
+          "path": "$.rows[114].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[115].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[115].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[115].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[115].n_checkpoint_files",
+          "value": 1
+        },
+        {
+          "path": "$.rows[115].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[116].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[116].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[116].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[116].n_checkpoint_files",
+          "value": 1
+        },
+        {
+          "path": "$.rows[116].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[117].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[117].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[117].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[117].n_checkpoint_files",
+          "value": 1
+        },
+        {
+          "path": "$.rows[117].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[118].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[118].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[118].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[118].n_checkpoint_files",
+          "value": 1
+        },
+        {
+          "path": "$.rows[118].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[119].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[119].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[119].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[119].n_checkpoint_files",
+          "value": 1
+        },
+        {
+          "path": "$.rows[119].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[120].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[120].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[120].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[120].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[120].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[121].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[121].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[121].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[121].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[121].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[122].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[122].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[122].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[122].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[122].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[123].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[123].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[123].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[123].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[123].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[124].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[124].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[124].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[124].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[124].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[125].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[125].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[125].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[125].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[125].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[126].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[126].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[126].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[126].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[126].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[127].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[127].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[127].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[127].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[127].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[128].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[128].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[128].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[128].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[128].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[129].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[129].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[129].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[129].n_checkpoint_files",
+          "value": 0
+        },
+        {
+          "path": "$.rows[129].seed",
+          "value": 51
+        },
+        {
+          "path": "$.rows[130].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[130].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[130].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[130].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[130].seed",
+          "value": 42
+        },
+        {
+          "path": "$.rows[131].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[131].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[131].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[131].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[131].seed",
+          "value": 43
+        },
+        {
+          "path": "$.rows[132].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[132].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[132].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[132].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[132].seed",
+          "value": 44
+        },
+        {
+          "path": "$.rows[133].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[133].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[133].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[133].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[133].seed",
+          "value": 45
+        },
+        {
+          "path": "$.rows[134].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[134].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[134].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[134].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[134].seed",
+          "value": 46
+        },
+        {
+          "path": "$.rows[135].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[135].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[135].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[135].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[135].seed",
+          "value": 47
+        },
+        {
+          "path": "$.rows[136].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[136].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[136].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[136].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[136].seed",
+          "value": 48
+        },
+        {
+          "path": "$.rows[137].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[137].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[137].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[137].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[137].seed",
+          "value": 49
+        },
+        {
+          "path": "$.rows[138].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[138].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[138].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[138].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[138].seed",
+          "value": 50
+        },
+        {
+          "path": "$.rows[139].diffs.auprc",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[139].diffs.f1",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[139].diffs.rul_rmse",
+          "value": 0.0
+        },
+        {
+          "path": "$.rows[139].n_checkpoint_files",
+          "value": 2
+        },
+        {
+          "path": "$.rows[139].seed",
+          "value": 51
+        }
+      ]
+    },
+    "experiments/20261206_legacy_training_dynamics_v1/training_dynamics.json": {
+      "top_level_keys": [
+        "experiment_dir",
+        "variants"
+      ],
+      "numeric_evidence": [
+        {
+          "path": "$.variants.full_nadip.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.grl_only.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.grl_weibull.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.no_3w_espset.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.no_grl.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.no_pretrain.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.no_simclr.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.no_weibull.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.no_xgb.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.simclr_only.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.source_only_lstm.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.source_only_transformer.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.source_only_xgboost.n_seeds",
+          "value": 10
+        },
+        {
+          "path": "$.variants.source_pretrained_transformer.n_seeds",
+          "value": 10
+        }
+      ]
+    },
+    "experiments/20261205_window_variability_v1/window_variability.json": {
+      "top_level_keys": [
+        "corpus_fingerprint",
+        "git",
+        "rows",
+        "unit"
+      ],
+      "numeric_evidence": []
+    },
+    "experiments/20261205_reduced_group_bootstrap_v1/group_bootstrap.json": {
+      "top_level_keys": [
+        "contrasts",
+        "corpus_fingerprint",
+        "experiment_fingerprint",
+        "git",
+        "n_groups",
+        "n_rows",
+        "replicates",
+        "resampling",
+        "rng_seed",
+        "scope",
+        "seeds",
+        "sign_convention"
+      ],
+      "numeric_evidence": [
+        {
+          "path": "$.rng_seed",
+          "value": 20261205
+        }
+      ]
+    },
+    "experiments/20261205_objective1_diagnostics_v1/input_space_aggregate.json": {
+      "top_level_keys": [
+        "composite",
+        "note",
+        "per_channel",
+        "per_dataset",
+        "per_stressor"
+      ],
+      "numeric_evidence": []
+    },
+    "experiments/20261205_objective1_diagnostics_v1/representation_aggregate.json": {
+      "top_level_keys": [
+        "full_vs_source_only",
+        "grl_isolated",
+        "simclr_isolated"
+      ],
+      "numeric_evidence": []
+    },
+    "experiments/20261205_objective1_diagnostics_v1/corpus_summaries.json": {
+      "top_level_keys": [
+        "label_prevalence",
+        "missingness",
+        "not_in_temporal_corpus",
+        "stressor_cooccurrence_all_splits"
+      ],
+      "numeric_evidence": [
+        {
+          "path": "$.label_prevalence[0].failure_prevalence",
+          "value": 0.1229211837053299
+        },
+        {
+          "path": "$.label_prevalence[1].failure_prevalence",
+          "value": 0.1166464164853096
+        },
+        {
+          "path": "$.label_prevalence[2].failure_prevalence",
+          "value": 0.12948328256607056
+        },
+        {
+          "path": "$.label_prevalence[3].failure_prevalence",
+          "value": 0.1220904067158699
+        },
+        {
+          "path": "$.label_prevalence[4].failure_prevalence",
+          "value": 0.10927152633666992
+        },
+        {
+          "path": "$.label_prevalence[5].failure_prevalence",
+          "value": 0.12825553119182587
+        },
+        {
+          "path": "$.label_prevalence[6].failure_prevalence",
+          "value": 0.18452803790569305
+        },
+        {
+          "path": "$.label_prevalence[7].failure_prevalence",
+          "value": 0.16243654489517212
+        },
+        {
+          "path": "$.label_prevalence[8].failure_prevalence",
+          "value": 0.18527919054031372
+        },
+        {
+          "path": "$.label_prevalence[9].failure_prevalence",
+          "value": 0.1850784569978714
+        },
+        {
+          "path": "$.label_prevalence[10].failure_prevalence",
+          "value": 0.15673288702964783
+        },
+        {
+          "path": "$.label_prevalence[11].failure_prevalence",
+          "value": 0.20388349890708923
+        }
+      ]
+    },
+    "results/objective2_readiness/latest.json": {
+      "top_level_keys": [
+        "generated_utc",
+        "repository_root",
+        "python",
+        "platform",
+        "implementation_audit",
+        "dependencies",
+        "test_suite",
+        "experiment_policy"
+      ],
+      "numeric_evidence": [
+        {
+          "path": "$.implementation_audit.declared_variant_count_detected",
+          "value": 14
+        }
+      ]
+    }
+  },
+  "missing_files": []
+}
