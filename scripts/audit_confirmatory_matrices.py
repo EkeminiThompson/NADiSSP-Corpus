@@ -61,7 +61,7 @@ def audit_predictions(path: Path) -> dict[str, Any]:
     try:
         with gzip.open(path, "rt", encoding="utf-8") as handle:
             payload = json.load(handle)
-    except (OSError, EOFError, json.JSONDecodeError) as exc:
+    except (OSError, EOFError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         return {"ok": False, "reason": f"unreadable: {exc}"}
     rows = payload.get("rows")
     fail_prob = payload.get("fail_prob")
@@ -85,7 +85,12 @@ def audit_checkpoints(entries: Any, checkpoint_root: Path | None) -> dict[str, A
         if not isinstance(item, dict) or not item.get("file") or not item.get("sha256"):
             errors.append("malformed checkpoint entry")
             continue
-        path = checkpoint_root / str(item["file"])
+        root = checkpoint_root.resolve()
+        relative = Path(str(item["file"]))
+        path = (root / relative).resolve()
+        if relative.is_absolute() or (path != root and root not in path.parents):
+            errors.append(f"unsafe checkpoint path: {item['file']}")
+            continue
         if not path.is_file():
             errors.append(f"missing: {item['file']}")
             continue
@@ -139,7 +144,11 @@ def audit_matrix(name: str, output_root: Path, checkpoint_root: Path | None) -> 
                 all_ok = False
                 continue
             result["records"] += 1
-            if record.get("variant") != variant or int(record.get("seed", -1)) != seed:
+            try:
+                recorded_seed = int(record.get("seed", -1))
+            except (TypeError, ValueError):
+                recorded_seed = -1
+            if record.get("variant") != variant or recorded_seed != seed:
                 result["record_issues"].append(f"{variant}/seed{seed}: record identity mismatch")
                 all_ok = False
             if record.get("corpus_fingerprint") != expected_fp:
