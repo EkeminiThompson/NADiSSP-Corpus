@@ -1,6 +1,10 @@
+import sys
+from pathlib import Path
+
 import numpy as np
 
-from scripts.analyse_domain_shift import bh_adjust, grouped_auc, paired_mmd, psi, window_features
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from analyse_domain_shift import bh_adjust, grouped_auc, paired_mmd, psi, window_features
 
 
 def test_psi_is_zero_for_identical_distributions():
