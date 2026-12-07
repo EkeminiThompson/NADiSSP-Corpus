@@ -120,6 +120,20 @@ python scripts/objective2_readiness.py
 
 Use `--skip-tests` for a source/configuration-only pass. Reports are written to `results/objective2_readiness/`. The script does not train models, alter architecture, or launch either 140-run matrix. See [Objective 2 automation notes](docs/OBJECTIVE2_AUTOMATION.md) for scope and the explicit asset-adaptation design-review item.
 
+### Confirmatory v7/v7c matrix audit
+
+After launching or resuming the two full-scale schedules, verify their per-seed records, saved predictions and checkpoint hashes without launching or modifying training:
+
+```bash
+python scripts/audit_confirmatory_matrices.py \
+  --v7-dir /persistent/nadip_v7_confirmatory_20261206 \
+  --v7c-dir /persistent/nadip_v7c_sensitivity_20261206 \
+  --v7-checkpoints /persistent/nadip_v7_confirmatory_checkpoints_20261206 \
+  --v7c-checkpoints /persistent/nadip_v7c_sensitivity_checkpoints_20261206
+```
+
+See [confirmatory matrix audit](docs/objective2/CONFIRMATORY_MATRIX_AUDIT.md). The asset-adaptation design interpretation and required supervisor-proposal cross-check are documented in [the Objective 2 design review](docs/objective2/ASSET_ADAPTATION_DESIGN_REVIEW.md).
+
 ### Full dissertation-scale protocol
 
 Use a CUDA-enabled GPU and persistent storage. The corrected v7 primary and v7c sensitivity matrices are separate 140-run programmes. A matrix is complete only when all 140 expected variant/seed records have reviewed terminal statuses, checkpoint integrity and reload checks are verified, and matched-seed plus group-bootstrap analyses have been generated.
