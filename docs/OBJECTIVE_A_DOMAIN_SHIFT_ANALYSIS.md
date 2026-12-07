@@ -7,7 +7,7 @@ python scripts/analyse_domain_shift.py \
   --processed-dir data/processed_v7 \
   --output-dir results/objective_a_domain_shift_v7 \
   --datasets cmapss w3 \
-  --permutations 199 \
+  --permutations 1999 \
   --seed 42
 ```
 
@@ -18,7 +18,7 @@ python scripts/analyse_domain_shift.py \
   --processed-dir data/processed_v7c \
   --output-dir results/objective_a_domain_shift_v7c \
   --datasets cmapss w3 \
-  --permutations 199 \
+  --permutations 1999 \
   --seed 42
 ```
 
@@ -41,7 +41,13 @@ The multivariate representation contains per-channel window mean, standard devia
 6. These analyses quantify benchmark and simulated-domain differences; they do not establish Nigerian field generalisability.
 7. Run v7 and v7c separately. Do not pool their outputs.
 
-## MMD sampling and permutation settings\n\nThe MMD statistic uses all matched equipment groups by default; it does not silently subsample at 300 groups. The result records the number of available and sampled groups. For an explicitly capped sensitivity run, pass `--mmd-max-groups 300` and report that cap. The paired label-swap test assumes source and target group summaries are valid matched pairs and exchangeable under the null.\n\nThe plus-one permutation p-value has minimum resolution `1/(B+1)`, where `B` is the number of permutations. With 1,999 permutations, the minimum reportable value is 0.0005.\n\n## Validation
+## MMD sampling and permutation settings
+
+The MMD statistic uses all matched equipment groups by default; it does not silently subsample at 300 groups. The result records the number of available and sampled groups. For an explicitly capped sensitivity run, pass `--mmd-max-groups 300` and report that cap. The paired label-swap test assumes source and target group summaries are valid matched pairs and exchangeable under the null.
+
+The plus-one permutation p-value has minimum resolution `1/(B+1)`, where `B` is the number of permutations. With 1,999 permutations, the minimum reportable value is 0.0005.
+
+## Validation
 
 Run the focused helper tests with:
 
