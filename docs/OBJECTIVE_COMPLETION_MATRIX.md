@@ -44,9 +44,9 @@ All analyses used 1,999 paired permutations and all matched groups. p=0.0005 is 
 
 ## Objective 3: independently audit held-out evidence and thesis claims
 
-<badge>Objective 3 audit COMPLETE — 7 December 2026</badge>
+<badge>Objective 3 audit and evidence-package archival COMPLETE — 7 December 2026</badge>
 
-The agreed audit task—independently reviewing held-out experimental evidence and deciding which thesis performance claims are defensible—is complete. The completed audit and evidence package are documented in [Objective 3 evidence audit](OBJECTIVE3_EVIDENCE_AUDIT.md) and archived under `experiments/objective3_evidence_extraction_v1/`.
+The agreed audit task—independently reviewing held-out experimental evidence and deciding which thesis performance claims are defensible—is complete. See the [canonical Objective 3 status record](objective3/OBJECTIVE3_STATUS_20261207.md). The completed audit and evidence package are documented in [Objective 3 evidence audit](OBJECTIVE3_EVIDENCE_AUDIT.md) and archived under `experiments/objective3_evidence_extraction_v1/`.
 
 | Audit item | Status | Evidence / qualification |
 |---|---|---|
@@ -59,6 +59,7 @@ The agreed audit task—independently reviewing held-out experimental evidence a
 | AI4I static benchmark | Audited with provenance caveat | Separate static classification; third-party mirror bytes not verified against UCI |
 | Input-space and representation diagnostics | Audited | Descriptive; fixed-seed subsampling means repeated values are not independent uncertainty estimates |
 | Thesis claim-defensibility decision | Complete | Reported reduced-scale findings may be stated with limitations; full-scale superiority and Nigerian field validity are not established |
+| Evidence extraction tables and package archival | Complete — PR #44 | `objective3_file_manifest.csv` and `objective3_metrics.csv` are committed with the summary JSON, extraction report and SHA-256 manifest; Colab suite: 204 passed, 36 warnings |
 | Corrected-v7 140-run confirmatory matrix | Pending | Not part of the completed audit; still required for full-scale confirmation |
 | Corrected-v7c 140-run sensitivity matrix | Pending | Separate confirmatory programme remains outstanding |
 | Nigerian operator-data validation | Pending | Requires governed operator telemetry and external validation |
@@ -92,6 +93,7 @@ The archived reduced-scale combined-model contrast favours the full NADiP treatm
 - [x] Corrected v7c Objective A sensitivity analysis completed.
 - [x] Objective A deterministic output validation and replay completed.
 - [x] Objective A generated outputs, replay folders, validation report and provenance archive committed to Git (`results/objective_a_archive_20261207/`).
+- [x] Objective 3 evidence extraction tables (`objective3_file_manifest.csv`, `objective3_metrics.csv`) merged to `main` in PR #44 (`0e9fb0b0ca6061d061c1a6615fbb2497c9012be1`); Colab test suite: 204 passed.
 - [x] Objective 4 checkpoint archive integrity and ten-seed metadata audit passed (91 manifest entries); this does not complete Objective 4 overall.
 - [ ] Corrected v7 primary 140-run matrix completed and audited.
 - [ ] Corrected v7c sensitivity 140-run matrix completed and audited.

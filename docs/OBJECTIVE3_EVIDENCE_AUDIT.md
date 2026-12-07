@@ -66,3 +66,13 @@ A separate three-seed held-out audit recorded observed improvements but wide, ov
 - Checksums: `experiments/objective3_evidence_extraction_v1/SHA256SUMS.txt`
 
 **Completion statement:** Objective 3's independent held-out evidence audit and thesis-claims defensibility assessment are complete and archived. This completion records the audit deliverable and its conclusions; it does not waive the outstanding full-scale confirmatory or external-validation requirements.
+
+
+## Evidence package archival update — 7 December 2026
+
+The two structured extraction tables are now committed on the repository `main` branch:
+
+- `experiments/objective3_evidence_extraction_v1/objective3_file_manifest.csv`
+- `experiments/objective3_evidence_extraction_v1/objective3_metrics.csv`
+
+They are included alongside `objective3_evidence_summary.json`, `OBJECTIVE3_EVIDENCE_EXTRACTION.md` and `SHA256SUMS.txt`. PR #44 merged the tables in commit `0e9fb0b0ca6061d061c1a6615fbb2497c9012be1`. The Colab software test suite passed 204 tests with 36 warnings. This completes evidence extraction and archival; it does not complete corrected-v7/v7c full-scale confirmatory evaluation or Nigerian operator-data/field validation.

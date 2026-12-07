@@ -48,3 +48,10 @@ The available deployment evidence is bounded to benchmark-derived windows with s
 **Outstanding before Objective 4 can be marked complete:** corrected-model deployment evaluation with reproducible end-to-end ensemble parity and serving measurements; measured latency, memory, throughput, power and thermal behaviour on the intended deployment hardware; operational/security/load and monitoring assessment; and independent, appropriately approved Nigerian operator-data/field validation with a defined protocol. Any thesis statement must distinguish host benchmark results and benchmark-derived simulation from edge deployment and Nigerian field evidence.
 
 This status note supersedes any earlier wording in this document that describes raw outputs as still unarchived or implies that the deployment simulation alone completes Objective 4. It does not invalidate the reported measurements; it narrows their interpretation to the evidence actually obtained.
+
+
+## Objective 3 evidence audit and archival update — 7 December 2026
+
+The independent held-out evidence audit and extraction package is complete and committed on `main` in `experiments/objective3_evidence_extraction_v1/`. The package includes `objective3_evidence_summary.json`, `objective3_file_manifest.csv`, `objective3_metrics.csv`, `OBJECTIVE3_EVIDENCE_EXTRACTION.md` and `SHA256SUMS.txt`. Audit validation passed 11/11 checks after reading 13/13 expected sources; reduced-scale checkpoint reload reproduced 140/140 runs with 560 metric comparisons showing zero differences. The Colab software test suite passed 204 tests (36 warnings). The tables were merged through PR #44, merge commit `0e9fb0b0ca6061d061c1a6615fbb2497c9012be1`.
+
+This closes Objective 3 evidence extraction, claims-defensibility review and repository archival. It does **not** establish corrected-v7/v7c full-scale performance, a general independent benefit from GRL or SimCLR, or Nigerian operator-data/field validity. Those remain separate empirical requirements.

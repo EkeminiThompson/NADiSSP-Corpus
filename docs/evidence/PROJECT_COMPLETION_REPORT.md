@@ -1,12 +1,12 @@
 # Project completion report — evidence-bounded status
 
-**Repository snapshot:** `main`, head `0871490e487140c364c2ec6312d4ac59ef23c843`  
-**Report date:** 6 December 2026  
+**Repository snapshot:** `main`, Objective 3 archive merge `0e9fb0b0ca6061d061c1a6615fbb2497c9012be1`  
+**Report date:** 7 December 2026  
 **Purpose:** distinguish repository implementation, completed reduced-scale experiments, corrected-corpus work, deployment evidence and external dependencies. This is not a declaration that the dissertation is complete.
 
 ## Executive finding
 
-The repository contains a substantial, tested research implementation and a completed **legacy reduced-scale** matched-seed ablation. It does not yet contain a completed dissertation-scale experiment, corrected-v7/v7c experiment results, Nigerian operator-data validation, or edge-device deployment measurements. A successful CI run validates software tests, not scientific objectives.
+The repository contains a substantial research implementation, a completed **legacy reduced-scale** matched-seed ablation, and a completed Objective 3 evidence audit/extraction archive. It does not yet contain a completed corrected-v7/v7c dissertation-scale experiment, Nigerian operator-data validation, or edge-device deployment measurements. A successful CI run validates software tests, not scientific objectives.
 
 ## Evidence ledger
 
@@ -14,8 +14,9 @@ The repository contains a substantial, tested research implementation and a comp
 |---|---|---|
 | Core temporal modelling and experiment runner | Implemented | `src/`, `scripts/run_experiment.py`, versioned configs |
 | Legacy reduced-scale ablation | Executed: 140/140 | 14 variants × 10 seeds (42–51), reduced 2-layer / d_model 64 profile; `docs/EVIDENCE_20261205.md` |
-| Legacy checkpoint reload/reproduction | Executed: 140/140 | Exact recorded metric reproduction, max absolute difference 0.0; archive SHA-256 recorded; archive itself has no durable public URL |
+| Legacy checkpoint reload/reproduction | Executed: 140/140 | Exact recorded metric reproduction, max absolute difference 0.0; extraction package and tables are now committed under `experiments/objective3_evidence_extraction_v1/` (PR #44) |
 | 3W missingness correction | Implemented and audited | v7 and v7c corpus fingerprints and isolation checks in `CORPUS_AUDIT_REPORT.md` |
+| Objective 3 evidence extraction and archival | Complete — 7 Dec 2026 | 13/13 sources read, 11/11 checks passed, manifest and metrics CSVs committed by PR #44; Colab suite 204 passed (36 warnings). This is an audit/archive milestone, not full-scale model evaluation. |
 | Corrected v7/v7c model runs | Not completed / not evidenced in repository | The execution ledger reports 0/140 v7 and 0/140 v7c; no corresponding committed run manifests or result aggregates |
 | Corrected statistical analysis | Not completed | Legacy bootstrap is exploratory and cannot validate v7/v7c |
 | GRL/SimCLR sensitivity on corrected corpus | Configured, not evidenced as executed | Runner exists; no completed result package |
@@ -63,3 +64,8 @@ The available deployment evidence is bounded to benchmark-derived windows with s
 **Outstanding before Objective 4 can be marked complete:** corrected-model deployment evaluation with reproducible end-to-end ensemble parity and serving measurements; measured latency, memory, throughput, power and thermal behaviour on the intended deployment hardware; operational/security/load and monitoring assessment; and independent, appropriately approved Nigerian operator-data/field validation with a defined protocol. Any thesis statement must distinguish host benchmark results and benchmark-derived simulation from edge deployment and Nigerian field evidence.
 
 This status note supersedes any earlier wording in this document that describes raw outputs as still unarchived or implies that the deployment simulation alone completes Objective 4. It does not invalidate the reported measurements; it narrows their interpretation to the evidence actually obtained.
+
+
+## Objective 3 evidence package archival update — 7 December 2026
+
+PR #44 merged the two previously uncommitted evidence tables into `main`: `experiments/objective3_evidence_extraction_v1/objective3_file_manifest.csv` and `objective3_metrics.csv`. The package now contains both tables alongside the evidence summary JSON, extraction report and SHA-256 manifest. Merge commit: `0e9fb0b0ca6061d061c1a6615fbb2497c9012be1`. The Colab test suite passed 204 tests with 36 warnings. This completes the audit/extraction/archive deliverable only; corrected-v7/v7c full-scale model confirmation and Nigerian field validation remain outstanding.
