@@ -110,6 +110,16 @@ python scripts/analyse_domain_shift.py \
 
 See [Objective A protocol](docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md) for the method, interpretation safeguards and validation evidence.
 
+### Objective 2 framework readiness audit
+
+Run the automated source/configuration audit and full test suite (when required dependencies are available):
+
+```bash
+python scripts/objective2_readiness.py
+```
+
+Use `--skip-tests` for a source/configuration-only pass. Reports are written to `results/objective2_readiness/`. The script does not train models, alter architecture, or launch either 140-run matrix. See [Objective 2 automation notes](docs/OBJECTIVE2_AUTOMATION.md) for scope and the explicit asset-adaptation design-review item.
+
 ### Full dissertation-scale protocol
 
 Use a CUDA-enabled GPU and persistent storage. The corrected v7 primary and v7c sensitivity matrices are separate 140-run programmes. A matrix is complete only when all 140 expected variant/seed records have reviewed terminal statuses, checkpoint integrity and reload checks are verified, and matched-seed plus group-bootstrap analyses have been generated.
