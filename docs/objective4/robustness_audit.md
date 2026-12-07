@@ -51,3 +51,11 @@ The XGBoost stage is left frozen. Recovery epochs are simulation epochs on synth
 1. Run `scripts/deployment_sim.py` on the three existing seeds and archive `deployment.json` (does not retrain if checkpoints exist).
 2. Run `scripts/benchmark_cpu_deployment.py` on the Intel Mac and record the JSON.
 3. Do not claim field validation or production-edge latency until those measurements exist.
+
+## Objective 4 status clarification — 7 December 2026
+
+**Status: partially evidenced; not complete.** The raw deployment simulation and CPU benchmark outputs, configuration, provenance and SHA-256 manifest are now archived in `docs/objective4/raw_artifacts_20261205/`. The separate checkpoint archive-integrity audit passed 91/91 SHA-256 checks and the ten-seed metadata audit. These are completed archival/integrity tasks, not proof that Objective 4 is complete.
+
+The deployment evidence uses benchmark-derived windows with simulated packet loss, drift and outage conditions, not Nigerian operator telemetry. In the three-seed outage/EWC simulation, seeds 42 and 43 did not meet the defined validation recovery tolerance within the tested schedule; seed 44 met it at epoch 2. This is mixed recovery evidence, not reliable recovery across seeds. CPU measurements are host-only; ONNX parity covers the Transformer/Weibull neural component only, not XGBoost. INT8 and intended edge-device performance have not been measured.
+
+Objective 4 remains open pending corrected-model end-to-end ensemble/serving evaluation, measurements on intended edge hardware, operational/security/load assessment, and approved independent Nigerian operator-data/field validation. Do not claim production readiness, edge-device validation or Nigerian field validation. This note supersedes earlier statements that the raw outputs remain unarchived.
