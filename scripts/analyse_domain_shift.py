@@ -52,28 +52,46 @@ def group_means(features, groups):
     grouped=frame.groupby("_group",sort=True).mean(numeric_only=True)
     return grouped.index.to_numpy(),grouped.to_numpy(dtype=np.float32)
 
-def paired_mmd(source,target,permutations,seed):
-    """RBF-MMD with paired group-level source/target label-swap permutation."""
-    n=min(len(source),len(target))
-    if n<8: return {"mmd2":float("nan"),"pvalue":float("nan"),"n_groups":int(n),"reason":"fewer than eight paired groups"}
+def paired_mmd(source,target,permutations,seed,max_groups=0):
+    """RBF-MMD with paired group swaps; max_groups=0 uses every matched group."""
+    source=np.asarray(source,dtype=np.float64)
+    target=np.asarray(target,dtype=np.float64)
+    if source.ndim!=2 or target.ndim!=2 or source.shape!=target.shape:
+        raise ValueError("paired MMD requires equally shaped 2-D source/target group matrices")
+    n_available=len(source)
+    if n_available<8:
+        return {"mmd2":float("nan"),"pvalue":float("nan"),"n_groups":int(n_available),
+                "n_groups_available":int(n_available),"reason":"fewer than eight paired groups"}
+    if permutations<1:
+        raise ValueError("permutations must be positive")
+    if max_groups<0 or (0<max_groups<8):
+        raise ValueError("max_groups must be zero (unlimited) or at least eight")
     rng=np.random.default_rng(seed)
-    if len(source)>n:
-        ix=rng.choice(len(source),n,replace=False); source,target=source[ix],target[ix]
-    if n>300:
-        ix=np.sort(rng.choice(n,300,replace=False)); source,target=source[ix],target[ix]; n=300
-    pooled=np.vstack([source,target]).astype(float)
-    d=cdist(pooled,pooled,"sqeuclidean"); positive=d[d>0]
+    if max_groups and n_available>max_groups:
+        ix=np.sort(rng.choice(n_available,max_groups,replace=False))
+        source,target=source[ix],target[ix]
+    n=len(source)
+    pooled=np.vstack([source,target])
+    d=cdist(pooled,pooled,"sqeuclidean")
+    positive=d[d>0]
     bandwidth=max(float(np.median(positive)) if len(positive) else 1.0,1e-12)
-    k=np.exp(-d/(2*bandwidth)); observed=float((k[:n,:n].sum()+k[n:,n:].sum()-2*k[:n,n:].sum())/(n*n))
+    k=np.exp(-d/(2*bandwidth))
+    # Under paired swaps, each group's orientation receives a sign. The
+    # statistic is s.T @ D @ s / n^2, D=Kss+Ktt-Kst-Kts.
+    d_kernel=k[:n,:n]+k[n:,n:]-k[:n,n:]-k[n:,:n]
+    observed=max(0.0,float(d_kernel.sum()/(n*n)))
     exceed=0
-    base=np.arange(n)
-    for _ in range(permutations):
-        swap=rng.random(n)<.5
-        ia=np.where(swap,base+n,base); ib=np.where(swap,base,base+n)
-        value=(k[np.ix_(ia,ia)].sum()+k[np.ix_(ib,ib)].sum()-2*k[np.ix_(ia,ib)].sum())/(n*n)
-        exceed+=int(value>=observed)
-    return {"mmd2":observed,"pvalue":float((exceed+1)/(permutations+1)),"n_groups":int(n),
-            "permutations":int(permutations),"kernel":"RBF; median squared-distance bandwidth; paired group swaps"}
+    batch_size=64
+    for start in range(0,permutations,batch_size):
+        count=min(batch_size,permutations-start)
+        signs=np.where(rng.random((count,n))<.5,-1.0,1.0)
+        values=np.einsum("bi,ij,bj->b",signs,d_kernel,signs,optimize=True)/(n*n)
+        exceed+=int(np.count_nonzero(values>=observed-1e-12))
+    return {"mmd2":observed,"pvalue":float((exceed+1)/(permutations+1)),
+            "n_groups":int(n),"n_groups_available":int(n_available),
+            "n_groups_sampled":int(n),"max_groups":int(max_groups),
+            "permutations":int(permutations),
+            "kernel":"RBF; median squared-distance bandwidth; paired group swaps"}
 
 def grouped_auc(source,target,common,seed):
     n=len(common); x=np.vstack([source,target])
@@ -88,7 +106,7 @@ def grouped_auc(source,target,common,seed):
             "valid_group_splits":len(aucs),"n_paired_groups":n,
             "interpretation":"0.5 indicates chance-level domain discrimination; larger values indicate separability"}
 
-def analyse(arrays,meta,dataset,permutations,seed):
+def analyse(arrays,meta,dataset,permutations,seed,mmd_max_groups):
     did=DATASET_ID[dataset]; offset=OFFSETS[dataset]; names=[n for n,_ in CHANNELS[dataset]]; c=len(names)
     mask=(arrays["dataset"]==did)&(arrays["split"]==0)&np.isin(arrays["domain"],[0,1])
     rows=np.flatnonzero(mask)
@@ -118,7 +136,7 @@ def analyse(arrays,meta,dataset,permutations,seed):
     dm=meta.get("datasets",{}).get(dataset,{})
     result={"dataset":dataset,"status":"ok","n_source_windows":int(sm.sum()),"n_target_windows":int(tm.sum()),
         "n_common_groups":len(common),"n_features_in_representation":int(sg.shape[1]),
-        "mmd":paired_mmd(sg,tg,permutations,seed),"domain_classifier":grouped_auc(sg,tg,common,seed),
+        "mmd":paired_mmd(sg,tg,permutations,seed,max_groups=mmd_max_groups),"domain_classifier":grouped_auc(sg,tg,common,seed),
         "raw_missing_fraction_by_channel":dm.get("raw_missing_fraction_by_channel",{}),
         "target_stressor_rates":dm.get("stressor_rates_target",{}),
         "interpretation_guard":"Target rows are synthetic stressor-augmented benchmark views, not Nigerian operator telemetry."}
@@ -128,9 +146,10 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--processed-dir",type=Path,required=True); ap.add_argument("--output-dir",type=Path,required=True)
     ap.add_argument("--datasets",nargs="+",default=["cmapss","w3"],choices=list(DATASET_ID))
-    ap.add_argument("--permutations",type=int,default=199); ap.add_argument("--seed",type=int,default=42)
+    ap.add_argument("--permutations",type=int,default=1999); ap.add_argument("--mmd-max-groups",type=int,default=0,help="maximum matched groups for MMD; 0 uses all groups"); ap.add_argument("--seed",type=int,default=42)
     a=ap.parse_args()
-    if a.permutations<19: ap.error("--permutations must be at least 19")
+    if a.permutations<199: ap.error("--permutations must be at least 199")
+    if a.mmd_max_groups and a.mmd_max_groups<8: ap.error("--mmd-max-groups must be 0 or at least 8")
     cp=a.processed_dir/"corpus.npz"; mp=a.processed_dir/"corpus_meta.json"
     if not cp.exists() or not mp.exists(): raise FileNotFoundError(f"Expected corpus.npz and corpus_meta.json under {a.processed_dir}")
     meta=json.loads(mp.read_text()); z=np.load(cp,allow_pickle=True); arrays={k:z[k] for k in z.files}
@@ -138,7 +157,7 @@ def main():
     if required-set(arrays): raise ValueError(f"Corpus missing arrays: {sorted(required-set(arrays))}")
     a.output_dir.mkdir(parents=True,exist_ok=True); all_features=[]; all_metrics=[]
     for dataset in a.datasets:
-        features,metrics=analyse(arrays,meta,dataset,a.permutations,a.seed)
+        features,metrics=analyse(arrays,meta,dataset,a.permutations,a.seed,a.mmd_max_groups)
         all_features.extend(features); all_metrics.append(metrics)
     pd.DataFrame(all_features).to_csv(a.output_dir/"feature_shift.csv",index=False)
     (a.output_dir/"multivariate_domain_shift.json").write_text(json.dumps(all_metrics,indent=2,allow_nan=True))
@@ -151,7 +170,9 @@ def main():
     pd.DataFrame(missing).to_csv(a.output_dir/"raw_missingness.csv",index=False)
     lines=["# Objective A: Domain-shift analysis","",f"- Corpus fingerprint: {meta.get('fingerprint','not recorded')}",
         "- Analysis population: source-training and target-training rows only (split=0)",
-        f"- Permutations: {a.permutations}",f"- Random seed: {a.seed}","",
+        f"- Permutations: {a.permutations}",
+        f"- MMD group limit: {a.mmd_max_groups if a.mmd_max_groups else 'all matched groups'}",
+        f"- Random seed: {a.seed}","",
         "## Outputs","","- feature_shift.csv: KS statistic, BH-adjusted q-value, Wasserstein-1 distance and PSI.",
         "- multivariate_domain_shift.json: paired group-level MMD permutation test and group-disjoint domain-classifier AUC.",
         "- raw_missingness.csv: raw loader missingness metadata before imputation.","",
