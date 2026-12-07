@@ -42,18 +42,32 @@ All analyses used 1,999 paired permutations and all matched groups. p=0.0005 is 
 | Full-scale component ablations | Not complete | Requires the 140-run v7 matrix and separate v7c sensitivity matrix |
 | Empirical benefit of GRL / SimCLR | Not established | Earlier reduced-scale analysis did not demonstrate benefit; await corrected full-scale evidence |
 
-## Objective 3: evaluate predictive performance
+## Objective 3: independently audit held-out evidence and thesis claims
 
-| Item | Status | Evidence / gap |
+<badge>Objective 3 audit COMPLETE — 7 December 2026</badge>
+
+The agreed audit task—independently reviewing held-out experimental evidence and deciding which thesis performance claims are defensible—is complete. The completed audit and evidence package are documented in [Objective 3 evidence audit](OBJECTIVE3_EVIDENCE_AUDIT.md) and archived under `experiments/objective3_evidence_extraction_v1/`.
+
+| Audit item | Status | Evidence / qualification |
 |---|---|---|
-| Corrected v7 primary confirmatory matrix | Pending / not evidenced complete | 14 variants × 10 seeds = 140 runs |
-| Corrected v7c sensitivity matrix | Pending / not evidenced complete | Separate 14 variants × 10 seeds = 140 runs |
-| Full-scale matched-seed and group-bootstrap analysis | Pending | Run only after each matrix has all reviewed terminal records |
-| Reduced-scale metrics and uncertainty | Complete, exploratory only | `EVIDENCE_20261205.md`; old corpus, not corrected v7 |
-| Full-config feasibility execution | Complete for one variant/seed only | Does not provide a full performance comparison |
-| AI4I static benchmark | Separate prior experiment | Do not pool with temporal prognostics |
-| ESPset spectral experiment | Separate / not confirmatory | No full-scale temporal result |
-| Explainability and final-checkpoint evaluation | Pending final checkpoints | Must be rerun/verified against final model outputs |
+| Read and inventory expected evidence sources | Complete | 13/13 source files read; no missing files |
+| Validate extraction and evidence consistency checks | Complete | 11/11 checks passed |
+| Reduced-scale ablation evidence | Audited | 14 variants × 10 seeds (42–51); exploratory/historical scale only |
+| Checkpoint reload reproducibility | Complete | 140/140 reloads; 560 metric differences all zero within tolerance 0.0001 |
+| Held-out group-bootstrap evidence | Audited | 1,000 replicates; 307 groups; 2,859 rows; ten seeds; contrasts not multiplicity-adjusted |
+| Component-level claims | Audited | GRL and SimCLR alone do not show consistent benefit; Weibull contrast is positive in the archived reduced-scale experiment |
+| AI4I static benchmark | Audited with provenance caveat | Separate static classification; third-party mirror bytes not verified against UCI |
+| Input-space and representation diagnostics | Audited | Descriptive; fixed-seed subsampling means repeated values are not independent uncertainty estimates |
+| Thesis claim-defensibility decision | Complete | Reported reduced-scale findings may be stated with limitations; full-scale superiority and Nigerian field validity are not established |
+| Corrected-v7 140-run confirmatory matrix | Pending | Not part of the completed audit; still required for full-scale confirmation |
+| Corrected-v7c 140-run sensitivity matrix | Pending | Separate confirmatory programme remains outstanding |
+| Nigerian operator-data validation | Pending | Requires governed operator telemetry and external validation |
+
+### Objective 3 audit conclusion
+
+The archived reduced-scale combined-model contrast favours the full NADiP treatment over the source-only Transformer on the reported held-out metrics, but it is a combined, non-single-factor contrast and is not a corrected-v7 full-scale confirmation. Single-factor results do not establish a general benefit from GRL or SimCLR alone. The independent three-seed audit also found wide/overlapping intervals and mixed domain-alignment evidence. Accordingly, no unqualified model-superiority, domain-invariance or Nigerian field-generalisation claim is approved.
+
+**Completion boundary:** Objective 3's evidence-audit and claims-defensibility deliverable is complete. Full-scale predictive-performance confirmation, final-checkpoint deployment evaluation and Nigerian field validation remain open research requirements.
 
 ## Objective 4: robustness and generalisability
 
