@@ -163,7 +163,7 @@ def main():
         "- No RUL target is assigned to 3W, AI4I or ESPset.",
         "- Domain-classifier AUC measures distinguishability, not predictive performance or adaptation success.",
         "- These results do not establish field generalisability."]
-    (a.output_dir/"domain_shift_report.md").write_text("\\n".join(lines)+"\\n")
+    (a.output_dir/"domain_shift_report.md").write_text("\n".join(lines)+"\n")
     print(f"Objective A analysis written to: {a.output_dir}")
     print(f"Feature rows: {len(all_features)}; dataset summaries: {len(all_metrics)}")
     for item in all_metrics:
