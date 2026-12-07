@@ -1,0 +1,23 @@
+OBJECTIVE A VALIDATION REPORT
+Timestamp: 20261207_082935
+Git commit: f822a16fa1fb377ca757a72079132b85eeb2350e
+Analysis script SHA256: 79b6f29caf3c2c835010f2457d16726034b01f7ee9b2855286cdaf9163fe4f41
+
+RESULT: ALL VALIDATION CHECKS PASSED
+
+Validated:
+- Original output files exist and are non-empty.
+- Corpus fingerprints agree with saved analysis reports.
+- Matched group counts independently agree with corpus arrays.
+- All matched groups were used; no MMD cap was applied.
+- Each analysis used 1,999 paired permutations.
+- Expected MMD, p-value and AUC values match saved outputs.
+- Permutation p-values lie on the plus-one resolution grid.
+- Feature-level statistics and adjusted p-values are valid.
+- v7 and v7c outputs reproduced in independent replay runs.
+- CMAPSS v7/v7c consistency checks passed.
+- 3W raw MMD² magnitudes were not compared across representations.
+
+Replay directories:
+/content/NADiSSP-Corpus/results/objective_a_validation_replay_v7_20261207_082935
+/content/NADiSSP-Corpus/results/objective_a_validation_replay_v7c_20261207_082935

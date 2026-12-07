@@ -1,0 +1,80 @@
+[
+  {
+    "dataset": "cmapss",
+    "status": "ok",
+    "n_source_windows": 5532,
+    "n_target_windows": 6659,
+    "n_common_groups": 873,
+    "n_features_in_representation": 105,
+    "mmd": {
+      "mmd2": 0.2494066276063081,
+      "pvalue": 0.0005,
+      "n_groups": 873,
+      "n_groups_available": 873,
+      "n_groups_sampled": 873,
+      "max_groups": 0,
+      "permutations": 1999,
+      "kernel": "RBF; median squared-distance bandwidth; paired group swaps"
+    },
+    "domain_classifier": {
+      "auc_mean": 1.0,
+      "auc_sd": 0.0,
+      "valid_group_splits": 5,
+      "n_paired_groups": 873,
+      "interpretation": "0.5 indicates chance-level domain discrimination; larger values indicate separability"
+    },
+    "raw_missing_fraction_by_channel": {},
+    "target_stressor_rates": {
+      "humidity": 1.0,
+      "dropout": 0.8026041666666667,
+      "sabotage": 0.0,
+      "corrosion": 1.0,
+      "sampling": 0.3028125,
+      "wave": 0.0
+    },
+    "interpretation_guard": "Target rows are synthetic stressor-augmented benchmark views, not Nigerian operator telemetry."
+  },
+  {
+    "dataset": "w3",
+    "status": "ok",
+    "n_source_windows": 1409,
+    "n_target_windows": 3123,
+    "n_common_groups": 151,
+    "n_features_in_representation": 35,
+    "mmd": {
+      "mmd2": 0.7633234891711993,
+      "pvalue": 0.0005,
+      "n_groups": 151,
+      "n_groups_available": 151,
+      "n_groups_sampled": 151,
+      "max_groups": 0,
+      "permutations": 1999,
+      "kernel": "RBF; median squared-distance bandwidth; paired group swaps"
+    },
+    "domain_classifier": {
+      "auc_mean": 0.9942520775623269,
+      "auc_sd": 0.01209336401805022,
+      "valid_group_splits": 5,
+      "n_paired_groups": 151,
+      "interpretation": "0.5 indicates chance-level domain discrimination; larger values indicate separability"
+    },
+    "raw_missing_fraction_by_channel": {
+      "P-PDG": 0.1196575757388456,
+      "P-TPT": 0.059470422367119934,
+      "T-TPT": 0.15089893965700368,
+      "P-MON-CKP": 0.17200246143616832,
+      "T-JUS-CKP": 0.23178118568493594,
+      "P-JUS-CKGL": 0.632496125965184,
+      "QGL": 0.7252000078769186
+    },
+    "target_stressor_rates": {
+      "humidity": 1.0,
+      "dropout": 0.8015909090909091,
+      "sabotage": 0.0,
+      "corrosion": 0.0,
+      "sampling": 0.0,
+      "wave": 1.0
+    },
+    "interpretation_guard": "Target rows are synthetic stressor-augmented benchmark views, not Nigerian operator telemetry."
+  }
+]
