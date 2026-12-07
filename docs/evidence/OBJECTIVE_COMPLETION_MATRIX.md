@@ -39,3 +39,10 @@ The available deployment evidence is bounded to benchmark-derived windows with s
 **Outstanding before Objective 4 can be marked complete:** corrected-model deployment evaluation with reproducible end-to-end ensemble parity and serving measurements; measured latency, memory, throughput, power and thermal behaviour on the intended deployment hardware; operational/security/load and monitoring assessment; and independent, appropriately approved Nigerian operator-data/field validation with a defined protocol. Any thesis statement must distinguish host benchmark results and benchmark-derived simulation from edge deployment and Nigerian field evidence.
 
 This status note supersedes any earlier wording in this document that describes raw outputs as still unarchived or implies that the deployment simulation alone completes Objective 4. It does not invalidate the reported measurements; it narrows their interpretation to the evidence actually obtained.
+
+
+## Research evidence update — 7 December 2026
+
+The current evidence inventory has expanded since the earlier matrix snapshot. Objective A's corrected-v7 and v7c full-group domain-shift analyses and deterministic replay archive are complete. Objective 3's audit/extraction deliverable is complete (13/13 sources, 11/11 checks, 140/140 legacy reduced-scale checkpoint reloads and zero differences across 560 metric comparisons). Objective 4's raw deployment archive and 91-entry checkpoint integrity audit are complete as preservation tasks only. A separate ESPset LOPO spectral classification result is archived (5,737 spectra, 11 pumps; engineered-feature XGBoost AUPRC 0.862, 95% pump-cluster CI 0.801–0.917).
+
+These additions do not change the central empirical closure gates: the corrected-v7 140-run primary matrix and corrected-v7c 140-run sensitivity matrix remain outstanding; the broader predictive-performance objective remains partially evidenced; and Nigerian operator-data/field validation, full ensemble deployment validation and intended edge-device testing have not been performed. See `docs/RESEARCH_ACCOMPLISHMENTS_20261207.md` and the canonical per-objective status files.
