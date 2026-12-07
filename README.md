@@ -52,6 +52,8 @@ The audit recorded:
 
 The replay reproduced the original JSON metrics exactly for all four dataset/representation combinations. Both `feature_shift.csv` and `raw_missingness.csv` reproduced for v7 and v7c. The audit completed successfully. These generated files remain local to the Colab runtime until the archival step is committed.
 
+To create the checksummed, repository-ready evidence package after restoring the Colab result directories, pull this branch and run `python scripts/archive_objective_a.py` from the repository root. The script verifies the analysis-script hash and required files, copies original and replay outputs plus corpus metadata, writes provenance and SHA-256 checksums, commits the package, pushes the branch, and verifies the remote commit. It deliberately excludes the full processed corpus arrays.
+
 ## 3. Research design and model
 
 The main temporal NADiP pipeline comprises:
