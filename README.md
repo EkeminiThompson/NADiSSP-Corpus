@@ -21,6 +21,7 @@ This repository implements a multi-stage industrial time-series learning framewo
 | Objective A archival | Complete | Checksummed archive, original/replay outputs, validation report and provenance committed under `results/objective_a_archive_20261207/` |
 | Software tests | Objective A focused tests passed; latest broader run: 188 passed, 1 failed, 5 errors | The single failure and five errors were caused by missing `onnx` in that environment, outside Objective A |
 | Full-config feasibility | One `full_nadip`, seed 42 completed on Colab T4 | Feasibility only; not a 140-run matrix |
+| Objective 4 checkpoint archive audit | PASS, 7 Dec 2026 | 91 SHA-256 manifest entries verified; ten-seed metadata audit passed for config `8feca1f4694f1847`; archive merged to `main`. This is an integrity audit, not full Objective 4 validation |
 | v7 confirmatory matrix | Not evidenced complete | 14 variants × 10 seeds = 140 runs |
 | v7c sensitivity matrix | Not evidenced complete | Separate 140-run programme |
 | Nigerian field validation | Not performed | Requires operator data and appropriate approvals |
@@ -127,6 +128,10 @@ The independent audit of held-out experimental evidence and thesis performance c
 The evidence supports carefully qualified reporting of the historical reduced-scale results. It does not establish corrected-v7 full-scale superiority, a general benefit from GRL or SimCLR alone, domain invariance, or Nigerian field validity. The AI4I experiment is static/tabular and its third-party mirror bytes were not verified against UCI. See [Objective 3 evidence audit](docs/OBJECTIVE3_EVIDENCE_AUDIT.md), the [extraction report](experiments/objective3_evidence_extraction_v1/OBJECTIVE3_EVIDENCE_EXTRACTION.md), and the [objective completion matrix](docs/OBJECTIVE_COMPLETION_MATRIX.md).
 
 **Objective 3 audit: complete.** The corrected v7 and v7c 140-run confirmatory matrices and Nigerian operator-data validation remain pending.
+
+### Objective 4 checkpoint archive integrity audit
+
+The archived full NADiP checkpoint package passed SHA-256 verification for all 91 manifest entries. Metadata for `full_nadip`, seeds 42–51, matched the same configuration and corpus fingerprints. This closes the archive-integrity task only; Objective 4 remains partially evidenced, with edge-hardware and Nigerian operator/field validation outstanding. See the [checkpoint archive integrity audit](docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md).
 
 ### Confirmatory v7/v7c matrix audit
 
