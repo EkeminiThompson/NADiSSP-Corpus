@@ -124,3 +124,11 @@ def test_interrupted_run_resumes_to_identical_weights(cfg, bundle, meta, tmp_pat
     resumed = runner.train_variant(c, bundle, meta, v, 0, ckpt_root=tmp_path / "b", log=lambda *a: None)
     for key, value in whole.model.state_dict().items():
         assert torch.equal(value, resumed.model.state_dict()[key]), key
+
+
+def test_full_scale_v7_config_differs_from_full_config_only_by_the_missing_policy():
+    from src.config import load_config
+    base = load_config("configs/dissertation_full.yaml", [])
+    v7 = load_config("configs/dissertation_full_v7.yaml", [])
+    assert v7["data"].pop("w3_missing_policy") == "train_mean"
+    assert v7 == base and base["model"]["num_layers"] == 12 and base["model"]["d_model"] == 192
