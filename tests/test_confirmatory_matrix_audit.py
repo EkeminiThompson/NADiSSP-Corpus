@@ -64,3 +64,18 @@ def test_matrix_audit_reports_missing_runs_without_claiming_completion(tmp_path)
     assert result["records"] == 0
     assert result["not_run"] == 140
     assert result["complete"] is False
+
+
+def test_checkpoint_audit_rejects_paths_outside_root(tmp_path):
+    outside = tmp_path.parent / "outside-checkpoint.pt"
+    outside.write_bytes(b"not inside root")
+    import hashlib
+
+    entry = {
+        "file": "../outside-checkpoint.pt",
+        "sha256": hashlib.sha256(b"not inside root").hexdigest(),
+        "bytes": len(b"not inside root"),
+    }
+    result = audit_checkpoints([entry], tmp_path)
+    assert result["ok"] is False
+    assert "unsafe checkpoint path" in result["errors"][0]
