@@ -46,7 +46,7 @@ All analyses used 1,999 paired permutations and all matched groups. p=0.0005 is 
 
 <badge>Objective 3 audit and evidence-package archival COMPLETE — 7 December 2026</badge>
 
-The agreed audit task—independently reviewing held-out experimental evidence and deciding which thesis performance claims are defensible—is complete. The completed audit and evidence package are documented in [Objective 3 evidence audit](OBJECTIVE3_EVIDENCE_AUDIT.md) and archived under `experiments/objective3_evidence_extraction_v1/`.
+The agreed audit task—independently reviewing held-out experimental evidence and deciding which thesis performance claims are defensible—is complete. See the [canonical Objective 3 status record](objective3/OBJECTIVE3_STATUS_20261207.md). The completed audit and evidence package are documented in [Objective 3 evidence audit](OBJECTIVE3_EVIDENCE_AUDIT.md) and archived under `experiments/objective3_evidence_extraction_v1/`.
 
 | Audit item | Status | Evidence / qualification |
 |---|---|---|
