@@ -8,7 +8,7 @@ Research code, dataset preparation and reproducible experiments for the disserta
 
 This repository implements a multi-stage industrial time-series learning framework and keeps non-temporal datasets in separate modality-specific experiments.
 
-**Research status: 6 December 2026.** The corrected v7 and v7c corpora have been built and fingerprint-verified. The software suite passed **187 tests** on the corrected PR head. A reduced GPU smoke test passed, and one full-configuration NADiP run completed on a Colab NVIDIA T4 without out-of-memory failure. That one-run feasibility pilot is **not** the dissertation-scale confirmatory matrix. The primary v7 matrix (14 variants × 10 seeds = 140 runs) and separate v7c sensitivity matrix (140 runs) are not yet evidenced as complete in this repository. No Nigerian operator field validation has been performed.
+**Research status: 7 December 2026.** The corrected v7 and v7c corpora are built and fingerprint-verified. The software suite passed **187 tests** on the corrected PR head. A reduced GPU smoke test passed, and one full-configuration NADiP run completed on a Colab NVIDIA T4 without out-of-memory failure. Objective A's domain-shift analysis implementation now defaults to all matched groups and 1,999 paired permutations; its helper tests and the repository CI checks passed. The corrected v7/v7c domain-shift reruns are the current execution task and have **not yet been reported as completed**. The primary v7 matrix (14 variants × 10 seeds = 140 runs) and separate v7c sensitivity matrix (140 runs) are not evidenced as complete. No Nigerian operator field validation has been performed.
 
 ## 1. Current verified status
 
@@ -21,11 +21,13 @@ This repository implements a multi-stage industrial time-series learning framewo
 | Software tests | 187 passed | Software behaviour under the test suite; not empirical validation |
 | Reduced GPU smoke | Passed on Colab T4 | CUDA execution and output plumbing |
 | Full-config feasibility | One `full_nadip`, seed 42 completed; ~55m53s; no OOM | Feasibility only, not a 140-run matrix |
+| Objective A implementation | All matched groups by default; 1,999 permutations; explicit optional group cap; CI passed | Analysis code is ready; corrected v7/v7c reruns remain pending |
+| v7/v7c Objective A reruns | Pending execution | Must record actual matched-group counts and outputs before interpreting results |
 | v7 confirmatory matrix | Not yet evidenced complete | 140 planned runs |
 | v7c sensitivity matrix | Not yet evidenced complete | Separate 140 planned runs |
 | Nigerian field validation | Not performed | Requires operator data and appropriate approvals |
 
-See [the 6 December execution status](docs/evidence/EXECUTION_STATUS_20261206.md), [preprocessing correction](docs/PREPROCESSING_CORRECTION_20261206.md), [objective completion matrix](docs/OBJECTIVE_COMPLETION_MATRIX.md), and [Colab execution guide](docs/evidence/COLAB_EXECUTION_GUIDE.md).
+See [the 6 December execution status](docs/evidence/EXECUTION_STATUS_20261206.md), [preprocessing correction](docs/PREPROCESSING_CORRECTION_20261206.md), [objective completion matrix](docs/OBJECTIVE_COMPLETION_MATRIX.md), [Objective A analysis protocol](docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md), and [Colab execution guide](docs/evidence/COLAB_EXECUTION_GUIDE.md).
 
 ## 2. Research design and model
 
@@ -56,14 +58,18 @@ The current temporal corpus uses CMAPSS and 3W. AI4I and ESPset remain separate 
 
 The Nigerian-relevant target domain is simulated by applying configured stressors to held-out benchmark windows. It is not telemetry collected from Nigerian facilities and does not constitute independent field validation.
 
-## 4. Corrected corpus protocol
+## 4. Corrected corpus and Objective A protocol
 
 The corrected corpora were built from the same raw source data:
 
 - **v7 — primary:** missing-aware 3W handling; fingerprint `d32870e90d7197237c028f373ad06aa2bcff8500aeabbd65d48970a47f6b474f`.
 - **v7c — sensitivity:** missing-aware plus window-centred 3W representation; fingerprint `1385a0607203dfb53115e94f79b71b43339b09c009c2ff9441869ab6fccd2bdb`.
 
-The audit found the non-feature arrays identical across v7 and v7c, with no unintended differing arrays. Group isolation was checked for CMAPSS and 3W; no group crossed splits and no target-parent group/split mismatch was detected. Scaling is fitted on source-training data only. Details and decision rules are in [the preprocessing correction record](docs/PREPROCESSING_CORRECTION_20261206.md).
+The audit found the non-feature arrays identical across v7 and v7c, with no unintended differing arrays. Group isolation was checked for CMAPSS and 3W; no group crossed splits and no target-parent group/split mismatch was detected. Scaling is fitted on source-training data only.
+
+Objective A compares source-training and target-training observations separately within CMAPSS and 3W. Its paired RBF-MMD permutation test now uses every matched equipment group by default (no implicit 300-group cap), with 1,999 permutations by default. An explicit `--mmd-max-groups N` cap is available for separately labelled resource-constrained sensitivity runs. The expected audited group counts are 873 matched CMAPSS groups and 151 matched 3W groups for the analysis population described in the current corpus audit; the rerun must confirm the actual counts from the restored corpus. With 1,999 permutations, the plus-one p-value resolution is 0.0005.
+
+The corrected v7 analysis is primary; v7c is a sensitivity analysis. Their W3 representations differ, so raw MMD² values must not be compared as if they were computed in an identical feature space. See [Objective A protocol and commands](docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md). The new full-group reruns remain pending until their output files are generated and checked.
 
 ## 5. Running the project
 
@@ -96,6 +102,10 @@ python scripts/run_experiment.py \
   --seeds 42 --variants full_nadip source_only_transformer
 ```
 
+### Objective A domain-shift analysis
+
+After restoring the processed v7 and v7c corpora, run the two analyses separately. Use separate output directories and preserve prior exploratory results. The documented commands are in [Objective A analysis protocol](docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md). Do not proceed to final comparison or archive claims until both runs have completed and their manifests, group counts and permutation settings have been inspected.
+
 ### Full dissertation-scale protocol
 
 Use a CUDA-enabled GPU and persistent storage. Follow [the Colab execution guide](docs/evidence/COLAB_EXECUTION_GUIDE.md). The v7 primary and v7c sensitivity matrices are separate 140-run programmes. They require separate output directories, checkpoint directories and manifests. Do not reuse the one-run feasibility-pilot directory as the full matrix directory.
@@ -113,7 +123,7 @@ The runner supports status inspection, resumption and aggregation. Resume with t
 - Keep negative/null findings, uncertainty intervals, data provenance, configuration, seed lists and checkpoint hashes.
 - Economics remain scenario analysis unless supported by operator cost data. Edge-device performance remains unverified until tested on the intended hardware.
 
-The thesis document itself is not stored in this repository. Text replacements for the abstract, contribution, limitations and 3W methodology are in [`dissertation_updates/`](dissertation_updates/). Revisit those passages after the full matrices and final analyses; do not insert unverified results.
+The thesis document itself is not stored in this repository. Thesis text replacements are maintained separately in `dissertation_updates/`; revisit result-dependent passages after the corrected analyses and full confirmatory matrices. Do not insert unverified results.
 
 ## 7. Repository map
 
