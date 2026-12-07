@@ -18,6 +18,7 @@ This index maps dissertation claims to repository evidence and identifies where 
 | Legacy checkpoint reproduction | `docs/evidence/CHECKPOINT_REPRODUCIBILITY_REPORT.md` | 140/140 reloads; archive lacks durable public storage |
 | Corrected v7/v7c confirmatory model results | No complete committed result package | Outstanding; Objective A domain-shift findings are not model-performance results |
 | Explainability / TreeSHAP | `src/evaluation/explain.py` | Implementation path exists; completed final-model artifact not verified |
+| Objective 4 checkpoint archive integrity | `docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md`, `checkpoints/nadip_mac_cpu_multiseed/full_nadip/SHA256SUMS.txt` | 91/91 manifest entries verified; ten-seed metadata audit passed for config `8feca1f4694f1847`; integrity/provenance only, not model-performance or field validation |
 | Deployment / ONNX / API | `scripts/deployment_evaluation.py`, `src/serving/app.py`, `docs/objective4/deployment_evaluation_report.md` | Host-only evidence; corrected-model and edge-device evaluation outstanding |
 | ESPset | `docs/ALIGNMENT.md`, `docs/evidence/ESPSET_SPECTRAL_READINESS_REPORT.md` | Spectral classification only; raw dataset not verified |
 | Nigerian field validation | Protocol and external-dependency documentation | Not performed; requires ethics approval and operator data |
