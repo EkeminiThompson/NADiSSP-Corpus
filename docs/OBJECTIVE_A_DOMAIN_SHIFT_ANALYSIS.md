@@ -53,7 +53,7 @@ The complete validation and deterministic replay audit passed on 7 December 2026
 
 Audit provenance recorded the Colab checkout commit `f822a16fa1fb377ca757a72079132b85eeb2350e` and analysis-script SHA-256 `79b6f29caf3c2c835010f2457d16726034b01f7ee9b2855286cdaf9163fe4f41`. The report was written to `results/objective_a_validation_report_20261207_082935.txt`; replay directories were `results/objective_a_validation_replay_v7_20261207_082935/` and `results/objective_a_validation_replay_v7c_20261207_082935/`.
 
-**Archival status:** validation is complete, but the generated original outputs, replay outputs, report and checksummed provenance package still need to be committed to the repository. Do not describe archival as complete until that commit is verified.
+**Archival status:** complete. Original outputs, replay outputs, validation report, analysis script, corpus metadata, provenance and SHA-256 checksums are committed under `results/objective_a_archive_20261207/`. The archive commit was pushed to this branch as `a9ff76d394ac03404db88fdb0d3a613efae891b7`. The full processed corpus arrays are intentionally excluded.
 
 ## Statistical interpretation
 
