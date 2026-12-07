@@ -27,3 +27,14 @@ This index maps dissertation claims to repository evidence and identifies where 
 - Never cite a local-only JSON as though a clean repository checkout can reproduce it.
 - Replace any thesis statement that implies Kinetics-400 initialisation: repository alignment says Kinetics-400 is not used; industrial self-supervised source pretraining is the implemented path.
 - Do not claim GRL/SimCLR benefits without corrected single-factor evidence.
+
+### Objective 4 — raw deployment artifacts
+
+Archived deployment evidence:
+- `docs/objective4/raw_artifacts_20261205/deployment.json`
+- `docs/objective4/raw_artifacts_20261205/cpu_deployment_benchmark.json`
+- `docs/objective4/raw_artifacts_20261205/mac_cpu_experiment.yaml`
+- `docs/objective4/raw_artifacts_20261205/PROVENANCE.txt`
+- `docs/objective4/raw_artifacts_20261205/SHA256SUMS.txt`
+
+The archive checksum verification passed. Refer to `docs/objective4/deployment_evaluation_report.md` for interpretation and limitations. This is evidence preservation, not full Objective 4 validation.

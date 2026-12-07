@@ -135,3 +135,18 @@ The known PyTorch warning about nested-tensor fast-path eligibility with `norm_f
 ## Existing Objective 3 artifacts
 
 `results_pump_only/`, evaluation JSON, and all checkpoints under `checkpoints/nadip_mac_cpu_multiseed` are left untouched.
+
+## Raw deployment artifact archive — 2026-12-07
+
+The original deployment simulation and CPU benchmark outputs are now preserved in `docs/objective4/raw_artifacts_20261205/`, together with the experiment configuration, provenance record and SHA-256 manifest.
+
+Archived files:
+- `deployment.json`
+- `cpu_deployment_benchmark.json`
+- `mac_cpu_experiment.yaml`
+- `PROVENANCE.txt`
+- `SHA256SUMS.txt`
+
+All three archived data/configuration files passed SHA-256 verification. The source commit recorded in the provenance file is `40d90a5636c35552d70a090b3d8c0c1906919c61`.
+
+This closes the raw deployment-output archival gap. It does not constitute a new experiment or establish production readiness. The existing limitations remain: benchmark-derived rather than Nigerian operator telemetry, limited deployment-simulation seed coverage, no production edge-device validation, no INT8 evaluation, and no complete production-serving overhead assessment.

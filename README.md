@@ -128,3 +128,9 @@ The thesis document itself is not stored in this repository. Text replacements f
 | `data/`, `results/`, `checkpoints/` | Local / persistent research data and outputs; not committed |
 
 Start with [the thesis evidence index](docs/evidence/THESIS_EVIDENCE_INDEX.md) and [objective completion matrix](docs/OBJECTIVE_COMPLETION_MATRIX.md).
+
+### Objective 4 — raw deployment evidence archive
+
+The raw deployment simulation and CPU benchmark outputs, experiment configuration, provenance record and SHA-256 manifest are preserved under `docs/objective4/raw_artifacts_20261205/`. All archived files passed checksum verification. See `docs/objective4/deployment_evaluation_report.md`.
+
+This is an archival-integrity milestone, not evidence of full production deployment validation or completion of every Objective 4 requirement.

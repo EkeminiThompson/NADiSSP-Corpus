@@ -1,0 +1,43 @@
+{
+  "host": {
+    "python": "3.11.15",
+    "torch": "2.2.2",
+    "platform": "macOS-10.15.8-x86_64-i386-64bit",
+    "machine": "x86_64",
+    "processor": "i386",
+    "cpu_count": 4,
+    "cuda_available": false,
+    "note": "Measured on this host only. Not a measurement of Jetson / Raspberry Pi / A100 / production edge hardware."
+  },
+  "config": "configs/mac_cpu_experiment.yaml",
+  "seed": 42,
+  "inference_only": true,
+  "measured": true,
+  "blocker": null,
+  "end_to_end_cpu": {
+    "backend": "full_nadip_cpu",
+    "inference_path": "Trained.predict_including_xgboost_if_enabled",
+    "mean_ms": 11.734676259657135,
+    "p50_ms": 11.678233502607327,
+    "p95_ms": 12.778676845846347,
+    "throughput_seq_per_s": 85.21751924575192,
+    "repeats": 50,
+    "warmup": 5,
+    "batch": 1,
+    "pytorch_threads": 1,
+    "xgboost_n_jobs": 2,
+    "peak_rss_mb": 433.29,
+    "peak_python_mb": 0.241,
+    "memory_note": "Process ru_maxrss and tracemalloc peak; host-only, not edge-device memory."
+  },
+  "model_size_bytes": 357448,
+  "checkpoint_files_bytes": {
+    "stage2_simclr.pt": 376461,
+    "stage1_industrial_pretrain.pt": 377394,
+    "stage3_joint.pt": 376724,
+    "stage1_industrial_pretrain.progress.pt": 1055165,
+    "stage4_weibull.pt": 376710,
+    "stage5_xgb.joblib": 171267
+  },
+  "note": "Host-only end-to-end NADiP CPU measurement, including XGBoost when enabled. Not ONNX/INT8 or production-edge hardware."
+}

@@ -66,3 +66,9 @@ This matrix separates verified software/corpus work, reduced-scale research evid
 - [ ] Dissertation chapters, tables, abstract and conclusion regenerated from final verified results.
 
 **Current conclusion:** corpus preparation, software correction/testing and one-run full-configuration GPU feasibility are complete. The corrected confirmatory experiment programme and external validation requirements remain outstanding.
+
+### Objective 4 archival update — 2026-12-07
+
+**Raw deployment artifact preservation: complete.** The deployment simulation JSON, CPU benchmark JSON, copied experiment configuration, provenance record and SHA-256 manifest are archived under `docs/objective4/raw_artifacts_20261205/`. Checksum verification passed.
+
+This closes the raw-output archival gap only. It does not change the overall Objective 4 completion status or establish production readiness, Nigerian field validation or full deployment validation.
