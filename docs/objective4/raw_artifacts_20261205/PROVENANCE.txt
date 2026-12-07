@@ -1,0 +1,15 @@
+Objective 4 raw deployment artifacts
+Archive date: 2026-12-05
+Source commit: 40d90a5636c35552d70a090b3d8c0c1906919c61
+
+Original deployment output:
+results/objective4_deployment_corrected_20261205/deployment.json
+
+Original CPU benchmark output:
+results/objective4_cpu_benchmark_ten_seed_20261205/cpu_deployment_benchmark.json
+
+Configuration:
+configs/mac_cpu_experiment.yaml
+
+The archived JSON files are existing experiment outputs.
+No experiment was rerun to produce this archive.

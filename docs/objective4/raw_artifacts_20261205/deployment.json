@@ -1,0 +1,980 @@
+{
+  "packet_loss_inference_only": true,
+  "outage_adaptation": "supervised labelled-buffer fine-tuning with group-disjoint validation selection",
+  "threshold_protocol": "source-validation-only",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "n_seeds": 3,
+  "per_seed": [
+    {
+      "seed": 42,
+      "threshold_source_validation": 0.31838902831077576,
+      "threshold_protocol": "source-validation-only",
+      "packet_loss": [
+        {
+          "packet_loss": 0.0,
+          "imputation": "none",
+          "auprc": 0.6279879803273022,
+          "f1": 0.5642857142857143,
+          "rul_rmse": 33.75437927246094,
+          "auprc_drop_pct": 0.0
+        },
+        {
+          "packet_loss": 0.1,
+          "imputation": "ffill",
+          "auprc": 0.620441659757875,
+          "f1": 0.5582785415421399,
+          "rul_rmse": 33.838687896728516,
+          "auprc_drop_pct": 1.2016664021967565
+        },
+        {
+          "packet_loss": 0.2,
+          "imputation": "ffill",
+          "auprc": 0.6106786697181832,
+          "f1": 0.5595667870036101,
+          "rul_rmse": 34.00225830078125,
+          "auprc_drop_pct": 2.7563124058676296
+        },
+        {
+          "packet_loss": 0.3,
+          "imputation": "ffill",
+          "auprc": 0.6053210212874911,
+          "f1": 0.5563636363636364,
+          "rul_rmse": 34.05752182006836,
+          "auprc_drop_pct": 3.609457465730037
+        },
+        {
+          "packet_loss": 0.4,
+          "imputation": "edge_cache",
+          "auprc": 0.6046517128697122,
+          "f1": 0.5568531038721574,
+          "rul_rmse": 34.158084869384766,
+          "auprc_drop_pct": 3.716037279157368
+        },
+        {
+          "packet_loss": 0.5,
+          "imputation": "edge_cache",
+          "auprc": 0.5933196131423724,
+          "f1": 0.5460160592958616,
+          "rul_rmse": 34.47433853149414,
+          "auprc_drop_pct": 5.520546295625111
+        }
+      ],
+      "outage_recovery": {
+        "h24": {
+          "outage_hours": 24,
+          "drift_strength_std": 0.3353726502797487,
+          "adaptation_buffer_rows": 319,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.8185185185185184,
+          "reconnection_validation_auprc": 0.8151515151515152,
+          "clean_test_auprc": 0.5332763535649439,
+          "reconnection_test_auprc": 0.49539591854783205,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.8138888888888889
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.8135135135135134
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.7735135135135136
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.7470319634703195
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.7468468468468468
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.7466666666666666
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.7470319634703195
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.7283702213279677
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.7285714285714286
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.7289915966386555
+            }
+          ],
+          "epochs_to_recovery_validation": 0,
+          "best_epoch_selected_on_validation": 1,
+          "best_validation_auprc": 0.8138888888888889,
+          "selected_model_test_auprc": 0.5292795919824073,
+          "last_epoch_test_auprc": 0.6144719717822079,
+          "last_epoch_minus_selected_test_auprc": 0.08519237979980065,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        },
+        "h48": {
+          "outage_hours": 48,
+          "drift_strength_std": 0.4054863122417359,
+          "adaptation_buffer_rows": 319,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.8185185185185184,
+          "reconnection_validation_auprc": 0.8142857142857143,
+          "clean_test_auprc": 0.5332763535649439,
+          "reconnection_test_auprc": 0.48801347355126695,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.8138888888888889
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.7736986301369864
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.7468468468468468
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.7466666666666666
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.7466666666666666
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.7276190476190476
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.7281746031746033
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.6785714285714286
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.6787784679089027
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.6792110874200427
+            }
+          ],
+          "epochs_to_recovery_validation": 0,
+          "best_epoch_selected_on_validation": 1,
+          "best_validation_auprc": 0.8138888888888889,
+          "selected_model_test_auprc": 0.5202218669507641,
+          "last_epoch_test_auprc": 0.6058887167328875,
+          "last_epoch_minus_selected_test_auprc": 0.08566684978212336,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        },
+        "h72": {
+          "outage_hours": 72,
+          "drift_strength_std": 0.44702027415258316,
+          "adaptation_buffer_rows": 319,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.8185185185185184,
+          "reconnection_validation_auprc": 0.8142857142857143,
+          "clean_test_auprc": 0.5332763535649439,
+          "reconnection_test_auprc": 0.48383740068808995,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.8144927536231885
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.7736986301369864
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.7468468468468468
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.7466666666666666
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.7277992277992278
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.7279843444227005
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.6640845070422535
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.6642857142857144
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.5707664884135473
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.5558608058608059
+            }
+          ],
+          "epochs_to_recovery_validation": 0,
+          "best_epoch_selected_on_validation": 1,
+          "best_validation_auprc": 0.8144927536231885,
+          "selected_model_test_auprc": 0.5157182284255962,
+          "last_epoch_test_auprc": 0.6171090413708812,
+          "last_epoch_minus_selected_test_auprc": 0.10139081294528496,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        },
+        "quarter": {
+          "outage_hours": 2160,
+          "drift_strength_std": 0.8,
+          "adaptation_buffer_rows": 31,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.8185185185185184,
+          "reconnection_validation_auprc": 0.7744927536231885,
+          "clean_test_auprc": 0.5332763535649439,
+          "reconnection_test_auprc": 0.45966302248822827,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.7747058823529411
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.775625
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.7763934426229508
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.7766666666666666
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.7315270935960592
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.7175438596491228
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.6475438596491228
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.6402711323763955
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.6402711323763955
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.6399686520376175
+            }
+          ],
+          "epochs_to_recovery_validation": null,
+          "best_epoch_selected_on_validation": 4,
+          "best_validation_auprc": 0.7766666666666666,
+          "selected_model_test_auprc": 0.47154757575302364,
+          "last_epoch_test_auprc": 0.44821101664314494,
+          "last_epoch_minus_selected_test_auprc": -0.023336559109878696,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        }
+      },
+      "onnx": {
+        "status": "exported",
+        "path": "/Users/thompson/Downloads/NADiSSP-Corpus/results/nadip_mac_cpu_multiseed/onnx/nadip_seed42.onnx",
+        "scope": "transformer_weibull_neural_component_only; XGBoost ensemble not exported"
+      }
+    },
+    {
+      "seed": 43,
+      "threshold_source_validation": 0.5285268425941467,
+      "threshold_protocol": "source-validation-only",
+      "packet_loss": [
+        {
+          "packet_loss": 0.0,
+          "imputation": "none",
+          "auprc": 0.4665292156754321,
+          "f1": 0.5095057034220533,
+          "rul_rmse": 36.6007080078125,
+          "auprc_drop_pct": 0.0
+        },
+        {
+          "packet_loss": 0.1,
+          "imputation": "ffill",
+          "auprc": 0.46289595749717916,
+          "f1": 0.5093914350112697,
+          "rul_rmse": 36.6163215637207,
+          "auprc_drop_pct": 0.7787847054750426
+        },
+        {
+          "packet_loss": 0.2,
+          "imputation": "ffill",
+          "auprc": 0.4607426738236997,
+          "f1": 0.5060422960725075,
+          "rul_rmse": 36.56097412109375,
+          "auprc_drop_pct": 1.2403385805870144
+        },
+        {
+          "packet_loss": 0.3,
+          "imputation": "ffill",
+          "auprc": 0.45613527119102065,
+          "f1": 0.49657273419649656,
+          "rul_rmse": 36.641273498535156,
+          "auprc_drop_pct": 2.2279300277825667
+        },
+        {
+          "packet_loss": 0.4,
+          "imputation": "edge_cache",
+          "auprc": 0.45730542221219567,
+          "f1": 0.5,
+          "rul_rmse": 36.34110641479492,
+          "auprc_drop_pct": 1.977109504253104
+        },
+        {
+          "packet_loss": 0.5,
+          "imputation": "edge_cache",
+          "auprc": 0.44968481732863885,
+          "f1": 0.48772763262074426,
+          "rul_rmse": 36.18101501464844,
+          "auprc_drop_pct": 3.610577383113348
+        }
+      ],
+      "outage_recovery": {
+        "h24": {
+          "outage_hours": 24,
+          "drift_strength_std": 0.3353726502797487,
+          "adaptation_buffer_rows": 337,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.5754901960784313,
+          "reconnection_validation_auprc": 0.5754901960784313,
+          "clean_test_auprc": 0.3735874367134889,
+          "reconnection_test_auprc": 0.40461738766868033,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.512156862745098
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.45678571428571435
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.45678571428571435
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.45678571428571435
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.4967857142857143
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.5301190476190476
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.5564425770308122
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.5601190476190476
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.5601190476190476
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.5642857142857143
+            }
+          ],
+          "epochs_to_recovery_validation": 0,
+          "best_epoch_selected_on_validation": 10,
+          "best_validation_auprc": 0.5642857142857143,
+          "selected_model_test_auprc": 0.5003912518288394,
+          "last_epoch_test_auprc": 0.5003912518288394,
+          "last_epoch_minus_selected_test_auprc": 0.0,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        },
+        "h48": {
+          "outage_hours": 48,
+          "drift_strength_std": 0.4054863122417359,
+          "adaptation_buffer_rows": 337,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.5754901960784313,
+          "reconnection_validation_auprc": 0.5754901960784313,
+          "clean_test_auprc": 0.3735874367134889,
+          "reconnection_test_auprc": 0.40301890419494657,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.5754901960784313
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.460952380952381
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.45678571428571435
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.5564425770308122
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.5564425770308122
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.5564425770308122
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.5601190476190476
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.5601190476190476
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.5601190476190476
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.5601190476190476
+            }
+          ],
+          "epochs_to_recovery_validation": 0,
+          "best_epoch_selected_on_validation": 1,
+          "best_validation_auprc": 0.5754901960784313,
+          "selected_model_test_auprc": 0.4002220543269541,
+          "last_epoch_test_auprc": 0.475395938424747,
+          "last_epoch_minus_selected_test_auprc": 0.07517388409779285,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        },
+        "h72": {
+          "outage_hours": 72,
+          "drift_strength_std": 0.44702027415258316,
+          "adaptation_buffer_rows": 337,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.5754901960784313,
+          "reconnection_validation_auprc": 0.5754901960784313,
+          "clean_test_auprc": 0.3735874367134889,
+          "reconnection_test_auprc": 0.4013390945473702,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.5454901960784313
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.5101190476190476
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.5064425770308123
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.5564425770308122
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.5264425770308123
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.5564425770308122
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.5601190476190476
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.5564425770308122
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.5564425770308122
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.5601190476190476
+            }
+          ],
+          "epochs_to_recovery_validation": 0,
+          "best_epoch_selected_on_validation": 7,
+          "best_validation_auprc": 0.5601190476190476,
+          "selected_model_test_auprc": 0.4268314762185908,
+          "last_epoch_test_auprc": 0.45343742572686296,
+          "last_epoch_minus_selected_test_auprc": 0.026605949508272164,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        },
+        "quarter": {
+          "outage_hours": 2160,
+          "drift_strength_std": 0.8,
+          "adaptation_buffer_rows": 33,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.5754901960784313,
+          "reconnection_validation_auprc": 0.49485380116959055,
+          "clean_test_auprc": 0.3735874367134889,
+          "reconnection_test_auprc": 0.4488440641410151,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.520250626566416
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.5452380952380952
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.5452380952380952
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.5452380952380952
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.5268115942028985
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.5157004830917874
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.5157004830917874
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.5157004830917874
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.5287878787878787
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.530952380952381
+            }
+          ],
+          "epochs_to_recovery_validation": null,
+          "best_epoch_selected_on_validation": 2,
+          "best_validation_auprc": 0.5452380952380952,
+          "selected_model_test_auprc": 0.40848678455495946,
+          "last_epoch_test_auprc": 0.36243817109036564,
+          "last_epoch_minus_selected_test_auprc": -0.046048613464593824,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        }
+      },
+      "onnx": {
+        "status": "exported",
+        "path": "/Users/thompson/Downloads/NADiSSP-Corpus/results/nadip_mac_cpu_multiseed/onnx/nadip_seed43.onnx",
+        "scope": "transformer_weibull_neural_component_only; XGBoost ensemble not exported"
+      }
+    },
+    {
+      "seed": 44,
+      "threshold_source_validation": 0.41771867871284485,
+      "threshold_protocol": "source-validation-only",
+      "packet_loss": [
+        {
+          "packet_loss": 0.0,
+          "imputation": "none",
+          "auprc": 0.565479852747929,
+          "f1": 0.5708609271523178,
+          "rul_rmse": 29.983152389526367,
+          "auprc_drop_pct": 0.0
+        },
+        {
+          "packet_loss": 0.1,
+          "imputation": "ffill",
+          "auprc": 0.562702666125758,
+          "f1": 0.5723771580345286,
+          "rul_rmse": 30.142921447753906,
+          "auprc_drop_pct": 0.49112034826268874
+        },
+        {
+          "packet_loss": 0.2,
+          "imputation": "ffill",
+          "auprc": 0.5590128931418432,
+          "f1": 0.5638649900727994,
+          "rul_rmse": 30.3414363861084,
+          "auprc_drop_pct": 1.1436233447858186
+        },
+        {
+          "packet_loss": 0.3,
+          "imputation": "ffill",
+          "auprc": 0.5466482161926155,
+          "f1": 0.5494652406417112,
+          "rul_rmse": 30.670442581176758,
+          "auprc_drop_pct": 3.330204686126631
+        },
+        {
+          "packet_loss": 0.4,
+          "imputation": "edge_cache",
+          "auprc": 0.5434246781964172,
+          "f1": 0.5492577597840755,
+          "rul_rmse": 30.93381690979004,
+          "auprc_drop_pct": 3.9002582398533776
+        },
+        {
+          "packet_loss": 0.5,
+          "imputation": "edge_cache",
+          "auprc": 0.538580839178944,
+          "f1": 0.5316973415132924,
+          "rul_rmse": 31.24473762512207,
+          "auprc_drop_pct": 4.756847381612318
+        }
+      ],
+      "outage_recovery": {
+        "h24": {
+          "outage_hours": 24,
+          "drift_strength_std": 0.3353726502797487,
+          "adaptation_buffer_rows": 332,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.6306491768388297,
+          "reconnection_validation_auprc": 0.6800823891429482,
+          "clean_test_auprc": 0.40081813261362037,
+          "reconnection_test_auprc": 0.44454429523942945,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.6678375784203775
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.7044707541136113
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.701207562278991
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.713391274012392
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.713391274012392
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.7184340935117333
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.7138044638821036
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.7187176407673302
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.7293556311413455
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.7382511911647249
+            }
+          ],
+          "epochs_to_recovery_validation": 0,
+          "best_epoch_selected_on_validation": 10,
+          "best_validation_auprc": 0.7382511911647249,
+          "selected_model_test_auprc": 0.4577973646312794,
+          "last_epoch_test_auprc": 0.4577973646312794,
+          "last_epoch_minus_selected_test_auprc": 0.0,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        },
+        "h48": {
+          "outage_hours": 48,
+          "drift_strength_std": 0.4054863122417359,
+          "adaptation_buffer_rows": 332,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.6306491768388297,
+          "reconnection_validation_auprc": 0.6719776162213137,
+          "clean_test_auprc": 0.40081813261362037,
+          "reconnection_test_auprc": 0.46280996686610876,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.6795155829555248
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.70320535284821
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.6951554662268948
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.7116304727019014
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.7162693483190379
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.7104251924748819
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.7216806037302932
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.7216806037302932
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.7267574368350767
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.738436974470809
+            }
+          ],
+          "epochs_to_recovery_validation": 0,
+          "best_epoch_selected_on_validation": 10,
+          "best_validation_auprc": 0.738436974470809,
+          "selected_model_test_auprc": 0.4127054445741878,
+          "last_epoch_test_auprc": 0.4127054445741878,
+          "last_epoch_minus_selected_test_auprc": 0.0,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        },
+        "h72": {
+          "outage_hours": 72,
+          "drift_strength_std": 0.44702027415258316,
+          "adaptation_buffer_rows": 332,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.6306491768388297,
+          "reconnection_validation_auprc": 0.6632189039451943,
+          "clean_test_auprc": 0.40081813261362037,
+          "reconnection_test_auprc": 0.4723993486403515,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.6726557345346166
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.6892111651348105
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.6921792757507044
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.6994371105085392
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.7133311529740102
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.7170417281131567
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.7116304727019014
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.7216806037302932
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.7284241035017432
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.7528199557334896
+            }
+          ],
+          "epochs_to_recovery_validation": 0,
+          "best_epoch_selected_on_validation": 10,
+          "best_validation_auprc": 0.7528199557334896,
+          "selected_model_test_auprc": 0.38881576051285216,
+          "last_epoch_test_auprc": 0.38881576051285216,
+          "last_epoch_minus_selected_test_auprc": 0.0,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        },
+        "quarter": {
+          "outage_hours": 2160,
+          "drift_strength_std": 0.8,
+          "adaptation_buffer_rows": 33,
+          "adaptation_groups": 96,
+          "selection_groups": 25,
+          "selection_protocol": "group-disjoint target-validation groups; maximize drifted-validation AUPRC",
+          "adaptation_protocol": "labelled target-validation buffer; supervised fine-tuning with EWC",
+          "test_labels_used_for_selection": false,
+          "clean_validation_auprc": 0.6306491768388297,
+          "reconnection_validation_auprc": 0.5956104056458167,
+          "clean_test_auprc": 0.40081813261362037,
+          "reconnection_test_auprc": 0.5312577187108927,
+          "recovery_curve": [
+            {
+              "epoch": 1,
+              "validation_auprc": 0.6013432645785586
+            },
+            {
+              "epoch": 2,
+              "validation_auprc": 0.6116450897111274
+            },
+            {
+              "epoch": 3,
+              "validation_auprc": 0.6348616273475527
+            },
+            {
+              "epoch": 4,
+              "validation_auprc": 0.6447587824118436
+            },
+            {
+              "epoch": 5,
+              "validation_auprc": 0.6649856755165993
+            },
+            {
+              "epoch": 6,
+              "validation_auprc": 0.6835405186066104
+            },
+            {
+              "epoch": 7,
+              "validation_auprc": 0.6948396804376871
+            },
+            {
+              "epoch": 8,
+              "validation_auprc": 0.701344009442016
+            },
+            {
+              "epoch": 9,
+              "validation_auprc": 0.7129728857563689
+            },
+            {
+              "epoch": 10,
+              "validation_auprc": 0.7249492680096807
+            }
+          ],
+          "epochs_to_recovery_validation": 2,
+          "best_epoch_selected_on_validation": 10,
+          "best_validation_auprc": 0.7249492680096807,
+          "selected_model_test_auprc": 0.39021632766864744,
+          "last_epoch_test_auprc": 0.39021632766864744,
+          "last_epoch_minus_selected_test_auprc": 0.0,
+          "recovery_tolerance": 0.02,
+          "evaluated_with": "transformer only (XGBoost stage not updated online)",
+          "note": "Simulated sensor drift and labelled-buffer adaptation; not field-observed outage recovery."
+        }
+      },
+      "onnx": {
+        "status": "exported",
+        "path": "/Users/thompson/Downloads/NADiSSP-Corpus/results/nadip_mac_cpu_multiseed/onnx/nadip_seed44.onnx",
+        "scope": "transformer_weibull_neural_component_only; XGBoost ensemble not exported"
+      }
+    }
+  ],
+  "note": "Held-out test windows. Simulated packet loss and outage. Not Nigerian field telemetry. Economics are not computed here."
+}
