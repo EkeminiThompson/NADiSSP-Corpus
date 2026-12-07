@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, json
 from pathlib import Path
+import _boot  # noqa: F401
 import numpy as np
 import pandas as pd
 from scipy.spatial.distance import cdist
