@@ -9,8 +9,8 @@ This index maps dissertation claims to repository evidence and identifies where 
 | 3W missing-value correction | `configs/corpus_v7_missing_aware.yaml`, `docs/PREPROCESSING_CORRECTION_20261206.md` | v7 corrects never-observed values; does not solve flat/frozen 3W windows or simulation shortcut |
 | Window-centred sensitivity | `configs/corpus_v7_window_centred.yaml` | v7c is sensitivity-only; no model result may be inferred from corpus audit |
 | Objective A domain-shift protocol | `scripts/analyse_domain_shift.py`, `docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md`, `tests/test_domain_shift_analysis.py` | Implemented; all matched groups used by default; 1,999 paired permutations |
-| Objective A corrected empirical results | `docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md`; local original/replay result directories | Completed for v7 and v7c; 873 matched CMAPSS groups and 151 matched 3W groups; p=0.0005 in all four analyses |
-| Objective A reproducibility validation | `results/objective_a_validation_report_20261207_082935.txt` and timestamped replay folders | Passed; exact JSON metrics and feature/missingness CSV reproduction; final Git archive still pending |
+| Objective A corrected empirical results | `docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md`; `results/objective_a_archive_20261207/original/` and `replay/` | Completed for v7 and v7c; 873 matched CMAPSS groups and 151 matched 3W groups; p=0.0005 in all four analyses |
+| Objective A reproducibility validation | `results/objective_a_archive_20261207/validation_report.txt`, `PROVENANCE.json`, and `SHA256SUMS.txt` | Passed; exact JSON metrics and feature/missingness CSV reproduction; checksummed archive committed and pushed (commit `a9ff76d394ac03404db88fdb0d3a613efae891b7`) |
 | Model architecture and stages | `src/models/`, `src/training/runner.py`, `src/training/variants.py` | Implementation present; dissertation-scale multi-run GPU evaluation outstanding |
 | Legacy reduced-scale performance | `docs/EVIDENCE_20261205.md`, `experiments/20261205_reduced_report_v1/tables.md` | 140-run exploratory evidence; benchmark-derived simulated target |
 | Legacy component contrasts | `experiments/20261206_legacy_group_bootstrap_cmapss_v1/group_bootstrap.json` and W3 counterpart | Legacy only; no transfer to corrected v7 |
@@ -38,7 +38,7 @@ All four analyses used 1,999 paired permutations and all matched groups. The p-v
 - Every reported value must point to a committed machine-readable result file, configuration, corpus fingerprint and analysis script.
 - Mark results as legacy reduced-scale, corrected Objective A domain-shift analysis, simulated, host-measured, projected or field-observed.
 - Keep CMAPSS RUL separate from 3W event classification, AI4I static classification and ESPset spectral classification.
-- Until the Objective A archive is committed, identify its generated result files as local Colab evidence, not as durable files in a clean repository checkout.
+- Objective A original/replay outputs and validation evidence are committed under `results/objective_a_archive_20261207/`; cite the archived files and provenance rather than transient Colab paths.
 - Replace any thesis statement that implies Kinetics-400 initialisation: repository alignment says Kinetics-400 is not used; industrial self-supervised source pretraining is the implemented path.
 - Do not claim GRL/SimCLR benefits without corrected single-factor model-performance evidence.
 - Do not use Objective A domain-separability findings as evidence of predictive accuracy, transfer benefit, or Nigerian field generalisability.
