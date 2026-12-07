@@ -127,7 +127,7 @@ The independent audit of held-out experimental evidence and thesis performance c
 
 The evidence supports carefully qualified reporting of the historical reduced-scale results. It does not establish corrected-v7 full-scale superiority, a general benefit from GRL or SimCLR alone, domain invariance, or Nigerian field validity. The AI4I experiment is static/tabular and its third-party mirror bytes were not verified against UCI. See [Objective 3 evidence audit](docs/OBJECTIVE3_EVIDENCE_AUDIT.md), the [extraction report](experiments/objective3_evidence_extraction_v1/OBJECTIVE3_EVIDENCE_EXTRACTION.md), and the [objective completion matrix](docs/OBJECTIVE_COMPLETION_MATRIX.md).
 
-**Objective 3 audit: complete.** The corrected v7 and v7c 140-run confirmatory matrices and Nigerian operator-data validation remain pending.
+**Objective 3 evidence audit and archival: complete.** The complete package—including `objective3_evidence_summary.json`, `objective3_file_manifest.csv`, `objective3_metrics.csv`, the extraction report and `SHA256SUMS.txt`—is committed on `main` following PR #44 (merge commit `0e9fb0b0ca6061d061c1a6615fbb2497c9012be1`). The Colab validation run passed 204 tests (36 warnings). This closes evidence extraction, validation and repository archival; it does not close corrected-v7/v7c full-scale confirmatory evaluation or Nigerian operator-data validation.
 
 ### Objective 4 checkpoint archive integrity audit
 
