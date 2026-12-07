@@ -1,6 +1,6 @@
 # Objective completion matrix (evidence-based, 7 December 2026)
 
-This matrix separates verified software/corpus work, reduced-scale research evidence, a full-configuration feasibility pilot, Objective A's implemented analysis protocol, and the still-pending confirmatory experiment programme. A test pass or one successful full-config run is not equivalent to completing a research objective.
+This matrix separates verified software/corpus work, Objective A domain-shift analysis and validation, the full-configuration feasibility pilot, the still-pending confirmatory experiment programme, and external validation requirements. A test pass or one successful full-config run is not equivalent to completing a research objective.
 
 ## Objective 1: quantify domain shifts
 
@@ -8,16 +8,27 @@ This matrix separates verified software/corpus work, reduced-scale research evid
 |---|---|---|
 | Corrected v7 and v7c corpus construction | Complete | Fingerprints recorded in `PREPROCESSING_CORRECTION_20261206.md` |
 | Cross-corpus array audit | Complete | Non-feature arrays identical; no unintended differing arrays |
-| Group isolation and target-parent integrity | Complete for audited corpora | CMAPSS 1,285 groups; 3W 242 groups; no cross-split group or target-parent mismatch |
+| Group isolation and target-parent integrity | Complete for audited corpora | CMAPSS and 3W group/split checks passed |
 | Source-training-only scaling | Complete for audited build | v7/v7c corpus audit |
 | Earlier channel/stressor diagnostics | Complete at exploratory scale | `EVIDENCE_20261205.md`; retain caveats |
-| Objective A analysis implementation | Implemented and CI-checked | Paired RBF-MMD now uses all matched groups by default; optional explicit cap; 1,999 permutations by default; full-group and shape-validation tests added |
-| Corrected v7 Objective A rerun | Pending execution | Must verify actual group counts, permutation count and output manifest |
-| Corrected v7c Objective A rerun | Pending execution | Separate sensitivity output; must verify actual group counts and permutation count |
-| v7/v7c result validation and comparison | Not started | Do not compare raw W3 MMD² across the different feature representations |
-| Objective A report/provenance archive | Not started | Archive only after successful runs and review; do not commit raw/large corpora |
+| Objective A analysis implementation | Complete | Paired RBF-MMD uses all matched groups by default; optional explicit cap; 1,999 permutations by default |
+| Corrected v7 Objective A analysis | Complete | 873 matched CMAPSS groups; 151 matched 3W groups; 1,999 permutations |
+| Corrected v7c Objective A sensitivity analysis | Complete | 873 matched CMAPSS groups; 151 matched 3W groups; 1,999 permutations |
+| Objective A independent output and reproducibility validation | Complete | Deterministic replay reproduced all four JSON summaries and feature/missingness CSVs for both corpora |
+| Objective A final repository archive | Pending | Generated result package, replay outputs, validation report and provenance manifest still need to be committed |
 | 3W within-window variability issue | Open scientific limitation | Window-centred v7c is a sensitivity representation, not proof the issue is resolved |
 | AI4I / ESPset temporal diagnostics | Not applicable | Static/tabular and spectral modalities, not temporal histories |
+
+### Objective A result summary
+
+| Corpus | Dataset | Matched groups | MMD² | p-value | Domain-classifier AUC |
+|---|---|---:|---:|---:|---:|
+| v7 | CMAPSS | 873 | 0.2494066276 | 0.0005 | 1.000000 |
+| v7 | 3W | 151 | 0.0119303753 | 0.0005 | 0.996537 |
+| v7c | CMAPSS | 873 | 0.2494066276 | 0.0005 | 1.000000 |
+| v7c | 3W | 151 | 0.7633234892 | 0.0005 | 0.994252 |
+
+All analyses used 1,999 paired permutations and all matched groups. p=0.0005 is the plus-one permutation resolution floor. Do not directly compare raw 3W MMD² values across v7 and v7c because their feature representations differ. AUC measures domain separability, not predictive-maintenance accuracy or adaptation benefit.
 
 ## Objective 2: design and implement the framework
 
@@ -25,7 +36,7 @@ This matrix separates verified software/corpus work, reduced-scale research evid
 |---|---|---|
 | NADiP implementation and resumable runner | Implemented | Source code, configuration and regression tests |
 | CPU/CUDA device-handling correction | Complete | PR #34 merged as `aa10be7f79914ac9f2e9fc793f38b22428a0e140` |
-| Automated tests | Passed | 187 passed on the corrected PR head |
+| Automated tests | Latest broad run: 188 passed, 1 failed, 5 errors | The failure and errors were caused by missing `onnx` in the environment; focused Objective A tests passed |
 | Reduced-scale component ablations | Complete, exploratory only | Legacy 140-run reduced ablation; not a substitute for full schedule |
 | Full-configuration feasibility | Passed for one run | T4 `full_nadip`, seed 42; ~55m53s, no OOM |
 | Full-scale component ablations | Not complete | Requires the 140-run v7 matrix and separate v7c sensitivity matrix |
@@ -59,13 +70,13 @@ This matrix separates verified software/corpus work, reduced-scale research evid
 - [x] Corrected v7 and v7c corpora built and fingerprint-verified.
 - [x] Cross-corpus and group-integrity audits completed.
 - [x] CPU/CUDA device fix merged.
-- [x] 187 automated tests passed on the corrected PR head.
 - [x] Reduced GPU smoke test passed.
 - [x] One full-configuration NADiP feasibility run completed on a T4 without OOM.
-- [x] Objective A paired-MMD implementation updated for all matched groups by default and 1,999 permutations; CI passed.
-- [ ] Corrected v7 Objective A analysis rerun completed.
-- [ ] Corrected v7c Objective A sensitivity rerun completed.
-- [ ] Objective A result validation, comparison and provenance archive completed.
+- [x] Objective A paired-MMD implementation updated for all matched groups by default and 1,999 permutations.
+- [x] Corrected v7 Objective A analysis completed.
+- [x] Corrected v7c Objective A sensitivity analysis completed.
+- [x] Objective A deterministic output validation and replay completed.
+- [ ] Objective A generated outputs, replay folders, validation report and provenance archive committed to Git.
 - [ ] Corrected v7 primary 140-run matrix completed and audited.
 - [ ] Corrected v7c sensitivity 140-run matrix completed and audited.
 - [ ] Full-scale matched-seed, Holm-adjusted and test-group bootstrap analyses generated.
@@ -74,4 +85,4 @@ This matrix separates verified software/corpus work, reduced-scale research evid
 - [ ] Nigerian operator data and field validation obtained.
 - [ ] Dissertation chapters, tables, abstract and conclusion regenerated from final verified results.
 
-**Current conclusion:** corpus preparation, software correction/testing, Objective A analysis implementation and one-run full-configuration GPU feasibility are complete. The corrected v7/v7c Objective A reruns are the immediate execution task. The confirmatory model matrices and external validation requirements remain outstanding.
+**Current conclusion:** corpus preparation, software correction/testing, Objective A analysis, and Objective A reproducibility validation are complete. The Objective A archival commit remains outstanding. The confirmatory model matrices and external validation requirements remain outstanding.
