@@ -1,6 +1,6 @@
-# Objective completion matrix (evidence-based, 6 December 2026)
+# Objective completion matrix (evidence-based, 7 December 2026)
 
-This matrix separates verified software/corpus work, reduced-scale research evidence, a full-configuration feasibility pilot, and the still-pending confirmatory experiment programme. A test pass or one successful full-config run is not equivalent to completing a research objective.
+This matrix separates verified software/corpus work, reduced-scale research evidence, a full-configuration feasibility pilot, Objective A's implemented analysis protocol, and the still-pending confirmatory experiment programme. A test pass or one successful full-config run is not equivalent to completing a research objective.
 
 ## Objective 1: quantify domain shifts
 
@@ -11,6 +11,11 @@ This matrix separates verified software/corpus work, reduced-scale research evid
 | Group isolation and target-parent integrity | Complete for audited corpora | CMAPSS 1,285 groups; 3W 242 groups; no cross-split group or target-parent mismatch |
 | Source-training-only scaling | Complete for audited build | v7/v7c corpus audit |
 | Earlier channel/stressor diagnostics | Complete at exploratory scale | `EVIDENCE_20261205.md`; retain caveats |
+| Objective A analysis implementation | Implemented and CI-checked | Paired RBF-MMD now uses all matched groups by default; optional explicit cap; 1,999 permutations by default; full-group and shape-validation tests added |
+| Corrected v7 Objective A rerun | Pending execution | Must verify actual group counts, permutation count and output manifest |
+| Corrected v7c Objective A rerun | Pending execution | Separate sensitivity output; must verify actual group counts and permutation count |
+| v7/v7c result validation and comparison | Not started | Do not compare raw W3 MMD² across the different feature representations |
+| Objective A report/provenance archive | Not started | Archive only after successful runs and review; do not commit raw/large corpora |
 | 3W within-window variability issue | Open scientific limitation | Window-centred v7c is a sensitivity representation, not proof the issue is resolved |
 | AI4I / ESPset temporal diagnostics | Not applicable | Static/tabular and spectral modalities, not temporal histories |
 
@@ -57,6 +62,10 @@ This matrix separates verified software/corpus work, reduced-scale research evid
 - [x] 187 automated tests passed on the corrected PR head.
 - [x] Reduced GPU smoke test passed.
 - [x] One full-configuration NADiP feasibility run completed on a T4 without OOM.
+- [x] Objective A paired-MMD implementation updated for all matched groups by default and 1,999 permutations; CI passed.
+- [ ] Corrected v7 Objective A analysis rerun completed.
+- [ ] Corrected v7c Objective A sensitivity rerun completed.
+- [ ] Objective A result validation, comparison and provenance archive completed.
 - [ ] Corrected v7 primary 140-run matrix completed and audited.
 - [ ] Corrected v7c sensitivity 140-run matrix completed and audited.
 - [ ] Full-scale matched-seed, Holm-adjusted and test-group bootstrap analyses generated.
@@ -65,4 +74,4 @@ This matrix separates verified software/corpus work, reduced-scale research evid
 - [ ] Nigerian operator data and field validation obtained.
 - [ ] Dissertation chapters, tables, abstract and conclusion regenerated from final verified results.
 
-**Current conclusion:** corpus preparation, software correction/testing and one-run full-configuration GPU feasibility are complete. The corrected confirmatory experiment programme and external validation requirements remain outstanding.
+**Current conclusion:** corpus preparation, software correction/testing, Objective A analysis implementation and one-run full-configuration GPU feasibility are complete. The corrected v7/v7c Objective A reruns are the immediate execution task. The confirmatory model matrices and external validation requirements remain outstanding.
