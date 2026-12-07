@@ -6,7 +6,7 @@ Research code, dataset preparation and reproducible experiments for the disserta
 
 This repository implements a multi-stage industrial time-series learning framework and keeps non-temporal datasets in separate modality-specific experiments.
 
-**Research status: 7 December 2026.** The corrected v7 primary and v7c sensitivity corpora are built and fingerprint-verified. Objective A's full-group analyses have completed for both corpora, and the outputs have passed deterministic replay validation. The original outputs, replay outputs, validation report, analysis script, corpus metadata, provenance and SHA-256 checksums are committed in `results/objective_a_archive_20261207/` (archive commit `a9ff76d394ac03404db88fdb0d3a613efae891b7`).
+**Research status: 7 December 2026.** Objective 3's independent held-out evidence audit and thesis-claims defensibility assessment are complete and archived. This closes the audit deliverable, not the outstanding full-scale confirmatory evaluation or Nigerian field-validation requirements. The corrected v7 primary and v7c sensitivity corpora are built and fingerprint-verified. Objective A's full-group analyses have completed for both corpora, and the outputs have passed deterministic replay validation. The original outputs, replay outputs, validation report, analysis script, corpus metadata, provenance and SHA-256 checksums are committed in `results/objective_a_archive_20261207/` (archive commit `a9ff76d394ac03404db88fdb0d3a613efae891b7`).
 
 ## 1. Current verified status
 
@@ -119,6 +119,14 @@ python scripts/objective2_readiness.py
 ```
 
 Use `--skip-tests` for a source/configuration-only pass. Reports are written to `results/objective2_readiness/`. The script does not train models, alter architecture, or launch either 140-run matrix. See [Objective 2 automation notes](docs/OBJECTIVE2_AUTOMATION.md) for scope and the explicit asset-adaptation design-review item.
+
+### Objective 3 held-out evidence audit
+
+The independent audit of held-out experimental evidence and thesis performance claims is complete. The extraction package read 13/13 expected source files and passed all 11 validation checks. The archived reduced-scale ablation covers 14 variants × ten seeds; checkpoint reload reproduced 140/140 runs with zero differences across 560 compared metrics. A 1,000-replicate held-out group bootstrap covers 307 groups and 2,859 rows.
+
+The evidence supports carefully qualified reporting of the historical reduced-scale results. It does not establish corrected-v7 full-scale superiority, a general benefit from GRL or SimCLR alone, domain invariance, or Nigerian field validity. The AI4I experiment is static/tabular and its third-party mirror bytes were not verified against UCI. See [Objective 3 evidence audit](docs/OBJECTIVE3_EVIDENCE_AUDIT.md), the [extraction report](experiments/objective3_evidence_extraction_v1/OBJECTIVE3_EVIDENCE_EXTRACTION.md), and the [objective completion matrix](docs/OBJECTIVE_COMPLETION_MATRIX.md).
+
+**Objective 3 audit: complete.** The corrected v7 and v7c 140-run confirmatory matrices and Nigerian operator-data validation remain pending.
 
 ### Confirmatory v7/v7c matrix audit
 
