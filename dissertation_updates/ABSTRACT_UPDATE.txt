@@ -1,13 +1,3 @@
-ABSTRACT, FINAL PARAGRAPH (replacement; reduced-scale evidence, revise after any full-scale run)
+ABSTRACT, FINAL PARAGRAPH (replacement; status as at 6 December 2026; revise after confirmatory matrices)
 
-The framework was evaluated on public benchmarks (NASA C-MAPSS and Petrobras 3W 2.0.0) and on a target domain
-simulated from them with stressors intended to represent Nigerian operating conditions. In a ten-seed experiment
-using a reduced model and training schedule, the full NADIP configuration achieved a higher mean target-domain
-AUPRC than a source-only Transformer (0.462 against 0.397); differences in F1 and
-remaining-useful-life error favoured NADIP on average but their 95% confidence intervals included zero. The AUPRC difference
-was driven by the 3W subset; on C-MAPSS alone its interval also included zero. Component
-ablations attributed AUPRC gains to the Weibull survival head and remaining-useful-life gains to source
-self-supervised pretraining and the XGBoost ensemble. They showed no measurable benefit from adversarial or
-contrastive domain adaptation, and source and target representations remained separable. These results are
-exploratory. They have not been confirmed with the full-scale model, on Nigerian operator telemetry or on edge
-hardware. The economic analysis is a scenario model, not measured savings.
+The framework was implemented and evaluated using public industrial benchmarks, with the Nigerian-relevant target domain generated through configured stressors applied to benchmark-derived windows. The corrected v7 and v7c corpora have been constructed and audited, and the software has passed 187 automated tests. A reduced GPU smoke test and a single full-configuration NADiP feasibility run (seed 42) completed on an NVIDIA Tesla T4; the latter completed the 50-epoch pretraining stage, 100-epoch contrastive stage, an early-stopped joint stage (26 epochs), and the survival stage without an out-of-memory failure. This single run does not constitute the planned 14-variant, ten-seed confirmatory evaluation. Earlier reduced-scale experiments are exploratory and do not establish full-scale model superiority; in those experiments, the pooled AUPRC advantage depended on 3W, the CMAPSS-only interval included zero, and no measurable benefit from adversarial or contrastive adaptation was demonstrated. The target domain is simulated rather than Nigerian operator telemetry. Consequently, Nigerian field validity, edge-device performance, and operational economic benefit remain unestablished. The economic analysis is a scenario model, not measured savings.

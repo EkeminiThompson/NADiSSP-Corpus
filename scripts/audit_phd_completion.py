@@ -205,22 +205,45 @@ def collect(root: Path) -> List[Check]:
         "None",
     )
     bootstrap_ok = bool(metrics and "def cluster_bootstrap_ci" in metrics)
-    if bootstrap_ok:
+    paired_script = _read(root, "scripts/analyse_group_bootstrap.py")
+    paired_bootstrap_ok = bool(
+        paired_script
+        and "rng.choice(names, size=len(names), replace=True)" in paired_script
+        and "vals(treatment, s, d, idx)" in paired_script
+        and "vals(reference, s, d, idx)" in paired_script
+    )
+    if bootstrap_ok and paired_bootstrap_ok:
         o3_result = "PASS"
         o3_expl = (
-            "cluster_bootstrap_ci is integrated on the assessed ref and resamples whole dataset/group clusters, not individual windows. "
-            "The reported intervals are marginal metric intervals, not paired group-bootstrap intervals for NADIP-minus-comparator differences."
+            "cluster_bootstrap_ci provides marginal whole-group intervals for individual models. "
+            "Separately, analyse_group_bootstrap.py draws one shared set of dataset-stratified group resamples "
+            "and evaluates treatment and reference on the identical sampled rows for each seed before averaging "
+            "paired differences. The paired script is implemented; corrected-v7/v7c execution remains outstanding."
+        )
+        o3_recommendation = (
+            "Run the paired group-bootstrap script on the completed corrected-v7 primary predictions and "
+            "v7c sensitivity predictions; keep legacy outputs exploratory."
+        )
+    elif bootstrap_ok:
+        o3_result = "WARNING"
+        o3_expl = (
+            "Marginal whole-group metric intervals are implemented, but a paired model-difference group-bootstrap "
+            "script using identical sampled groups for treatment and reference was not detected."
+        )
+        o3_recommendation = (
+            "Implement and test shared group resampling for treatment-reference differences before reporting paired group-bootstrap CIs."
         )
     else:
         o3_result = "FAIL"
         o3_expl = "cluster_bootstrap_ci is absent from src/evaluation/metrics.py on the assessed ref."
+        o3_recommendation = "Implement whole-group resampling; never resample overlapping windows independently."
     add(
-        "O3-02", "3", "Whole-group cluster bootstrap integrated; paired model-difference bootstrap distinguished",
+        "O3-02", "3", "Marginal and paired whole-group bootstrap methods correctly distinguished",
         o3_result,
-        f"assessed_ref_has_cluster_bootstrap_ci={bootstrap_ok}",
-        "src/evaluation/metrics.py",
+        f"marginal_cluster_bootstrap={bootstrap_ok}; paired_group_difference_bootstrap={paired_bootstrap_ok}",
+        "src/evaluation/metrics.py, scripts/analyse_group_bootstrap.py",
         o3_expl,
-        "If paired model-difference uncertainty is required, implement it using identical sampled groups for both models; do not label marginal intervals as paired.",
+        o3_recommendation,
         safe=False,
     )
     n_seeds = "n_seeds: 10" in (nadip_yaml or "")

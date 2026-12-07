@@ -1,12 +1,7 @@
 CHAPTER 3, around Section 3.4 (replacement)
 
-3.4.x  Role of the Petrobras 3W Dataset
+3.4.x Role of the Petrobras 3W Dataset
 
-3W Dataset 2.0.0 is used for event classification (no remaining-useful-life labels). Its windows are split by
-well/instance group into training, validation and test sets. Source-domain windows are the original data (real and
-3W-simulated instances); target-domain windows are stressor-perturbed copies that inherit their parent's split.
-3W is not assigned wholesale to the target domain, and no metric treats clean 3W as a held-out target.
+Petrobras 3W Dataset 2.0.0 is used for temporal event classification and domain-heterogeneity analysis; it has no remaining-useful-life ground truth and is not used to report RUL metrics. The corpus is partitioned by well/instance group into training, validation and test sets. Source-domain windows include the original real and dataset-simulated instances. Stressor-perturbed target views inherit the split of their source parent, so related windows do not cross partitions. The corrected v7 primary representation uses missing-aware handling; v7c is a separate window-centred sensitivity representation. Their corpus fingerprints and cross-corpus integrity audit are recorded in docs/PREPROCESSING_CORRECTION_20261206.md.
 
-Observed limitation: after global normalisation, most 50-sample 3W windows are almost constant, because
-differences between wells are far larger than variation within a window. Shift statistics and detection results for
-3W should be read with this in mind.
+A material limitation remains: between-well level differences are much larger than within-window temporal variation in many 3W channels. Consequently, after global normalisation, clean 50-sample windows can be nearly constant while stressor-generated target windows have greater within-window variation. This can influence shift statistics and classification. Window-centred preprocessing is evaluated as a sensitivity analysis; it should not be described as resolving the scientific issue until the separate v7c confirmatory results have been analysed. 3W findings must therefore be reported separately and interpreted cautiously.

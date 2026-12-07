@@ -1,0 +1,55 @@
+# Project completion report — evidence-bounded status
+
+**Repository snapshot:** `main`, head `0871490e487140c364c2ec6312d4ac59ef23c843`  
+**Report date:** 6 December 2026  
+**Purpose:** distinguish repository implementation, completed reduced-scale experiments, corrected-corpus work, deployment evidence and external dependencies. This is not a declaration that the dissertation is complete.
+
+## Executive finding
+
+The repository contains a substantial, tested research implementation and a completed **legacy reduced-scale** matched-seed ablation. It does not yet contain a completed dissertation-scale experiment, corrected-v7/v7c experiment results, Nigerian operator-data validation, or edge-device deployment measurements. A successful CI run validates software tests, not scientific objectives.
+
+## Evidence ledger
+
+| Workstream | State | Evidence / limitation |
+|---|---|---|
+| Core temporal modelling and experiment runner | Implemented | `src/`, `scripts/run_experiment.py`, versioned configs |
+| Legacy reduced-scale ablation | Executed: 140/140 | 14 variants × 10 seeds (42–51), reduced 2-layer / d_model 64 profile; `docs/EVIDENCE_20261205.md` |
+| Legacy checkpoint reload/reproduction | Executed: 140/140 | Exact recorded metric reproduction, max absolute difference 0.0; archive SHA-256 recorded; archive itself has no durable public URL |
+| 3W missingness correction | Implemented and audited | v7 and v7c corpus fingerprints and isolation checks in `CORPUS_AUDIT_REPORT.md` |
+| Corrected v7/v7c model runs | Not completed / not evidenced in repository | The execution ledger reports 0/140 v7 and 0/140 v7c; no corresponding committed run manifests or result aggregates |
+| Corrected statistical analysis | Not completed | Legacy bootstrap is exploratory and cannot validate v7/v7c |
+| GRL/SimCLR sensitivity on corrected corpus | Configured, not evidenced as executed | Runner exists; no completed result package |
+| Serving and deployment code | Implemented; partial evaluation | Host-only legacy measurements exist; newer evaluation script requires execution against verified checkpoints |
+| TreeSHAP | Not evidenced as executed | Code path exists; no completed SHAP artifact tied to final corrected model |
+| ESPset | Modality assessment only | Spectral data are not temporal sensor histories; no ESPset raw dataset is verified in this snapshot |
+| Nigerian operational validation | Protocol only | No ethics-approved operator telemetry, independent field cohort or facility-level validation |
+| Edge-device validation | Not measured | No Jetson/Raspberry Pi/industrial edge hardware evidence |
+| Tests / CI | **PASS on current `main`** | GitHub Actions run **645** (`47643430698`), commit `0871490e487140c364c2ec6312d4ac59ef23c843`; complete test job and completion-audit artifact uploaded. This is software validation only |
+
+## What can be claimed
+
+1. The software implements a multi-stage industrial time-series learning pipeline with group-aware splits, source-training normalisation, provenance/checkpoint handling and evaluation tooling.
+2. A reduced-scale legacy-corpus experiment completed 140 runs and has a separate 140/140 checkpoint reload/reproduction audit.
+3. A 3W preprocessing defect involving never-observed values was identified and corrected in a versioned corpus pathway; v7/v7c are fingerprinted and audited.
+4. Legacy results are exploratory because the held-out test split was used in earlier work and because the 3W simulated target has a known within-window-variability shortcut.
+
+## What must not be claimed
+
+- Dissertation-scale training is complete.
+- Corrected-v7/v7c results confirm the legacy ablation.
+- GRL or SimCLR provides a demonstrated independent benefit.
+- The 3W simulated target represents actual Nigerian operational conditions.
+- ESPset provides time-series RUL supervision.
+- The system has been validated on Nigerian oil-and-gas facilities or on edge hardware.
+- CI success establishes research-objective completion.
+
+## Immediate critical path
+
+1. Execute the full corrected v7 confirmatory matrix on persistent GPU/cloud compute, preserving seed-level records and checkpoints.
+2. Execute v7c as a predeclared representation sensitivity analysis, not a competing primary result.
+3. Run corrected paired-seed and test-group statistical analyses; report per-dataset results and 3W stressor/shortcut diagnostics.
+4. Complete deployment evaluation with the corrected model, then obtain target-device measurements separately.
+5. Obtain ethics approval and operator data before making field-validity claims.
+6. Archive the checkpoint bundle durably and preserve manifests, hashes, exact code revision and environment.
+
+See `OBJECTIVE_COMPLETION_MATRIX.md`, `FINAL_METHODS_AND_RESULTS_SUMMARY.md` and `EXTERNAL_DEPENDENCIES_AND_LIMITATIONS.md`.

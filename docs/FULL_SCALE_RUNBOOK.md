@@ -1,59 +1,59 @@
 # Full dissertation-scale run: runbook
 
-**Status: not run.** No GPU was available to the 5 December 2026 execution session, and the CPU estimate in
-`experiments/20261205_full_scale_cost_estimate/` makes a CPU run impractical. Nothing under
-`experiments/` is a full-scale result.
+**Execution status (6 December 2026): feasibility pilot passed; confirmatory matrices pending.** One `full_nadip` run (seed 42) completed using the full dissertation configuration on a Colab NVIDIA T4 without an out-of-memory failure. It took approximately 55 minutes 53 seconds. This is a feasibility result only: it is not the 14-variant × 10-seed v7 primary matrix and must not be counted as its first record. Its manifest was created for the one-variant/one-seed pilot.
 
-## What it runs
-`configs/dissertation_full.yaml`: 12 layers, d_model 192, schedules 50 / 100 / 50 / 20, seeds 42–51, the same
-corpus, split, threshold protocol and variant list as the reduced ablation. The GPU code path has **not** been
-exercised; run the smoke step below first.
+## Verified environment and software state
 
-## Steps (on a CUDA machine)
+- Repository main includes PR #34 merge commit `aa10be7f79914ac9f2e9fc793f38b22428a0e140`.
+- Corrected software suite: 187 tests passed on the PR head before merge.
+- Colab GPU feasibility: NVIDIA Tesla T4, 15.64 GB reported GPU memory; full-config `full_nadip`, seed 42 completed.
+- Stage 1: 50/50 epochs; stage 2: 100/100; stage 3 early-stopped at epoch 26; stage 4 completed.
+- Reduced GPU smoke test also passed. Neither smoke nor feasibility pilot is confirmatory evidence.
+
+## Canonical protocol
+
+Use [docs/evidence/COLAB_EXECUTION_GUIDE.md](evidence/COLAB_EXECUTION_GUIDE.md) for the full procedure.
+
+- Primary corpus: v7, fingerprint `d32870e90d7197237c028f373ad06aa2bcff8500aeabbd65d48970a47f6b474f`.
+- Sensitivity corpus: v7c, fingerprint `1385a0607203dfb53115e94f79b71b43339b09c009c2ff9441869ab6fccd2bdb`.
+- Full model: `configs/dissertation_full.yaml`; 12 layers, d_model 192, stage schedules 50 / 100 / 50 / 20 epochs.
+- Seeds: 42–51.
+- Variants: the 14 predeclared variants in `scripts/run_experiment.py`.
+- Planned programme: 140 v7 primary runs plus 140 separate v7c sensitivity runs.
+
+## Required separation of outputs
+
+Do not reuse the feasibility-pilot directories for the full matrix. The pilot manifest contains only `full_nadip` and seed 42. Start the confirmatory matrix in a fresh output directory and a fresh checkpoint directory, with all 14 variants and seeds 42–51 in the initial command. Keep v7c in its own corpus, output, checkpoint and manifest paths.
+
+## v7 primary matrix
 
 ```bash
-git clone https://github.com/EkeminiThompson/NADiSSP-Corpus && cd NADiSSP-Corpus
-python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt   # CUDA build of torch
-python -m pytest -q
-
-# corpus: CMAPSS text files in data/raw/CMAPSS, the petrobras/3W repository in data/raw/3W
-python scripts/prepare_corpus.py --set paths.processed_dir=data/processed_candidate_v5
-# the recorded fingerprint must be b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d
-
-# GPU smoke run (uncommitted-code guard stays on; results go to a throwaway directory)
-python scripts/run_experiment.py --config configs/reduced_cpu_ablation.yaml \
-  --processed-dir data/processed_candidate_v5 --seeds 42 --variants full_nadip source_only_transformer \
-  --output-dir /tmp/gpu_smoke --checkpoint-dir /tmp/gpu_smoke_ckpt
-
-# measure this GPU before committing to the full run
-python scripts/estimate_full_scale_cost.py --config configs/dissertation_full.yaml \
-  --processed-dir data/processed_candidate_v5 --output experiments/cost_estimate_gpu.json
-
-# headline pair first, then everything (same output directory: completed runs are skipped)
-ARGS="--config configs/dissertation_full.yaml --processed-dir data/processed_candidate_v5 \
-  --output-dir experiments/<date>_full_scale_v1 --checkpoint-dir /persistent/ckpt_full_v1"
-python scripts/run_experiment.py $ARGS --variants full_nadip source_only_transformer
-python scripts/run_experiment.py $ARGS
+python scripts/run_experiment.py \
+  --config configs/dissertation_full.yaml \
+  --processed-dir data/processed_v7 \
+  --set data.w3_missing_policy=train_mean \
+  --output-dir /persistent/nadip_v7_confirmatory_20261206 \
+  --checkpoint-dir /persistent/nadip_v7_confirmatory_checkpoints_20261206 \
+  --seeds 42 43 44 45 46 47 48 49 50 51
 ```
 
-The manifest records the variant list of the first invocation; `aggregate.json` and `seed_completion.json`
-cover the variants of the most recent one, so finish with the full command.
+## v7c sensitivity matrix
 
-## Resuming
-Rerun the same command. Stages 1–3 resume at the last finished epoch; stage 4 and 5 rerun from the stage-3
-checkpoint. Checkpoints carry SHA-256 sidecars and run identity and are refused if they do not match.
-`--status-only` lists progress; `--retry-failed` retries failed runs and keeps the earlier failure record.
-Keep the checkpoint directory on persistent storage (cloud notebooks lose local disk).
-
-## After it finishes
 ```bash
-python scripts/run_objective1_diagnostics.py $COMMON --output-dir experiments/<date>_objective1_full_v1 \
-  --experiment-dir experiments/<date>_full_scale_v1 --checkpoint-dir /persistent/ckpt_full_v1
-python scripts/analyse_group_bootstrap.py --experiment-dir experiments/<date>_full_scale_v1 \
-  --processed-dir data/processed_candidate_v5 --output-dir experiments/<date>_full_scale_bootstrap_v1
-python scripts/make_experiment_report.py --experiment-dir experiments/<date>_full_scale_v1 \
-  --diagnostics-dir experiments/<date>_objective1_full_v1 --output-dir experiments/<date>_full_scale_report_v1 \
-  --label "FULL dissertation-scale protocol"
+python scripts/run_experiment.py \
+  --config configs/dissertation_full.yaml \
+  --processed-dir data/processed_v7c \
+  --set data.w3_missing_policy=train_mean \
+  --set data.w3_representation=window_centred \
+  --output-dir /persistent/nadip_v7c_sensitivity_20261206 \
+  --checkpoint-dir /persistent/nadip_v7c_sensitivity_checkpoints_20261206 \
+  --seeds 42 43 44 45 46 47 48 49 50 51
 ```
-(`$COMMON` = `--config configs/dissertation_full.yaml --processed-dir data/processed_candidate_v5`.)
-Archive checkpoints as a release asset or external storage; their hashes are already in each run record.
+
+Use persistent storage. Resume each matrix with the exact same config, seed list and paths. Inspect with `--status-only`; aggregate only after all planned records have terminal statuses. Do not combine matrices or silently omit failures.
+
+## Completion gate
+
+A matrix is complete only when all 140 expected variant/seed records have reviewed terminal statuses; failures and not-applicable runs are explained; checkpoint hashes and reloads are verified; matched-seed contrasts and test-group bootstrap analyses are generated; per-dataset results and limitations are reported; and manifests, environment metadata, logs and checksums are archived durably.
+
+The benchmark-derived target domain is simulated. It is not Nigerian operator telemetry or field validation. A passing test suite and a successful single-run feasibility pilot do not establish model superiority or completion of the dissertation objectives.

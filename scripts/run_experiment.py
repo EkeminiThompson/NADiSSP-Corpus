@@ -43,6 +43,22 @@ DEFAULT_VARIANTS = (
 )
 
 
+def parse_shard(value: str) -> tuple[int, int]:
+    """Parse and validate a shard as a zero-based index and positive shard count."""
+    try:
+        parts = value.split("/")
+        if len(parts) != 2:
+            raise ValueError
+        shard, n_shards = (int(part) for part in parts)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("shard must be written as i/n using integers") from exc
+    if n_shards < 1:
+        raise argparse.ArgumentTypeError("shard count n must be at least 1")
+    if shard < 0 or shard >= n_shards:
+        raise argparse.ArgumentTypeError("shard index i must satisfy 0 <= i < n")
+    return shard, n_shards
+
+
 def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -123,13 +139,14 @@ def main() -> None:
     ap.add_argument("--checkpoint-dir", default=None)
     ap.add_argument("--seeds", type=int, nargs="+", default=list(range(42, 52)))
     ap.add_argument("--variants", nargs="+", default=list(DEFAULT_VARIANTS), choices=sorted(VARIANTS))
-    ap.add_argument("--shard", default="0/1", help="i/n: run only every n-th (variant, seed) job, offset i")
+    ap.add_argument("--shard", type=parse_shard, default=(0, 1), help="i/n: run only every n-th (variant, seed) job, offset i")
     ap.add_argument("--max-runs", type=int, default=None, help="stop after this many new runs")
     ap.add_argument("--retry-failed", action="store_true")
     ap.add_argument("--status-only", action="store_true")
     ap.add_argument("--aggregate-only", action="store_true")
     ap.add_argument("--allow-dirty", action="store_true", help="permit uncommitted source (smoke runs only)")
     a = ap.parse_args()
+    shard, n_shards = a.shard
     if not a.output_dir:
         ap.error("--output-dir is required")
     if len(set(a.seeds)) != len(a.seeds):
@@ -178,7 +195,6 @@ def main() -> None:
         if git["dirty"] and not a.allow_dirty:
             raise SystemExit("Uncommitted changes under src/, scripts/ or configs/: commit first so results "
                              "can be tied to a commit (or pass --allow-dirty for a smoke run).")
-        shard, n_shards = (int(x) for x in a.shard.split("/"))
         new = 0
         for i, (v, s) in enumerate(jobs):
             if i % n_shards != shard:

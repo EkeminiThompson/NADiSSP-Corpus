@@ -1,16 +1,38 @@
 """Resume determinism, checkpoint validation, portable identity, aggregation and config pins."""
 
 import copy
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
 import torch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from run_experiment import parse_shard  # noqa: E402
 from src.config import load_config
 from src.experiment.aggregate import aggregate_records, holm
 from src.experiment.provenance import (experiment_fingerprint, portable_config, verify_checksums, write_checksums,
                                        write_json)
 from src.training import runner
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("0/1", (0, 1)),
+    ("2/4", (2, 4)),
+    ("9/10", (9, 10)),
+])
+def test_parse_shard_accepts_valid_zero_based_shards(value, expected):
+    assert parse_shard(value) == expected
+
+
+@pytest.mark.parametrize("value", ["", "1", "1/2/3", "x/2", "0/0", "1/0", "-1/2", "2/2"])
+def test_parse_shard_rejects_invalid_shards(value):
+    import argparse
+
+    with pytest.raises(argparse.ArgumentTypeError):
+        parse_shard(value)
 
 
 def test_full_config_is_dissertation_scale():

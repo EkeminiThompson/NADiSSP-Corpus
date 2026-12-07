@@ -115,8 +115,11 @@ def _load_checkpoint(path: Path, identity: Optional[Dict] = None) -> Dict:
 def predict(model: NADIP, X: torch.Tensor, use_weibull: bool, batch: int = 256) -> Dict[str, np.ndarray]:
     model.eval()
     zs, rl, rw, fl = [], [], [], []
+    # Inference follows the model's actual device. The global training DEVICE may
+    # be CUDA even when a checkpoint is deliberately loaded on CPU.
+    device = next(model.parameters()).device
     for i in range(0, len(X), batch):
-        out = model(X[i:i + batch].to(DEVICE))
+        out = model(X[i:i + batch].to(device))
         zs.append(out["z"].cpu()); rl.append(out["rul"].cpu()); fl.append(torch.sigmoid(out["fail_logit"]).cpu())
         rw.append(model.weibull.rul_median(out["z"]).cpu())
     cap = model.rul_scale
@@ -148,7 +151,7 @@ def predict_trained(t: Trained, X: torch.Tensor, dataset_ids: np.ndarray) -> Dic
     out = predict(t.model, X, t.variant.use_weibull)
     out["transformer_rul"], out["transformer_fail_prob"] = out["rul"].copy(), out["fail_prob"].copy()
     if t.xgb is not None:
-        feats, _ = window_features(X.numpy(), dataset_ids)
+        feats, _ = window_features(X.detach().cpu().numpy(), dataset_ids)
         Z = np.concatenate([out["z"], feats, out["rul"][:, None]], axis=1)
         w = t.xgb["weight"]
         if t.xgb.get("reg") is not None:
@@ -170,16 +173,19 @@ def _batches(idx: np.ndarray, bs: int, rng: np.random.Generator, drop_last: bool
 
 def _task_losses(model: NADIP, out: Dict, bundle: Bundle, rows: np.ndarray, use_weibull: bool, lam_surv: float):
     t = torch.from_numpy(rows)
+    # Match labels/masks to the model outputs, not the process-wide training
+    # DEVICE. This also keeps isolated CPU loss checks valid in CUDA notebooks.
+    device = out["rul"].device
     scale = model.rul_scale
-    m_rul = bundle.has_rul[t].to(DEVICE)
-    rul = bundle.rul[t].to(DEVICE)
-    fail = bundle.fail[t].to(DEVICE)
-    ones = torch.ones(len(rows), dtype=torch.bool, device=DEVICE)
+    m_rul = bundle.has_rul[t].to(device)
+    rul = bundle.rul[t].to(device)
+    fail = bundle.fail[t].to(device)
+    ones = torch.ones(len(rows), dtype=torch.bool, device=device)
     l_rul = masked_mse(out["rul"] / scale, rul / scale, m_rul)
     l_cls = masked_bce(out["fail_logit"], fail, ones)
     l_surv = out["z"].sum() * 0.0
     if use_weibull and m_rul.any():
-        ev = bundle.survival_event[t].to(DEVICE)[m_rul].float()
+        ev = bundle.survival_event[t].to(device)[m_rul].float()
         l_surv = lam_surv * model.weibull.nll(rul[m_rul].clamp(min=1.0), ev, out["z"][m_rul])
     return l_rul, l_cls, l_surv
 
