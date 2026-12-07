@@ -77,6 +77,7 @@ The archived reduced-scale combined-model contrast favours the full NADiP treatm
 | ONNX parity | Partial, neural component only | XGBoost not exported; no INT8 target-device validation |
 | Edge-device latency | Blocked | Intended Jetson / Raspberry Pi / production hardware not yet tested |
 | Within-dataset unseen-group evaluation | Complete in audited split design | Group-disjoint split; broader split replication remains desirable |
+| Checkpoint archive integrity and metadata audit | Complete — 7 Dec 2026 | 91/91 SHA-256 manifest entries verified; ten-seed metadata audit (seeds 42–51, config `8feca1f4694f1847`) passed; see `docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md`. Archive integrity only, not model validation |
 | Nigerian field validation | Blocked | Requires operator telemetry, approvals and an agreed validation protocol |
 
 ## Release gate
@@ -91,6 +92,7 @@ The archived reduced-scale combined-model contrast favours the full NADiP treatm
 - [x] Corrected v7c Objective A sensitivity analysis completed.
 - [x] Objective A deterministic output validation and replay completed.
 - [x] Objective A generated outputs, replay folders, validation report and provenance archive committed to Git (`results/objective_a_archive_20261207/`).
+- [x] Objective 4 checkpoint archive integrity and ten-seed metadata audit passed (91 manifest entries); this does not complete Objective 4 overall.
 - [ ] Corrected v7 primary 140-run matrix completed and audited.
 - [ ] Corrected v7c sensitivity 140-run matrix completed and audited.
 - [ ] Full-scale matched-seed, Holm-adjusted and test-group bootstrap analyses generated.
