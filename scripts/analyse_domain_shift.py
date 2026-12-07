@@ -66,11 +66,11 @@ def paired_mmd(source,target,permutations,seed):
     bandwidth=max(float(np.median(positive)) if len(positive) else 1.0,1e-12)
     k=np.exp(-d/(2*bandwidth)); observed=float((k[:n,:n].sum()+k[n:,n:].sum()-2*k[:n,n:].sum())/(n*n))
     exceed=0
+    base=np.arange(n)
     for _ in range(permutations):
         swap=rng.random(n)<.5
-        a=np.where(swap[:,None],target,source); b=np.where(swap[:,None],source,target)
-        z=np.vstack([a,b]); kd=np.exp(-cdist(z,z,"sqeuclidean")/(2*bandwidth))
-        value=(kd[:n,:n].sum()+kd[n:,n:].sum()-2*kd[:n,n:].sum())/(n*n)
+        ia=np.where(swap,base+n,base); ib=np.where(swap,base,base+n)
+        value=(k[np.ix_(ia,ia)].sum()+k[np.ix_(ib,ib)].sum()-2*k[np.ix_(ia,ib)].sum())/(n*n)
         exceed+=int(value>=observed)
     return {"mmd2":observed,"pvalue":float((exceed+1)/(permutations+1)),"n_groups":int(n),
             "permutations":int(permutations),"kernel":"RBF; median squared-distance bandwidth; paired group swaps"}
