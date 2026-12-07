@@ -29,7 +29,7 @@ python scripts/analyse_domain_shift.py \
 - `raw_missingness.csv`: raw 3W missingness recorded by the loader before imputation.
 - `domain_shift_report.md`: corpus fingerprint, analysis population, outputs, and interpretation safeguards.
 
-The multivariate representation contains per-channel window mean, standard deviation, 10th percentile, 90th percentile, and linear trend. Source and target windows are averaged within physical group before multivariate inference. MMD permutations swap source/target labels within each matched group. The domain classifier uses GroupShuffleSplit so windows from a physical group cannot appear in both its training and test folds.
+The multivariate representation contains per-channel window mean, standard deviation, 10th percentile, 90th percentile, and linear trend. Source and target windows are averaged within physical group before multivariate inference. MMD permutations swap source/target labels within each matched group. By default, all matched groups are used; `--mmd-max-groups N` enables an explicit, reproducible cap for resource-constrained sensitivity runs. The default is 1,999 permutations (minimum supported CLI value: 199). The domain classifier uses GroupShuffleSplit so windows from a physical group cannot appear in both its training and test folds.
 
 ## Scientific boundaries
 
@@ -41,7 +41,7 @@ The multivariate representation contains per-channel window mean, standard devia
 6. These analyses quantify benchmark and simulated-domain differences; they do not establish Nigerian field generalisability.
 7. Run v7 and v7c separately. Do not pool their outputs.
 
-## Validation
+## MMD sampling and permutation settings\n\nThe MMD statistic uses all matched equipment groups by default; it does not silently subsample at 300 groups. The result records the number of available and sampled groups. For an explicitly capped sensitivity run, pass `--mmd-max-groups 300` and report that cap. The paired label-swap test assumes source and target group summaries are valid matched pairs and exchangeable under the null.\n\nThe plus-one permutation p-value has minimum resolution `1/(B+1)`, where `B` is the number of permutations. With 1,999 permutations, the minimum reportable value is 0.0005.\n\n## Validation
 
 Run the focused helper tests with:
 
