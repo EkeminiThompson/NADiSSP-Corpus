@@ -15,7 +15,7 @@ This matrix separates verified software/corpus work, Objective A domain-shift an
 | Corrected v7 Objective A analysis | Complete | 873 matched CMAPSS groups; 151 matched 3W groups; 1,999 permutations |
 | Corrected v7c Objective A sensitivity analysis | Complete | 873 matched CMAPSS groups; 151 matched 3W groups; 1,999 permutations |
 | Objective A independent output and reproducibility validation | Complete | Deterministic replay reproduced all four JSON summaries and feature/missingness CSVs for both corpora |
-| Objective A final repository archive | Pending | Generated result package, replay outputs, validation report and provenance manifest still need to be committed |
+| Objective A final repository archive | Complete | Checksummed archive committed at `results/objective_a_archive_20261207/`; commit `a9ff76d394ac03404db88fdb0d3a613efae891b7` |
 | 3W within-window variability issue | Open scientific limitation | Window-centred v7c is a sensitivity representation, not proof the issue is resolved |
 | AI4I / ESPset temporal diagnostics | Not applicable | Static/tabular and spectral modalities, not temporal histories |
 
@@ -76,7 +76,7 @@ All analyses used 1,999 paired permutations and all matched groups. p=0.0005 is 
 - [x] Corrected v7 Objective A analysis completed.
 - [x] Corrected v7c Objective A sensitivity analysis completed.
 - [x] Objective A deterministic output validation and replay completed.
-- [ ] Objective A generated outputs, replay folders, validation report and provenance archive committed to Git.
+- [x] Objective A generated outputs, replay folders, validation report and provenance archive committed to Git (`results/objective_a_archive_20261207/`).
 - [ ] Corrected v7 primary 140-run matrix completed and audited.
 - [ ] Corrected v7c sensitivity 140-run matrix completed and audited.
 - [ ] Full-scale matched-seed, Holm-adjusted and test-group bootstrap analyses generated.
@@ -85,4 +85,4 @@ All analyses used 1,999 paired permutations and all matched groups. p=0.0005 is 
 - [ ] Nigerian operator data and field validation obtained.
 - [ ] Dissertation chapters, tables, abstract and conclusion regenerated from final verified results.
 
-**Current conclusion:** corpus preparation, software correction/testing, Objective A analysis, and Objective A reproducibility validation are complete. The Objective A archival commit remains outstanding. The confirmatory model matrices and external validation requirements remain outstanding.
+**Current conclusion:** corpus preparation, software correction/testing, Objective A analysis, Objective A reproducibility validation, and Objective A evidence archiving are complete. The corrected v7/v7c confirmatory model matrices and external validation requirements remain outstanding.
