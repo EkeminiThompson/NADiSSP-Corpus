@@ -43,3 +43,24 @@ def test_paired_mmd_returns_permutation_probability():
     assert result["n_groups"] == 12
     assert 0 < result["pvalue"] <= 1
     assert result["mmd2"] >= 0
+
+
+def test_paired_mmd_uses_all_groups_unless_explicitly_capped():
+    rng = np.random.default_rng(21)
+    source = rng.normal(size=(350, 3))
+    target = source + 0.2
+    full = paired_mmd(source, target, permutations=19, seed=42)
+    capped = paired_mmd(source, target, permutations=19, seed=42, max_groups=100)
+    assert full["n_groups"] == 350
+    assert full["n_groups_available"] == 350
+    assert full["max_groups"] == 0
+    assert capped["n_groups"] == 100
+    assert capped["n_groups_available"] == 350
+
+
+def test_paired_mmd_rejects_unmatched_group_matrices():
+    source = np.zeros((12, 3))
+    target = np.zeros((11, 3))
+    import pytest
+    with pytest.raises(ValueError, match="equally shaped"):
+        paired_mmd(source, target, permutations=19, seed=42)
