@@ -1,6 +1,6 @@
 # Thesis evidence index
 
-This index maps dissertation claims to repository evidence and identifies where evidence is absent.
+This index maps dissertation claims to repository evidence and identifies where evidence is absent. Status updated 7 December 2026.
 
 | Thesis area / claim | Implementation or evidence | Status / qualification |
 |---|---|---|
@@ -8,6 +8,8 @@ This index maps dissertation claims to repository evidence and identifies where 
 | Group-aware splitting and leakage controls | Corpus audit JSON and `docs/evidence/CORPUS_AUDIT_REPORT.md` | Split/group/parent-link checks recorded; test split reused in earlier work |
 | 3W missing-value correction | `configs/corpus_v7_missing_aware.yaml`, `docs/PREPROCESSING_CORRECTION_20261206.md` | v7 corrects never-observed values; does not solve flat/frozen 3W windows or simulation shortcut |
 | Window-centred sensitivity | `configs/corpus_v7_window_centred.yaml` | v7c is sensitivity-only; no model result may be inferred from corpus audit |
+| Objective A domain-shift protocol | `scripts/analyse_domain_shift.py`, `docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md`, `tests/test_domain_shift_analysis.py` | Implemented; all matched groups used by default; 1,999 paired permutations; CI passed; corrected corpus reruns still pending |
+| Objective A corrected empirical results | Future v7 and v7c analysis output directories | Not yet available; do not quote updated MMD or p-values until reruns finish and outputs are reviewed |
 | Model architecture and stages | `src/models/`, `src/training/runner.py`, `src/training/variants.py` | Implementation present; dissertation-scale GPU run outstanding |
 | Legacy reduced-scale performance | `docs/EVIDENCE_20261205.md`, `experiments/20261205_reduced_report_v1/tables.md` | 140-run exploratory evidence; benchmark-derived simulated target |
 | Legacy component contrasts | `experiments/20261206_legacy_group_bootstrap_cmapss_v1/group_bootstrap.json` and W3 counterpart | Legacy only; no transfer to corrected v7 |
