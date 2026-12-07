@@ -6,7 +6,7 @@ Research code, dataset preparation and reproducible experiments for the disserta
 
 This repository implements a multi-stage industrial time-series learning framework and keeps non-temporal datasets in separate modality-specific experiments.
 
-**Research status: 7 December 2026.** The corrected v7 primary and v7c sensitivity corpora are built and fingerprint-verified. Objective A's full-group analyses have completed for both corpora, and the outputs have passed deterministic replay validation. The original outputs, replay outputs and validation report are currently in the Colab working directory; the final repository archive/commit is still pending.
+**Research status: 7 December 2026.** The corrected v7 primary and v7c sensitivity corpora are built and fingerprint-verified. Objective A's full-group analyses have completed for both corpora, and the outputs have passed deterministic replay validation. The original outputs, replay outputs, validation report, analysis script, corpus metadata, provenance and SHA-256 checksums are committed in `results/objective_a_archive_20261207/` (archive commit `a9ff76d394ac03404db88fdb0d3a613efae891b7`).
 
 ## 1. Current verified status
 
@@ -18,7 +18,7 @@ This repository implements a multi-stage industrial time-series learning framewo
 | Group/split integrity | Passed for audited corpora | Group-disjoint checks and target-parent integrity checks completed |
 | Objective A analysis | Complete | v7 primary and v7c sensitivity; all matched groups; 1,999 paired permutations |
 | Objective A reproducibility audit | Passed, 7 Dec 2026 | Both analyses rerun with seed 42; JSON metrics, feature CSVs and missingness CSVs reproduced exactly |
-| Objective A archival | Pending | Generated result package and provenance still need to be committed |
+| Objective A archival | Complete | Checksummed archive, original/replay outputs, validation report and provenance committed under `results/objective_a_archive_20261207/` |
 | Software tests | Objective A focused tests passed; latest broader run: 188 passed, 1 failed, 5 errors | The single failure and five errors were caused by missing `onnx` in that environment, outside Objective A |
 | Full-config feasibility | One `full_nadip`, seed 42 completed on Colab T4 | Feasibility only; not a 140-run matrix |
 | v7 confirmatory matrix | Not evidenced complete | 14 variants × 10 seeds = 140 runs |
@@ -50,9 +50,9 @@ The audit recorded:
 - Validation report: `results/objective_a_validation_report_20261207_082935.txt`
 - Replay directories: `results/objective_a_validation_replay_v7_20261207_082935/` and `results/objective_a_validation_replay_v7c_20261207_082935/`
 
-The replay reproduced the original JSON metrics exactly for all four dataset/representation combinations. Both `feature_shift.csv` and `raw_missingness.csv` reproduced for v7 and v7c. The audit completed successfully. These generated files remain local to the Colab runtime until the archival step is committed.
+The replay reproduced the original JSON metrics exactly for all four dataset/representation combinations. Both `feature_shift.csv` and `raw_missingness.csv` reproduced for v7 and v7c. The audit completed successfully. The generated outputs and provenance are now preserved in the committed repository archive at `results/objective_a_archive_20261207/`.
 
-To create the checksummed, repository-ready evidence package after restoring the Colab result directories, pull this branch and run `python scripts/archive_objective_a.py` from the repository root. The script verifies the analysis-script hash and required files, copies original and replay outputs plus corpus metadata, writes provenance and SHA-256 checksums, commits the package, pushes the branch, and verifies the remote commit. It deliberately excludes the full processed corpus arrays.
+The checksummed evidence package has already been created and pushed. Do not rerun `python scripts/archive_objective_a.py` against the existing archive directory; it is intentionally non-overwriting. The archive deliberately excludes the full processed corpus arrays.
 
 ## 3. Research design and model
 
