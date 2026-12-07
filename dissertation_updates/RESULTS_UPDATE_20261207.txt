@@ -1,0 +1,44 @@
+CHAPTER FOUR — RESULTS UPDATE / INSERTION NOTES
+Evidence cut-off: 7 December 2026
+
+This insert records results that can be supported by the current repository evidence. It does not replace the full-scale corrected-v7/v7c confirmatory results, which remain outstanding.
+
+4.x Corrected-corpus domain-shift analysis (Objective A)
+
+The corrected v7 primary and v7c window-centred sensitivity corpora were fingerprinted and audited. The paired RBF-MMD analysis used all available matched equipment groups and 1,999 paired source/target group-label permutations separately within CMAPSS and Petrobras 3W. Results were:
+
+| Corpus | Dataset | Matched groups | MMD² | p-value | Domain-classifier AUC |
+|---|---|---:|---:|---:|---:|
+| v7 | CMAPSS | 873 | 0.2494066276 | 0.0005 | 1.000000 |
+| v7 | 3W | 151 | 0.0119303753 | 0.0005 | 0.996537 |
+| v7c | CMAPSS | 873 | 0.2494066276 | 0.0005 | 1.000000 |
+| v7c | 3W | 151 | 0.7633234892 | 0.0005 | 0.994252 |
+
+The plus-one permutation p-value of 0.0005 is the resolution floor for 1,999 permutations. The high domain-classifier AUCs indicate strong source/target separability, not predictive performance or successful adaptation. The raw 3W MMD² values should not be compared directly between v7 and v7c because their representations differ. Deterministic replay reproduced all four JSON summaries and the feature-shift and raw-missingness CSV outputs exactly. The checksummed archive is `results/objective_a_archive_20261207/`.
+
+4.x Independent evidence audit and extraction (Objective 3 audit deliverable)
+
+The independent audit read 13/13 expected source files and passed 11/11 validation checks. It reproduced 140/140 historical reduced-scale checkpoint reloads, with zero differences across 560 metric comparisons within the specified tolerance. A held-out group bootstrap used 1,000 replicates, 307 groups and 2,859 rows. The completed extraction package is `experiments/objective3_evidence_extraction_v1/`. These findings establish auditability and reproducibility of the historical reduced-scale evidence; they are not corrected-v7 full-scale model results.
+
+4.x ESPset pump-held-out spectral fault diagnosis
+
+A separate leave-one-pump-out experiment evaluated 5,737 spectra from 11 pumps and 12,103 frequency bins. Four classes were retained: normal, Misalignment, Rubbing and Unbalance. Faulty-sensor labels were excluded. The engineered-feature XGBoost model achieved AUPRC 0.8617 (95% pump-cluster bootstrap CI 0.8012–0.9165), F1 0.8212, accuracy 0.9292 and macro-F1 0.7089. Spectrum XGBoost achieved AUPRC 0.7293; spectral CNN and spectrally normalised CNN achieved 0.2836 and 0.3360.
+
+These results concern frequency-domain fault classification, not temporal prognostics or RUL. Class counts were imbalanced (4,801 normal, 70 Misalignment, 290 Rubbing and 576 Unbalance); Misalignment occurred on only two pumps. Official raw-data release/provenance/licensing verification and independent Nigerian vibration-spectrum validation remain outstanding. The results and fold-level files are in `results_pump_only/espset/lopo/`.
+
+4.x Deployment and robustness evidence (Objective 4 partial)
+
+The archived batch-one full NADiP CPU inference path, including XGBoost when enabled, recorded mean latency 11.7347 ms, p50 11.6782 ms, p95 12.7787 ms, throughput 85.2175 sequences/s and peak RSS 433.29 MB on macOS 10.15.8 x86_64. Neural-only ONNX parity was confirmed for seeds 42–44 with AUPRC differences of approximately 10^-7. ONNX latency means were 1.379 ms, 0.917 ms and 1.010 ms for seeds 42, 43 and 44. The ONNX export excludes XGBoost; these are host measurements, not edge-device or production measurements.
+
+The three-seed benchmark-derived outage/EWC simulation showed mixed recovery: seeds 42 and 43 did not meet the defined validation tolerance within the tested adaptation schedule, while seed 44 met it at epoch 2. The checkpoint archive-integrity audit verified 91/91 SHA-256 entries and ten-seed metadata for configuration fingerprint `8feca1f4694f1847`. Raw deployment outputs, configuration, provenance and checksums are preserved in `docs/objective4/raw_artifacts_20261205/`.
+
+4.x Overall status and interpretation
+
+The completed work includes the corrected-corpus domain-shift analysis and reproducibility archive, the Objective 3 evidence-audit/extraction deliverable, the separate ESPset LOPO spectral classification experiment, and preservation/integrity checks for deployment and checkpoint artifacts. The reduced-scale legacy 140-run experiment remains exploratory. The full corrected-v7 primary matrix (14 variants × 10 seeds) and separate v7c sensitivity matrix (14 × 10 seeds) are still outstanding. The target domain is benchmark-derived simulation, not Nigerian operator telemetry. Therefore no corrected full-scale superiority claim, Nigerian field-validation claim, full-ensemble ONNX parity claim, edge-device validation claim or production-readiness claim is supported at this stage.
+
+Canonical status and supporting evidence:
+- `docs/RESEARCH_ACCOMPLISHMENTS_20261207.md`
+- `docs/OBJECTIVE_COMPLETION_MATRIX.md`
+- `docs/evidence/THESIS_EVIDENCE_INDEX.md`
+- `docs/objective3/OBJECTIVE3_STATUS_20261207.md`
+- `docs/objective4/OBJECTIVE4_STATUS_20261207.md`

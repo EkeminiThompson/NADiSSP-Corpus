@@ -69,3 +69,14 @@ This status note supersedes any earlier wording in this document that describes 
 ## Objective 3 evidence package archival update — 7 December 2026
 
 PR #44 merged the two previously uncommitted evidence tables into `main`: `experiments/objective3_evidence_extraction_v1/objective3_file_manifest.csv` and `objective3_metrics.csv`. The package now contains both tables alongside the evidence summary JSON, extraction report and SHA-256 manifest. Merge commit: `0e9fb0b0ca6061d061c1a6615fbb2497c9012be1`. The Colab test suite passed 204 tests with 36 warnings. This completes the audit/extraction/archive deliverable only; corrected-v7/v7c full-scale model confirmation and Nigerian field validation remain outstanding.
+
+
+## Consolidated accomplishments update — 7 December 2026
+
+The following work is now completed and archived: (1) corrected v7/v7c corpus construction, cross-corpus integrity checks and full-group Objective A domain-shift analyses with deterministic replay; (2) Objective 3's independent evidence extraction and claims-defensibility audit (13/13 sources, 11/11 checks, 140/140 historical reduced-scale checkpoint reloads, 560 metric comparisons with zero differences, and a 1,000-replicate bootstrap over 307 groups / 2,859 rows); (3) Objective 4 raw-artifact preservation and checkpoint integrity verification (91/91 SHA-256 entries); and (4) a separate ESPset leave-one-pump-out spectral classification analysis over 5,737 spectra from 11 pumps.
+
+The ESPset engineered-feature XGBoost result was AUPRC 0.8617 (95% pump-cluster bootstrap CI 0.8012–0.9165), F1 0.8212, accuracy 0.9292 and macro-F1 0.7089. This is frequency-domain classification only, not temporal RUL. Official-source provenance/licensing and independent Nigerian vibration-spectrum validation remain outstanding.
+
+The CPU deployment benchmark (mean 11.735 ms; p95 12.779 ms; 85.22 sequences/s; peak RSS 433.29 MB) is a host-only full inference-path measurement. ONNX parity is neural-component-only for seeds 42–44; XGBoost is excluded. Three-seed outage/EWC recovery was mixed (seeds 42/43 did not meet the defined tolerance; seed 44 met it at epoch 2). These findings do not establish reliable recovery, edge deployment or production readiness.
+
+The corrected-v7 primary and v7c sensitivity confirmatory programmes remain outstanding at 140 runs each. Nigerian operator telemetry and independent facility validation have not been obtained. See `docs/RESEARCH_ACCOMPLISHMENTS_20261207.md` for the complete evidence inventory and limitations.

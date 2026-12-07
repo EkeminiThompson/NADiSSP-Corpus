@@ -56,3 +56,12 @@ The available deployment evidence is bounded to benchmark-derived windows with s
 **Outstanding before Objective 4 can be marked complete:** corrected-model deployment evaluation with reproducible end-to-end ensemble parity and serving measurements; measured latency, memory, throughput, power and thermal behaviour on the intended deployment hardware; operational/security/load and monitoring assessment; and independent, appropriately approved Nigerian operator-data/field validation with a defined protocol. Any thesis statement must distinguish host benchmark results and benchmark-derived simulation from edge deployment and Nigerian field evidence.
 
 This status note supersedes any earlier wording in this document that describes raw outputs as still unarchived or implies that the deployment simulation alone completes Objective 4. It does not invalidate the reported measurements; it narrows their interpretation to the evidence actually obtained.
+
+
+## Evidence-preservation update — 7 December 2026
+
+The previously local deployment simulation and CPU benchmark outputs have since been archived, together with configuration, provenance and SHA-256 manifest, under `docs/objective4/raw_artifacts_20261205/` (PR #42). The checkpoint archive-integrity audit also passed 91/91 SHA-256 entries and the ten-seed metadata audit for configuration fingerprint `8feca1f4694f1847`. This supersedes the earlier statement that the raw JSON was not committed.
+
+The archived batch-one full NADiP CPU measurement is mean 11.7347 ms, p50 11.6782 ms, p95 12.7787 ms, throughput 85.2175 sequences/s and peak RSS 433.29 MB on macOS 10.15.8 x86_64. It includes XGBoost when enabled, but remains a host-only result.
+
+The separate ONNX parity record covers only the Transformer/Weibull neural component for seeds 42–44; XGBoost is excluded. Neural AUPRC differences were approximately 10^-7. Neural-only ONNX CPU mean latencies were 1.379 ms, 0.917 ms and 1.010 ms for seeds 42, 43 and 44, respectively. These are not end-to-end ensemble timings. No INT8 or intended edge-device measurements were completed. Objective 4 remains partially evidenced, not complete.
