@@ -202,3 +202,38 @@ def test_service_does_not_report_healthy_for_a_mostly_missing_window(client):
     degraded = _req(bundle, asset="D")
     degraded["window"] = [[None if k < n // 2 + 1 else v for k, v in enumerate(row)] for row in degraded["window"]]
     assert c.post("/predict", json=degraded).json()["data_quality"] in ("degraded", "insufficient")
+
+
+
+def test_service_exposes_frontend_schema_and_model_scope(client):
+    c, bundle = client
+    schema = c.get("/schema").json()
+    assert schema["window"] == bundle.T
+    w3 = next(item for item in schema["datasets"] if item["id"] == "w3")
+    assert w3["channels"] == [name for name, _role in CHANNELS["w3"]]
+    info = c.get("/model-info").json()
+    assert info["name"] == "NADiP"
+    assert info["model_scope"] == "transformer_weibull_neural_component_only"
+    assert info["xgboost_ensemble_included"] is False
+
+
+def test_service_allows_configured_frontend_cors(client):
+    c, _bundle = client
+    response = c.options(
+        "/predict",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
+def test_service_rejects_ragged_sensor_window_as_client_error(client):
+    c, _bundle = client
+    req = _req(_bundle)
+    req["window"][0] = req["window"][0][:-1]
+    response = c.post("/predict", json=req)
+    assert response.status_code == 422
