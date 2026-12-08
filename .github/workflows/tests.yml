@@ -53,7 +53,7 @@ jobs:
             scripts/export_benchmark_sensor_windows.py \
             scripts/smoke_test_serving_csvs.py; do
             if [ -f "$script" ]; then
-              python "$script" --help
+              PYTHONPATH=. python "$script" --help
             fi
           done
       - name: Export and verify the committed trained NADiP checkpoint
