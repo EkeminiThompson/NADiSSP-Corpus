@@ -210,7 +210,7 @@ This update consolidates verified work completed across the repository. It super
 | Workstream | Status |
 |---|---|
 | Objective A corrected-v7/v7c domain-shift analysis and reproducibility archive | Complete |
-| Objective 2 framework implementation and software readiness | Implemented; full-scale empirical confirmation outstanding |
+| Objective 2 framework and reduced-scale empirical evaluation | Complete at reduced scale (140 records; 14 variants; ten common seeds); full-scale corrected-v7/v7c matrices deferred |
 | Objective 3 independent evidence audit, extraction and archival | Complete as an audit deliverable; broader empirical-performance objective remains partial |
 | Objective 4 deployment evidence preservation and checkpoint integrity | Complete as preservation tasks; deployment/operational objective remains partial |
 | ESPset pump-held-out spectral classification experiment | Completed as a separate exploratory modality analysis; provenance and independent validation caveats remain |
