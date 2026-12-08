@@ -36,6 +36,7 @@ jobs:
             scripts/evaluate.py \
             scripts/run_economics.py \
             scripts/deployment_sim.py \
+            scripts/export_serving_model.py \
             scripts/benchmark_cpu_deployment.py \
             scripts/report_input_space_shift.py \
             scripts/verify_target_parent_integrity.py \
