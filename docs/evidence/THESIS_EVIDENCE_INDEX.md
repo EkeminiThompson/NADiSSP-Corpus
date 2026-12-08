@@ -1,6 +1,6 @@
 # Thesis evidence index
 
-This index maps dissertation claims to repository evidence and identifies where evidence is absent. Status updated 7 December 2026.
+This index maps dissertation claims to repository evidence and identifies where evidence is absent. Status updated 8 December 2026.
 
 | Thesis area / claim | Implementation or evidence | Status / qualification |
 |---|---|---|
@@ -91,3 +91,10 @@ This update consolidates verified work completed across the repository. It super
 The legacy reduced-scale 140-run ablation, ten-seed CPU checkpoint archive, ESPset spectral analysis, domain-shift analyses and deployment measurements are distinct evidence streams. None substitutes for the corrected-v7/v7c full-scale 280-run confirmatory programme. The target domain used in the temporal experiments is benchmark-derived and simulated, not Nigerian operator telemetry. Do not claim validated Nigerian facility performance, full-scale model superiority, reliable outage recovery across seeds, full-ensemble ONNX parity, INT8 performance or production/edge readiness.
 
 For the detailed evidence map and next steps, see `docs/RESEARCH_ACCOMPLISHMENTS_20261207.md`, `docs/OBJECTIVE_COMPLETION_MATRIX.md`, `docs/evidence/THESIS_EVIDENCE_INDEX.md` and `docs/FULL_SCALE_RUNBOOK.md`.
+
+
+## 8 December 2026 execution-preparation addendum
+
+The v7 and v7c processed corpora were restored in Colab and independently matched the established corpus fingerprints and NPZ SHA-256 hashes (24,000 rows each). This is corpus-integrity evidence, not model-performance evidence. The new full-scale schedule is 14 variants × ten seeds for each corpus (280 planned runs); the launch cell has been prepared, but no execution log for the new paths has been reported. Existing v7 seed-42 pilot and partial confirmatory records are feasibility/partial evidence only. No complete 140-run matrix is currently evidenced for either corpus. The authoritative runtime, Drive paths, prior partial-run inventory and completion criteria are in EXECUTION_STATUS_20261208.md.
+
+Thesis use: it is appropriate to state that the corrected corpora were restored and integrity-verified and that the full-scale confirmatory experiment was prepared. It is not appropriate to report the planned 280 runs as executed, infer performance from partial seed-42 runs, or claim corrected-v7/v7c superiority. Nigerian operator-data validation and edge-device validation remain absent.

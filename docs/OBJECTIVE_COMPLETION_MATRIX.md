@@ -1,4 +1,4 @@
-# Objective completion matrix (evidence-based, 7 December 2026)
+# Objective completion matrix (evidence-based, 8 December 2026)
 
 This matrix separates verified software/corpus work, Objective A domain-shift analysis and validation, the full-configuration feasibility pilot, the still-pending confirmatory experiment programme, and external validation requirements. A test pass or one successful full-config run is not equivalent to completing a research objective.
 
@@ -150,3 +150,20 @@ This update consolidates verified work completed across the repository. It super
 The legacy reduced-scale 140-run ablation, ten-seed CPU checkpoint archive, ESPset spectral analysis, domain-shift analyses and deployment measurements are distinct evidence streams. None substitutes for the corrected-v7/v7c full-scale 280-run confirmatory programme. The target domain used in the temporal experiments is benchmark-derived and simulated, not Nigerian operator telemetry. Do not claim validated Nigerian facility performance, full-scale model superiority, reliable outage recovery across seeds, full-ensemble ONNX parity, INT8 performance or production/edge readiness.
 
 For the detailed evidence map and next steps, see `docs/RESEARCH_ACCOMPLISHMENTS_20261207.md`, `docs/OBJECTIVE_COMPLETION_MATRIX.md`, `docs/evidence/THESIS_EVIDENCE_INDEX.md` and `docs/FULL_SCALE_RUNBOOK.md`.
+
+
+## 8 December 2026 execution-preparation update
+
+The corrected v7 and v7c corpora were restored in Colab and independently verified against the established 24,000-row corpus fingerprints and NPZ SHA-256 hashes. The preflight runtime was Python 3.13.16, PyTorch 2.14.1+cu130 and an NVIDIA Tesla T4. The full schedule is prepared as 14 variants × seeds 42–51 for each corpus (140 per corpus; 280 planned runs). The new launch cell has been supplied, but no execution log for the new paths has yet been reported.
+
+| Programme | Existing evidence | Current status |
+|---|---|---|
+| v7 full-config feasibility | One full_nadip seed-42 run and its prediction/aggregate metadata | Feasibility only; not a matrix |
+| v7 prior confirmatory partial | Seed-42 records/predictions for full_nadip, no_grl and no_simclr; no complete aggregate/completion ledger; checkpoint folder also contains partial no_weibull material | Partial; preserve and audit compatibility before reuse |
+| v7c prior full/confirmatory | No corresponding output/checkpoint directories found in prior Drive inventory | Not evidenced |
+| New v7 matrix | experiments/nadip_v7_confirmatory_full_20261208 | Not evidenced launched; 0/140 complete |
+| New v7c matrix | experiments/nadip_v7c_confirmatory_full_20261208 | Not evidenced launched; 0/140 complete |
+
+This does not mean no earlier runs exist; it means neither corpus has a complete 140-run matrix. The new output/checkpoint paths intentionally preserve the earlier partial folders. Do not combine older records with the new paths unless config, experiment fingerprint, corpus fingerprint, prediction artifacts and checkpoint hashes are explicitly verified. Google Drive had approximately 5.84 GB free at preflight and Colab local storage approximately 112.27 GB free; the 280-run checkpoint footprint is not yet measured, so storage is a material risk. No deletion or pruning is assumed.
+
+The authoritative runtime, corpus hashes, prior partial-run inventory, paths and completion gate are recorded in docs/evidence/EXECUTION_STATUS_20261208.md. Objective 2 implementation/readiness is complete, but corrected-v7/v7c full-scale empirical confirmation remains pending. Nigerian operator-data validation and intended edge-device validation remain outstanding.

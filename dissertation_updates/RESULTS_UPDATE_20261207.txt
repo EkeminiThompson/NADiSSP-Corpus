@@ -42,3 +42,8 @@ Canonical status and supporting evidence:
 - `docs/evidence/THESIS_EVIDENCE_INDEX.md`
 - `docs/objective3/OBJECTIVE3_STATUS_20261207.md`
 - `docs/objective4/OBJECTIVE4_STATUS_20261207.md`
+
+
+STATUS ADDENDUM — 8 December 2026
+
+The corrected v7 primary and v7c sensitivity corpora have been restored in the Colab environment and independently verified against their established 24,000-row corpus fingerprints and NPZ SHA-256 hashes. The full dissertation-scale confirmatory programme is prepared as 14 registered variants × seeds 42–51 for each corpus (140 runs per corpus; 280 planned runs total), using separate output and checkpoint directories. At this evidence cut-off, the launch cell has been supplied but no execution log or completed records for those new paths have been reported. The earlier v7 full-configuration seed-42 feasibility run and separate seed-42 partial confirmatory records are not full-scale matrices and are not evidence of model superiority. No corrected-v7/v7c full-scale result should be inserted until each 140-run matrix passes the record, prediction, ledger, checkpoint-hash and reload audit and the planned inferential analyses are complete. The target domain remains benchmark-derived simulation, not Nigerian operator telemetry; Nigerian field validation and intended edge-device validation remain outstanding. See docs/evidence/EXECUTION_STATUS_20261208.md for the runtime, fingerprints, execution paths and completion criteria.
