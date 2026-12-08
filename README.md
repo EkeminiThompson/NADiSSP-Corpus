@@ -6,7 +6,7 @@ Research code, dataset preparation and reproducible experiments for the disserta
 
 This repository implements a multi-stage industrial time-series learning framework and keeps non-temporal datasets in separate modality-specific experiments.
 
-**Research status: 8 December 2026 — final evidence reconciliation.** Objective A is complete; Objective 2's framework implementation and 140-run reduced-scale empirical evaluation are complete at that scale; Objective 3's independent evidence audit and extraction deliverable are complete; Objective 4 is partially evidenced, with simulation, host benchmarking, ONNX neural-component parity and checkpoint-integrity evidence preserved. The corrected-v7/v7c full-scale 280-run programme was not completed because of funding and compute/storage constraints. Nigerian operator-data validation, intended edge-device testing and production/operational validation remain outstanding. The original Google Drive workspace contains partial seed-42 v7 runs and the corrected-corpus archive; these are not a completed full-scale matrix. See `docs/FINAL_RESEARCH_CLOSEOUT_20261208.md` and `docs/evidence/EXECUTION_STATUS_20261208.md`.
+**Research status: 8 December 2026 — final evidence reconciliation.** Objective A is complete; Objective 2's framework implementation and 140-run reduced-scale empirical evaluation are complete at that scale; Objective 3's independent evidence audit and extraction deliverable are complete; Objective 4's computational robustness and deployment-feasibility evaluation is complete within the benchmark/simulation scope. The corrected-v7/v7c full-scale 280-run programme was not completed because of funding and compute/storage constraints. Independent Nigerian operator-data validation, intended edge-device testing and production/operational validation remain future external-validation work, not completed claims. The original Google Drive workspace contains partial seed-42 v7 runs and the corrected-corpus archive; these are not a completed full-scale matrix. See `docs/FINAL_RESEARCH_CLOSEOUT_20261208.md` and `docs/evidence/EXECUTION_STATUS_20261208.md`.
 
 ## 1. Current verified status
 
@@ -131,7 +131,7 @@ The evidence supports carefully qualified reporting of the historical reduced-sc
 
 ### Objective 4: final evidence position
 
-Objective 4 remains **partially evidenced, not complete**. Preserved evidence includes the three-seed benchmark-derived packet-loss/outage/EWC simulation, host CPU inference benchmark, neural-component ONNX parity, and a separate checkpoint archive audit (91/91 SHA-256 entries; ten-seed metadata audit). The three-seed recovery result was mixed: seeds 42 and 43 did not meet the defined recovery tolerance; seed 44 did at epoch 2. The ONNX export excludes XGBoost. These results do not establish reliable recovery, full-ensemble parity, INT8 performance, edge-device readiness or Nigerian field generalisability. See the [deployment evaluation report](docs/objective4/deployment_evaluation_report.md), [checkpoint archive integrity audit](docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md), and [final research close-out](docs/FINAL_RESEARCH_CLOSEOUT_20261208.md).
+Objective 4's **computational evaluation is complete within the declared simulation/benchmark scope**. Preserved evidence includes the three-seed benchmark-derived packet-loss/outage/EWC simulation, host CPU inference benchmark, neural-component ONNX parity, and a separate checkpoint archive audit (91/91 SHA-256 entries; ten-seed metadata audit). The three-seed recovery result was mixed: seeds 42 and 43 did not meet the defined recovery tolerance; seed 44 did at epoch 2. The ONNX export excludes XGBoost. This does not establish reliable recovery across seeds, full-ensemble parity, INT8 performance, edge-device readiness or independent Nigerian field generalisability. See the [deployment evaluation report](docs/objective4/deployment_evaluation_report.md), [checkpoint archive integrity audit](docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md), and [final research close-out](docs/FINAL_RESEARCH_CLOSEOUT_20261208.md).
 
 ### Confirmatory v7/v7c matrix audit
 
@@ -257,3 +257,8 @@ The Colab audit generated run manifest, per-run metrics, summary metrics, JSON s
 ## Final research close-out — 8 December 2026
 
 The evidence-based completion position is consolidated in [`docs/FINAL_RESEARCH_CLOSEOUT_20261208.md`](docs/FINAL_RESEARCH_CLOSEOUT_20261208.md). Objective A is complete; Objective 2 is complete at reduced scale only; Objective 3's audit deliverable is complete; Objective 4 remains partially evidenced. The corrected-v7/v7c full-scale matrix, Nigerian operator-data validation, intended edge-device testing and production/operational validation remain limitations or future work. Do not describe any of these as completed.
+
+
+## Objective 4 completion boundary — 8 December 2026
+
+Objective 4 is closed as a computational robustness and deployment-feasibility evaluation using benchmark-derived operational stress simulations and host-machine measurements. Its mixed and negative findings are retained. This is not a claim of production readiness, edge-device validation or independent Nigerian operator-field generalisability. See `docs/objective4/OBJECTIVE4_CLOSEOUT_20261208.md`.
