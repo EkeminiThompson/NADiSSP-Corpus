@@ -98,7 +98,7 @@ The frontend reads `VITE_API_URL` directly and does not use a Vite proxy. The AP
 2. Select a dataset present in the trained checkpoint metadata.
 3. Enter an asset identifier.
 4. Download the blank CSV template or upload a CSV with one column for every required sensor channel.
-5. Provide at least the model's configured number of rows (50 for the committed seed-42 run). If more rows are provided, the latest 50 are used.
+5. Provide at least the model's configured number of rows (50 for the committed seed-42 run). If more rows are provided, the latest 50 are used. Rows must already be ordered chronologically from oldest to newest; the app preserves file order and does not sort timestamps.
 6. Select **Run NADiP inference**.
 7. Review the ensemble fault probability, neural-only probability, data-quality status, alert tier and RUL where the dataset has RUL labels.
 
