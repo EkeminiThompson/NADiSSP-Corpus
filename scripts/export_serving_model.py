@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 from pathlib import Path
 
 import joblib
@@ -93,6 +94,11 @@ def main() -> None:
         model_path.unlink(missing_ok=True)
         raise RuntimeError(f"ONNX parity check failed; model was not accepted: {parity}")
 
+    # Copy the complete checkpoint bundle for the full PyTorch + XGBoost API runtime.
+    shutil.copy2(run_meta_path, output_dir / "run_metadata.json")
+    shutil.copy2(neural_path, output_dir / "stage4_weibull.pt")
+    shutil.copy2(xgb_path, output_dir / "stage5_xgb.joblib")
+
     meta_path = output_dir / "corpus_meta.json"
     meta_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     manifest = {
@@ -109,8 +115,10 @@ def main() -> None:
         "unified_channels": n_channels,
         "datasets": sorted(meta.get("normalizers", {}).keys()),
         "corpus_fingerprint": meta.get("fingerprint"),
-        "model_scope": "transformer_weibull_neural_component_only",
-        "xgboost_ensemble_included": False,
+        "model_scope": "full_nadip_checkpoint_bundle_for_native_runtime",
+        "native_runtime_xgboost_ensemble_included": True,
+        "onnx_scope": "transformer_weibull_neural_component_only",
+        "onnx_xgboost_ensemble_included": False,
         "xgboost_checkpoint_loaded_and_verified": True,
         "parity": parity,
         "parity_rows": int(len(probe)),
@@ -118,7 +126,7 @@ def main() -> None:
         "metadata_sha256": sha256(meta_path),
         "research_status": "research_prototype",
         "field_validated_in_nigeria": False,
-        "warning": "The ONNX API serves the transformer-Weibull neural component only, not the stage-5 XGBoost ensemble. It is not a field-validated production system.",
+        "warning": "The native full runtime uses both stage-4 neural weights and stage-5 XGBoost. The auxiliary ONNX graph contains only the transformer-Weibull neural component. Neither path is field-validated in Nigeria.",
     }
     manifest_path = output_dir / "model_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -129,7 +137,8 @@ def main() -> None:
         "manifest": str(manifest_path),
         "parity": parity,
         "model_scope": manifest["model_scope"],
-        "xgboost_ensemble_included": False,
+        "xgboost_ensemble_included": True,
+        "onnx_model_scope": manifest["onnx_scope"],
     }, indent=2))
 
 
