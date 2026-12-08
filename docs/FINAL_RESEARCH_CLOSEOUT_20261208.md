@@ -6,6 +6,12 @@ This close-out records a substantial, integrated doctoral research contribution:
 
 **Evidence cut-off: 8 December 2026**
 
+
+## Interpretation of the doctoral title
+
+The term “heterogeneous” in the title denotes differences in equipment class, operating regime, instrumentation/telemetry and source–target data distributions. These differences motivate the transfer-learning and domain-adaptation problem addressed by NADiP. The benchmark programme represents selected forms of heterogeneity through separate temporal, tabular and spectral tasks; it does not establish that all Nigerian asset classes or facilities have been represented. “Nigeria’s” identifies the intended application context, not a claim of completed Nigerian operator-data validation. Nigerian-relevant target conditions in the temporal experiments remain benchmark-derived simulations. See [the operational definition](HETEROGENEITY_TITLE_SCOPE_20261208.md).
+
+
 This document is the consolidated final status for the current research work. It distinguishes completed objectives/deliverables from scale-limited results and external validation that cannot be claimed.
 
 ## 1. Final completion position
