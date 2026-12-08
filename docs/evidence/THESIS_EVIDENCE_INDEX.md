@@ -1,6 +1,6 @@
 # Thesis evidence index
 
-This index maps dissertation claims to repository evidence and identifies where evidence is absent. Status updated 8 December 2026.
+This index maps dissertation claims to repository evidence and identifies where evidence is absent. Status reconciled 8 December 2026.
 
 | Thesis area / claim | Implementation or evidence | Status / qualification |
 |---|---|---|
@@ -12,14 +12,14 @@ This index maps dissertation claims to repository evidence and identifies where 
 | Objective A corrected empirical results | `docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md`; `results/objective_a_archive_20261207/original/` and `replay/` | Completed for v7 and v7c; 873 matched CMAPSS groups and 151 matched 3W groups; p=0.0005 in all four analyses |
 | Objective 3 held-out evidence audit, extraction and claims-defensibility decision | `docs/OBJECTIVE3_EVIDENCE_AUDIT.md`, `experiments/objective3_evidence_extraction_v1/` | Audit and package archival complete; canonical status: `docs/objective3/OBJECTIVE3_STATUS_20261207.md`; 13/13 sources read, 11/11 checks passed, 140/140 reduced-scale checkpoint reloads reproduced with 560/560 metric differences zero. `objective3_file_manifest.csv` and `objective3_metrics.csv` are now committed on `main` via PR #44 (merge `0e9fb0b`). Colab suite: 204 passed, 36 warnings. Full-scale confirmatory matrices and Nigerian field validation remain outstanding |
 | Objective A reproducibility validation | `results/objective_a_archive_20261207/validation_report.txt`, `PROVENANCE.json`, and `SHA256SUMS.txt` | Passed; exact JSON metrics and feature/missingness CSV reproduction; checksummed archive committed and pushed (commit `a9ff76d394ac03404db88fdb0d3a613efae891b7`) |
-| Model architecture and stages | `src/models/`, `src/training/runner.py`, `src/training/variants.py` | Implementation present; dissertation-scale multi-run GPU evaluation outstanding |
+| Model architecture and stages | `src/models/`, `src/training/runner.py`, `src/training/variants.py`, `docs/OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md` | Framework implemented; reduced-scale 140-run empirical evaluation audited complete; corrected-v7/v7c full-scale confirmation deferred for funding/compute/storage constraints |
 | Legacy reduced-scale performance | `docs/EVIDENCE_20261205.md`, `experiments/20261205_reduced_report_v1/tables.md` | 140-run exploratory evidence; benchmark-derived simulated target |
 | Legacy component contrasts | `experiments/20261206_legacy_group_bootstrap_cmapss_v1/group_bootstrap.json` and W3 counterpart | Legacy only; no transfer to corrected v7 |
 | Legacy checkpoint reproduction | `docs/evidence/CHECKPOINT_REPRODUCIBILITY_REPORT.md` | 140/140 reloads; archive lacks durable public storage |
 | Corrected v7/v7c confirmatory model results | No complete committed result package | Outstanding; Objective A domain-shift findings are not model-performance results |
 | Explainability / TreeSHAP | `src/evaluation/explain.py` | Implementation path exists; completed final-model artifact not verified |
 | Objective 4 checkpoint archive integrity | `docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md`, `checkpoints/nadip_mac_cpu_multiseed/full_nadip/SHA256SUMS.txt` | 91/91 manifest entries verified; ten-seed metadata audit passed for config `8feca1f4694f1847`; integrity/provenance only, not model-performance or field validation |
-| Deployment / ONNX / API | `scripts/deployment_evaluation.py`, `src/serving/app.py`, `docs/objective4/deployment_evaluation_report.md` | Host-only evidence; corrected-model and edge-device evaluation outstanding |
+| Deployment / ONNX / API | `scripts/deployment_evaluation.py`, `src/serving/app.py`, `docs/objective4/deployment_evaluation_report.md` | Three-seed simulated outage/EWC; host CPU benchmark; neural-only ONNX parity for seeds 42–44. Objective 4 remains partial: no full-ensemble parity, INT8, intended edge-device or production/field validation |
 | ESPset | `docs/ALIGNMENT.md`, `docs/evidence/ESPSET_SPECTRAL_READINESS_REPORT.md` | Spectral classification only; raw dataset not verified |
 | Nigerian field validation | Protocol and external-dependency documentation | Not performed; requires ethics approval and operator data |
 | Economic analysis | `src/evaluation/economic.py`, `docs/ALIGNMENT.md` | Scenario assumptions; dissertation Table 4.9a/4.9b inconsistency needs correction |
@@ -107,3 +107,13 @@ Thesis use: it is appropriate to state that the corrected corpora were restored 
 **Thesis claim boundary:** these are reduced-scale empirical results. The corrected-v7/v7c full-dissertation-scale 280-run confirmatory programme was not completed because of funding and compute/storage constraints. Do not describe reduced-scale findings as corrected-v7/v7c full-scale confirmation. The Colab-generated audit CSV/JSON files require a separate durable-archive check before citation as committed artifacts.
 
 Canonical close-out: [Objective 2 reduced-scale evaluation](../OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md).
+
+
+## Final objective status — 8 December 2026
+
+- **Objective A:** complete — corrected-v7/v7c domain-shift analyses and reproducibility archive.
+- **Objective 2:** complete at reduced scale — 140 run records, 14 variants and ten common seeds audited. The separate corrected-v7/v7c full-scale 280-run programme was not completed because of funding and compute/storage constraints.
+- **Objective 3:** complete as an independent evidence-audit/extraction deliverable; not a substitute for full-scale predictive-performance confirmation.
+- **Objective 4:** partially evidenced — simulation, host benchmark, neural-only ONNX parity and checkpoint integrity are available; approved Nigerian operator-data validation, intended edge-device testing and production/operational validation remain outstanding.
+
+For the consolidated completion decision and thesis-ready wording, see [`docs/FINAL_RESEARCH_CLOSEOUT_20261208.md`](../FINAL_RESEARCH_CLOSEOUT_20261208.md).
