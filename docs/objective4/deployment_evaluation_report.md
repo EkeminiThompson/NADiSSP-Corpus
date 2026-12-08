@@ -160,3 +160,30 @@ The available deployment evidence is bounded to benchmark-derived windows with s
 **Outstanding before Objective 4 can be marked complete:** corrected-model deployment evaluation with reproducible end-to-end ensemble parity and serving measurements; measured latency, memory, throughput, power and thermal behaviour on the intended deployment hardware; operational/security/load and monitoring assessment; and independent, appropriately approved Nigerian operator-data/field validation with a defined protocol. Any thesis statement must distinguish host benchmark results and benchmark-derived simulation from edge deployment and Nigerian field evidence.
 
 This status note supersedes any earlier wording in this document that describes raw outputs as still unarchived or implies that the deployment simulation alone completes Objective 4. It does not invalidate the reported measurements; it narrows their interpretation to the evidence actually obtained.
+
+
+## Final Objective 4 evidence reconciliation — 8 December 2026
+
+**Overall status: partially evidenced; Objective 4 is not complete.** The preservation and integrity subtasks are complete, but the available evaluation does not satisfy independent generalisability or intended deployment validation.
+
+### Completed evidence and bounded conclusions
+
+- Three-seed benchmark-derived packet-loss/outage/EWC simulation completed for seeds 42–44. Seeds 42 and 43 did not meet the defined validation recovery tolerance within the tested schedule; seed 44 met it at epoch 2. This is a mixed simulation result, not reliable recovery across seeds or field evidence.
+- Host-only batch-one PyTorch-plus-XGBoost CPU benchmark recorded mean 11.735 ms, p50 11.678 ms, p95 12.779 ms, 85.22 sequences/s and peak process RSS 433.29 MB. These measurements apply only to the tested Mac host, checkpoint and configuration.
+- Neural-component ONNX parity was measured for seeds 42–44, with AUPRC differences around 10^-7 and host ONNX mean latency of 1.379 ms, 0.917 ms and 1.010 ms respectively. The exported graph excludes XGBoost; this is not full-ensemble parity.
+- The separate checkpoint archive audit verified 91/91 SHA-256 entries and passed the ten-seed metadata audit for configuration fingerprint `8feca1f4694f1847`. This establishes archive integrity, not deployment accuracy or external validity.
+- The raw deployment and CPU artifacts, configuration, provenance and checksums are preserved in `docs/objective4/raw_artifacts_20261205/` as documented by the archive PR and integrity audit. The original Drive workspace also contains partial v7 seed-42 run/prediction records and corrected-corpus archives; these are not Objective 4 field evidence and do not establish completed corrected-v7/v7c matrices.
+
+### Outstanding evidence required for full Objective 4 completion
+
+1. Evaluate the corrected final model using reproducible end-to-end neural-plus-XGBoost parity and serving tests.
+2. Measure latency, memory, throughput, power and thermal behaviour on the intended edge hardware under representative sustained load.
+3. Complete operational, security, monitoring, failure-handling and integration assessment.
+4. Obtain appropriately authorised and de-identified Nigerian operator telemetry and maintenance outcomes, then conduct independent group-aware field validation under an approved protocol.
+5. Reconcile measured deployment economics with operator-supplied cost data; current NPV/TCO outputs remain scenario analysis.
+
+### Thesis-ready reporting language
+
+> Objective 4 was partially evaluated using benchmark-derived packet-loss and outage simulations, host-machine inference benchmarks, neural-component ONNX parity tests and checkpoint-integrity verification. Recovery performance was mixed across three seeds. The available results demonstrate software-level feasibility and preservation of experimental artifacts, but do not establish full-ensemble deployment parity, intended edge-device performance, production readiness or generalisability to Nigerian operating facilities. These require further validation using the intended hardware and independently collected, appropriately authorised operator data.
+
+Do not convert the outstanding items above into completed claims. Objective 4 should remain marked **partially complete / partially evidenced** in the dissertation and repository completion matrix.
