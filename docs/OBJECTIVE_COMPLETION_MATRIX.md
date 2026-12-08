@@ -1,6 +1,6 @@
 # Objective completion matrix (final evidence reconciliation, 8 December 2026)
 
-This matrix separates completed deliverables from scale-limited experiments and external validation requirements. Objective 2's reduced-scale empirical evaluation is now audited as complete at that scale; the separate corrected-v7/v7c full-scale confirmatory programme remains uncompleted. Objective 4 remains partially evidenced. A test pass, archive-integrity check or one successful full-config run is not equivalent to completing a research objective.
+This matrix separates completed deliverables from scale-limited experiments and external validation requirements. Objective 2's reduced-scale empirical evaluation is now audited as complete at that scale; the separate corrected-v7/v7c full-scale confirmatory programme remains uncompleted. Objective 4 is closed within its computational/simulation scope, with external-validation boundaries explicit. A test pass or archive-integrity check alone is not treated as research validation.
 
 ## Objective 1: quantify domain shifts
 
@@ -138,7 +138,7 @@ This update consolidates verified work completed across the repository. It super
 | Objective A corrected-v7/v7c domain-shift analysis and reproducibility archive | Complete |
 | Objective 2 framework implementation and software readiness | Implemented; full-scale empirical confirmation outstanding |
 | Objective 3 independent evidence audit, extraction and archival | Complete as an audit deliverable; broader empirical-performance objective remains partial |
-| Objective 4 deployment evidence preservation and checkpoint integrity | Complete as preservation tasks; deployment/operational objective remains partial |
+| Objective 4 computational robustness and deployment-feasibility evaluation | Complete within benchmark/simulation scope; independent field and intended edge validation remain future work |
 | ESPset pump-held-out spectral classification experiment | Completed as a separate exploratory modality analysis; provenance and independent validation caveats remain |
 | Corrected-v7 primary confirmatory matrix | Outstanding: 14 variants × 10 seeds = 140 runs |
 | Corrected-v7c sensitivity matrix | Outstanding: separate 14 × 10 = 140 runs |
