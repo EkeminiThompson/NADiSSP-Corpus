@@ -319,3 +319,9 @@ A React + TypeScript + Ant Design frontend and FastAPI inference service are ava
 - [Checkpoint-to-ONNX exporter](scripts/export_serving_model.py)
 
 The committed seed-42 `full_nadip` checkpoint can be exported locally with `python scripts/export_serving_model.py`. The exporter packages the full stage-four neural checkpoint and stage-five XGBoost model, alongside an optional ONNX neural-only graph. Runtime artefacts are written to the ignored `models/` directory and are not committed to Git. Docker Compose and the documented local default use full ensemble inference; the optional ONNX path is explicitly labelled as neural-only. This is a research prototype, not a field-validated or certified industrial safety system.
+
+
+
+## Serving validation addendum — 8 December 2026
+
+The seed-42 full NADiP checkpoint was exported successfully and exercised through both the automated API smoke test and the browser application using genuine benchmark sensor windows: NASA CMAPSS FD004 (50 × 21) and Petrobras 3W WELL-00001 (50 × 7). Both uploads passed schema/data-quality validation and returned fresh live predictions from the native Transformer–Weibull–XGBoost runtime. The ensemble fault probabilities were 60.9% and 17.7%, respectively; neural-only probabilities were 72.7% and 1.9%. CMAPSS returned an estimated RUL of 26.06 cycles; 3W correctly returned no RUL. These are model outputs, not verified failure outcomes. This establishes serving/export/frontend integration only, not predictive accuracy, model superiority, Nigerian operator-field validity, edge readiness or production safety. Full details and reproduction commands are in `docs/serving/REAL_BENCHMARK_CSV_INFERENCE_VALIDATION_20261208.md`.
