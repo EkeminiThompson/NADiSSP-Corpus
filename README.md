@@ -307,3 +307,15 @@ The compressor-specific 0.008749 failures/hour result is recorded separately and
 The seven contributions developed in this research are consolidated in [Section 5.5 — Contributions to Knowledge](docs/CONTRIBUTIONS_TO_KNOWLEDGE_20261208.md). They cover the integrated NADiP multi-objective architecture; physics-informed disturbance augmentation; component-ablation and uncertainty-analysis methodology; Nigerian-context TCO/NPV scenario modelling; the FastAPI serving prototype and measured host computational performance; sensor-vulnerability-informed perturbation allocation; and a modular, modality-aware framework for heterogeneous industrial maintenance.
 
 The repository preserves the implementation and evidence associated with these contributions across the Objective A domain-shift archive, the reduced-scale Objective 2 evaluation, the Objective 3 evidence extraction and reproducibility audit, the Objective 4 robustness/deployment-feasibility evaluation, the ESPset pump-held-out spectral experiment, and the Nigerian-context economic scenario model. See the linked protocols and close-out reports for the detailed methods, numerical results and scope of each contribution.
+
+
+## Interactive NADiP inference application
+
+A React + TypeScript + Ant Design frontend and FastAPI inference service are available in `web/` and `src/serving/`. The application accepts multivariate sensor CSV windows, uses the checkpoint-matched preprocessing metadata and returns model-estimated fault probability, alert tier, data-quality status and RUL where labels support it.
+
+- [Interactive application setup and deployment guide](docs/INTERACTIVE_NADIP_APP.md)
+- [Frontend source](web/)
+- [FastAPI service](src/serving/app.py)
+- [Checkpoint-to-ONNX exporter](scripts/export_serving_model.py)
+
+The committed seed-42 `full_nadip` checkpoint can be exported locally with `python scripts/export_serving_model.py`. Runtime artefacts are written to the ignored `models/` directory and are not committed to Git. **Serving scope:** the current ONNX graph includes the transformer + Weibull neural component only; it does not include the stage-5 XGBoost ensemble. The app identifies this limitation in its model metadata and output view. This is a research prototype, not a field-validated or certified industrial safety system.
