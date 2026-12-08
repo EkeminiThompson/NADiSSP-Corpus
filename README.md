@@ -1,5 +1,6 @@
 # NADiSSP-Corpus: Transfer Learning and Domain Adaptation for Predictive Maintenance in Nigerian Oil and Gas
 
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24972020.svg)](https://doi.org/10.5281/zenodo.24972020)
 [![NADiP tests](https://github.com/EkeminiThompson/NADiSSP-Corpus/actions/workflows/tests.yml/badge.svg)](https://github.com/EkeminiThompson/NADiSSP-Corpus/actions/workflows/tests.yml)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](requirements.txt)
 [![Project page](https://img.shields.io/badge/project-page-informational)](https://ekeminithompson.github.io/NADiSSP-Corpus/)
@@ -8,7 +9,7 @@
 
 **Keywords:** predictive maintenance, remaining useful life, transfer learning, domain adaptation, prognostics and health management (PHM), industrial time series, oil and gas, Nigeria, reproducible research.
 
-**Cite:** see [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button). Author: Ekemini Thompson, Nnamdi Azikiwe University.
+**Cite:** use the version-specific Zenodo DOI for this release: [10.5281/zenodo.24972020](https://doi.org/10.5281/zenodo.24972020) (NADiSSP-Corpus v0.1.0). See [`CITATION.cff`](CITATION.cff) and GitHub's "Cite this repository" button for citation metadata. Author: Ekemini Thompson, Nnamdi Azikiwe University.
 
 ## NADiP: Nigerian-Adapted Domain-Invariant Prognostics
 

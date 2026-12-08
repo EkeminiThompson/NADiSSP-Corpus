@@ -18,6 +18,9 @@ repository-code: "https://github.com/EkeminiThompson/NADiSSP-Corpus"
 url: "https://github.com/EkeminiThompson/NADiSSP-Corpus"
 date-released: "2026-12-08"
 license: Apache-2.0
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24972020"
 keywords:
   - predictive maintenance
   - remaining useful life
