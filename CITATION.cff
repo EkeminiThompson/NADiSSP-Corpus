@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this software or its evidence archive, please cite it using the metadata below."
+type: software
+title: "NADiSSP-Corpus (NADiP): Transfer Learning and Domain Adaptation for Predictive Maintenance in Nigerian Oil and Gas Assets"
+abstract: >-
+  Research code, corpus-preparation pipeline and reproducible experiment evidence for
+  NADiP (Nigerian-Adapted Domain-Invariant Prognostics), a multi-stage framework combining
+  self-supervised time-series pretraining, SimCLR contrastive learning, gradient-reversal
+  domain adaptation, a Weibull survival head and XGBoost for remaining useful life (RUL)
+  prediction and predictive maintenance. Built on NASA CMAPSS, Petrobras 3W, AI4I 2020 and
+  ESPset benchmarks. Nigerian target conditions are simulated; no operator field validation
+  is claimed.
+authors:
+  - family-names: Thompson
+    given-names: Ekemini
+    affiliation: "Nnamdi Azikiwe University, Awka, Nigeria"
+repository-code: "https://github.com/EkeminiThompson/NADiSSP-Corpus"
+url: "https://github.com/EkeminiThompson/NADiSSP-Corpus"
+date-released: "2026-12-08"
+keywords:
+  - predictive maintenance
+  - remaining useful life
+  - transfer learning
+  - domain adaptation
+  - domain-invariant representation learning
+  - self-supervised learning
+  - contrastive learning
+  - gradient reversal layer
+  - survival analysis
+  - Weibull
+  - industrial time series
+  - oil and gas
+  - Nigeria
+  - prognostics and health management
+  - C-MAPSS
+  - Petrobras 3W
+  - reproducible research
