@@ -12,7 +12,7 @@ ENV PYTHONUNBUFFERED=1 \
     NADIP_TORCH_THREADS=1
 WORKDIR /app
 COPY --from=builder /wheels /wheels
-RUN pip install --no-cache-dir /wheels/* && rm -rf /wheels
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*\nRUN pip install --no-cache-dir /wheels/* && rm -rf /wheels
 COPY src ./src
 RUN useradd -m nadip && mkdir -p /app/models /app/buffer && chown -R nadip /app
 USER nadip
