@@ -98,7 +98,7 @@ Test/CI success establishes software behaviour only; it does not establish scien
 | Objective 2: corrected-v7 primary matrix | Not completed; deferred | 140 full-scale runs not completed; future extension contingent on resources |
 | Objective 2: corrected-v7c sensitivity matrix | Not completed; deferred | Separate 140-run full-scale matrix not completed; future extension contingent on resources |
 | Objective 3: independent evidence audit/extraction | Complete as an audit deliverable | Corrected full-scale predictive-performance evaluation remains part of broader empirical work |
-| Objective 4: robustness, deployment and generalisability | Partially evidenced | Three-seed simulation, host CPU benchmark, neural-only ONNX parity and checkpoint integrity preserved; independent operator/field, intended edge-device and production/operational validation remain outstanding |
+| Objective 4: robustness, deployment and generalisability | Complete within computational evaluation scope | Three-seed simulation, unseen-group evaluation, host CPU benchmark, neural-only ONNX parity and checkpoint integrity completed; independent operator/field, intended edge-device and production/operational validation remain future work |
 | ESPset LOPO spectral classification | Experiment completed and archived | Provenance/licensing audit, class-coverage caveats and independent local validation |
 | Nigerian operator-data validation | Not performed | Ethics approval, data-use authorisation, de-identification and representative operator telemetry |
 | Edge/production validation | Not performed | Target hardware, power/thermal, sustained load, security and operational workflow evidence |
