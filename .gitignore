@@ -36,3 +36,7 @@ models/
 results/
 /data/
 buffer/
+
+# Frontend build artefacts
+web/node_modules/
+web/dist/
