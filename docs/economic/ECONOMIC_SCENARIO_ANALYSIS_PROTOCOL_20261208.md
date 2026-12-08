@@ -88,3 +88,53 @@ The corrected model run completed successfully in GitHub Actions run 48024557849
 These are conditional results under the explicitly provisional input distributions. The high positive-NPV proportion must not be interpreted as a 97.46% probability of commercial success. The economic scenario is a completed computational analysis deliverable, not a verified operator business case.
 
 **Output integrity:** workflow artifact SHA-256: `99423dfc70bbfb8212ce6958e40fe9263f06f01561eca1f631cd6db7e2c4f33a`. Individual output checksums are recorded in the artifact's `SHA256SUMS.txt`.
+
+
+## Nigerian evidence calibration update — 8 December 2026 (model v1.1.0)
+
+This section supersedes the original analyst-only failure/downtime/maintenance assumptions and the 8 December v1.0.0 scenario results above. The original run is retained as a historical baseline; the current model and current Actions artifact are v1.1.0.
+
+### Local evidence used in the pipeline operating-unit scenario
+
+| Model input | Low | Mode | High | Evidence basis |
+|---|---:|---:|---:|---|
+| Annual baseline unplanned downtime | 360 h | 720 h | 1,440 h | The pipeline paper reports 30 days/year before PdM (=720 h); sensitivity bounds are analyst-selected. |
+| Downtime reduction | 30% | 60% | 68.2% | 60% is calculated from 30 to 12 days in the pipeline paper. 68.2% is the separate multi-site study's reported 4,218 to 1,342 hours; it is an aggregate upper anchor, not a per-unit measurement. |
+| Annual maintenance spend | ₦1.2bn | ₦1.5bn | ₦2.0bn | ₦1.5bn is the pipeline paper's indicative baseline; outer bounds are analyst-selected. |
+| Maintenance-spend reduction | 30% | 36.7% | 47.3% | 36.7% is calculated from ₦1.5bn to ₦950m; 47.3% is the separate multi-site study's reported reduction. Both remain reported study estimates, not NADiP performance. |
+| Net contribution at risk per downtime hour | ₦1m | ₦5m | ₦20m | Analyst-selected; none of the supplied sources provides a sufficiently auditable operator contribution margin. |
+| Implementation CAPEX, training, platform OPEX | Existing ranges retained | Existing modes retained | Existing ranges retained | Analyst-selected; no project quotations were supplied. |
+| Nominal discount rate | 15% | 23% | 30% | Analyst sensitivity only. No official Nigerian PdM hurdle rate was identified. |
+
+The pipeline paper also reports repair/replacement costs falling from ₦600m to ₦300m (50%). This is recorded as contextual evidence but is not separately added to TCO because the maintenance-spend line may already include repair expenditure; adding both would risk double counting. The article contains an internal discrepancy: ₦800m appears in one table and ₦950m in another. The model uses ₦950m only to calculate the reported 36.7% reduction from ₦1.5bn, and the discrepancy is disclosed.
+
+The AI-PdM installation study reports 4,218 to 1,342 downtime hours, US$521.4m to US$274.8m maintenance expenditure, and US$5.64bn recovered production revenue. These are retained as the authors' reported multi-site aggregates. The dollar totals are not converted to NGN or divided across installations because a reliable exposure denominator and cost-accounting basis are not established in the supplied paper.
+
+The Bayesian rate of 0.008749 failures/hour is recorded for the specific HPC-2 high-pressure compressor study. A simple 8,760-hour annualisation is 76.6 events/year, conditional on continuous exposure. This rate is not transferred to the pipeline operating-unit scenario and must not be described as a universal Nigerian asset failure rate. The PTDF repository summary's three-operator framing requires reconciliation with the equipment-specific paper before making a broader population claim.
+
+### Interpretation and source governance
+
+The v1.1.0 model is a representative Nigerian pipeline operating-unit proxy. It is not a single pump/compressor, a kilometre of pipeline, or a national-sector average. The local study-reported reduction rates now anchor the sensitivity distributions, while analyst-selected ranges remain for contribution margin, implementation costs, training, support, inflation and discount rate. No NUPRC/NNPC approved PdM hurdle rate was found; sector-wide field-development CapEx and commercial-viability statements do not establish a corporate WACC.
+
+These inputs are the best available local figures supplied for this analysis, but they are not independently audited operator ledgers. Consequently, v1.1.0 is more locally informed, not operator-validated. Results remain conditional scenario projections and cannot be described as realised NADiP savings, causal effects, investment-grade returns or proof of Nigerian field effectiveness.
+
+The compressor failure-rate source, pipeline paper, multi-site AI-PdM study, Attrotech implementation commentary, NUPRC capital context and NNPC commercial-viability context are catalogued in [the Nigerian PdM evidence register](NIGERIAN_PDM_EVIDENCE_REGISTER_20261208.md). The evidence register preserves the source-specific limitations and reported table discrepancy.
+
+
+### v1.1.0 executed results — 8 December 2026
+
+GitHub Actions run **48029382248** (workflow run #11) passed the deterministic self-test and all 20,000 draws (seed 42). The artifact was uploaded as **nadip-economic-scenario-analysis**, artifact ID **16153358968**, with SHA-256 `485e9cc02389415ab588eec9c7eb6e6bed03de9f535e2f44565f7862839b1289` and 90-day retention.
+
+| Metric | P5 | Median | P95 |
+|---|---:|---:|---:|
+| Five-year NPV | ₦5,770,147,014 | ₦13,887,562,444 | ₦31,495,186,030 |
+| Undiscounted five-year TCO saving | ₦12,413,889,514 | ₦27,611,585,027 | ₦60,447,689,104 |
+
+- Positive NPV: 100.0% of draws.
+- Positive TCO saving: 100.0% of draws.
+- Payback within five years: 100.0% of draws.
+- Median payback among draws achieving payback: 1.0 year.
+
+**Critical interpretation:** the 100% positive-NPV result is structurally induced by the selected lower-bound assumptions, which already assume at least 30% downtime reduction and 30% maintenance-spend reduction. It is not a probability of commercial success, and it must not be reported as a guaranteed return. The high NPV magnitude is also sensitive to the analyst-selected ₦1m–₦20m net contribution-at-risk per downtime hour. The scenario now uses local reported study reductions as anchors, but those studies do not establish that NADiP will achieve the same effects. The output is an evidence-informed scenario, not operator-calibrated economics.
+
+The v1.1.0 result supersedes the v1.0.0 results earlier in this document for the current Nigerian-evidence scenario. The earlier v1.0.0 run is retained as a historical baseline only.
