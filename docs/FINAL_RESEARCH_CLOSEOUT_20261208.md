@@ -82,7 +82,7 @@ These figures are conditional on broad provisional triangular input distribution
 
 ## Nigerian PdM economic scenario recalibration — 8 December 2026
 
-The previous v1.0.0 analyst-only economic scenario has been superseded for the current Nigerian pipeline operating-unit scenario by model v1.1.0. The recalibrated 20,000-draw run passed (seed 42; GitHub Actions run 48028842627; artifact 16153672036). NPV P5/median/P95: ₦5.770bn/₦13.888bn/₦31.495bn. Undiscounted TCO saving P5/median/P95: ₦12.414bn/₦27.612bn/₦60.448bn.
+The previous v1.0.0 analyst-only economic scenario has been superseded for the current Nigerian pipeline operating-unit scenario by model v1.1.0. The recalibrated 20,000-draw run passed (seed 42; GitHub Actions run 48029382248; artifact 16153358968). NPV P5/median/P95: ₦5.770bn/₦13.888bn/₦31.495bn. Undiscounted TCO saving P5/median/P95: ₦12.414bn/₦27.612bn/₦60.448bn.
 
 The central anchors are the pipeline paper's reported 30-to-12 downtime days (60%) and ₦1.5bn-to-₦950m maintenance costs (36.7%); the separate multi-site study's 68.2% downtime and 47.3% maintenance reductions inform upper sensitivity bounds. These are study-reported estimates, not independently audited operator ledgers or measured NADiP effects. The model's 100% positive-NPV and five-year-payback proportions are structurally induced by lower-bound assumptions of at least 30% downtime and maintenance reductions; they are not probabilities of commercial success. Contribution margin, implementation costs, training, platform OPEX, inflation and discount rate remain analyst assumptions. The compressor-specific failure rate is kept separate and no numeric Nigerian PdM hurdle rate is inferred.
 
