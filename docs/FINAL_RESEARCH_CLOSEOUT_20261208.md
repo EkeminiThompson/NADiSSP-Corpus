@@ -64,3 +64,17 @@ The `false` values observed in metadata are not generic failure flags. `target_l
 ## Objective 4 closure record
 
 The computational evaluation is closed on 8 December 2026. The close-out is based on completed benchmark-derived stress simulations, unseen-group evaluation, host CPU benchmarking, neural-component ONNX parity and archived checkpoint-integrity evidence. The observed mixed outage/EWC recovery is reported without qualification or selective omission. The absence of full-ensemble ONNX/INT8 testing, intended edge-device measurements and independent Nigerian operator validation is stated as a limitation and future validation requirement, not misrepresented as completed work.
+
+## Economic scenario-analysis addendum — 8 December 2026
+
+The economic-analysis method is now implemented and executed as a reproducible five-year TCO/NPV Monte Carlo scenario model. The deterministic self-test passed; 20,000 draws (seed 42) completed successfully. Results for one representative asset were:
+
+- NPV: P5 ₦67.54m; median ₦946.31m; P95 ₦3.583bn.
+- Undiscounted TCO saving: P5 ₦173.51m; median ₦1.819bn; P95 ₦6.735bn.
+- Positive NPV: 97.46% of scenario draws.
+- Positive TCO saving: 98.05% of scenario draws.
+- Simple payback within five years: 98.845% of scenario draws; median one year among draws achieving payback.
+
+These figures are conditional on broad provisional triangular input distributions. The 4.7 failures/asset/year mode comes from the thesis draft and is not verified against audited NUPRC/NNPC operator statistics. Cost, downtime, avoided-failure, maintenance-reduction and implementation-cost inputs are analyst-selected sensitivity envelopes, not operator records or vendor quotations. The 23% nominal discount-rate mode is an analyst scenario anchor, not the CBN policy rate treated as WACC. The avoided-failure fraction is not inferred from predictive metrics or the mixed outage/EWC experiment.
+
+**Completion boundary:** the computational economic-scenario modelling deliverable is complete and archived as a GitHub Actions artifact (run 48024557849; artifact 16150637670). This adds a transparent economic scenario analysis to Objective (c), but does not establish operator-calibrated or investment-grade economics, actual savings, or full completion of the economic-performance objective. Primary operator failure/cost records, vendor quotations, an approved hurdle rate and prospective validation remain necessary for those claims. See `docs/economic/ECONOMIC_SCENARIO_ANALYSIS_PROTOCOL_20261208.md`.
