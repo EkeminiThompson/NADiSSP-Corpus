@@ -6,7 +6,7 @@ Research code, dataset preparation and reproducible experiments for the disserta
 
 This repository implements a multi-stage industrial time-series learning framework and keeps non-temporal datasets in separate modality-specific experiments.
 
-**Research status: 8 December 2026.** Objective A's corrected-v7/v7c analysis and deterministic replay archive, Objective 3's evidence audit/extraction archive, and Objective 4's artifact-preservation/checkpoint-integrity tasks are complete. The corrected corpora have been restored in Colab and their fingerprints and NPZ hashes independently re-verified. The full 14-variant × 10-seed schedules for v7 and v7c are prepared (280 planned runs), but this new execution has not yet been evidenced as launched or completed. Earlier seed-42 partial outputs remain partial. Nigerian operator-data validation and intended edge-device validation remain outstanding. See `docs/evidence/EXECUTION_STATUS_20261208.md`.
+**Research status: 8 December 2026 — final evidence reconciliation.** Objective A is complete; Objective 2's framework implementation and 140-run reduced-scale empirical evaluation are complete at that scale; Objective 3's independent evidence audit and extraction deliverable are complete; Objective 4 is partially evidenced, with simulation, host benchmarking, ONNX neural-component parity and checkpoint-integrity evidence preserved. The corrected-v7/v7c full-scale 280-run programme was not completed because of funding and compute/storage constraints. Nigerian operator-data validation, intended edge-device testing and production/operational validation remain outstanding. The original Google Drive workspace contains partial seed-42 v7 runs and the corrected-corpus archive; these are not a completed full-scale matrix. See `docs/FINAL_RESEARCH_CLOSEOUT_20261208.md` and `docs/evidence/EXECUTION_STATUS_20261208.md`.
 
 ## 1. Current verified status
 
@@ -129,9 +129,9 @@ The evidence supports carefully qualified reporting of the historical reduced-sc
 
 **Objective 3 evidence audit and archival: complete.** The complete package—including `objective3_evidence_summary.json`, `objective3_file_manifest.csv`, `objective3_metrics.csv`, the extraction report and `SHA256SUMS.txt`—is committed on `main` following PR #44 (merge commit `0e9fb0b0ca6061d061c1a6615fbb2497c9012be1`). The Colab validation run passed 204 tests (36 warnings). This closes evidence extraction, validation and repository archival; it does not close corrected-v7/v7c full-scale confirmatory evaluation or Nigerian operator-data validation.
 
-### Objective 4 checkpoint archive integrity audit
+### Objective 4: final evidence position
 
-The archived full NADiP checkpoint package passed SHA-256 verification for all 91 manifest entries. Metadata for `full_nadip`, seeds 42–51, matched the same configuration and corpus fingerprints. This closes the archive-integrity task only; Objective 4 remains partially evidenced, with edge-hardware and Nigerian operator/field validation outstanding. See the [checkpoint archive integrity audit](docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md).
+Objective 4 remains **partially evidenced, not complete**. Preserved evidence includes the three-seed benchmark-derived packet-loss/outage/EWC simulation, host CPU inference benchmark, neural-component ONNX parity, and a separate checkpoint archive audit (91/91 SHA-256 entries; ten-seed metadata audit). The three-seed recovery result was mixed: seeds 42 and 43 did not meet the defined recovery tolerance; seed 44 did at epoch 2. The ONNX export excludes XGBoost. These results do not establish reliable recovery, full-ensemble parity, INT8 performance, edge-device readiness or Nigerian field generalisability. See the [deployment evaluation report](docs/objective4/deployment_evaluation_report.md), [checkpoint archive integrity audit](docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md), and [final research close-out](docs/FINAL_RESEARCH_CLOSEOUT_20261208.md).
 
 ### Confirmatory v7/v7c matrix audit
 
@@ -252,3 +252,8 @@ This is a reduced-scale result, not a dissertation-scale result. The planned cor
 The Colab audit generated run manifest, per-run metrics, summary metrics, JSON summary and Markdown report files. Their durable Git archival must be verified separately; a Colab-generated file is not automatically a committed repository artifact. The canonical close-out and thesis limitation are in [Objective 2 reduced-scale close-out](docs/OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md).
 
 **What remains:** thesis-wide reconciliation and final writing; supervisor/proposal cross-check of the asset-adaptation design; authorized Nigerian operator-data validation; and intended edge/production validation. The 280-run full-scale programme is a future extension contingent on funding, not a currently completed task. Earlier status notes in this README that describe Objective 2 only as implementation-complete or the reduced-scale 140-run evaluation as unverified are superseded by this close-out; the full-scale and external-validation caveats remain in force.
+
+
+## Final research close-out — 8 December 2026
+
+The evidence-based completion position is consolidated in [`docs/FINAL_RESEARCH_CLOSEOUT_20261208.md`](docs/FINAL_RESEARCH_CLOSEOUT_20261208.md). Objective A is complete; Objective 2 is complete at reduced scale only; Objective 3's audit deliverable is complete; Objective 4 remains partially evidenced. The corrected-v7/v7c full-scale matrix, Nigerian operator-data validation, intended edge-device testing and production/operational validation remain limitations or future work. Do not describe any of these as completed.
