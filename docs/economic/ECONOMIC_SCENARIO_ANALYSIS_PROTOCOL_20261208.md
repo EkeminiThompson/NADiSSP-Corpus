@@ -119,3 +119,22 @@ The v1.1.0 model is a representative Nigerian pipeline operating-unit proxy. It 
 These inputs are the best available local figures supplied for this analysis, but they are not independently audited operator ledgers. Consequently, v1.1.0 is more locally informed, not operator-validated. Results remain conditional scenario projections and cannot be described as realised NADiP savings, causal effects, investment-grade returns or proof of Nigerian field effectiveness.
 
 The compressor failure-rate source, pipeline paper, multi-site AI-PdM study, Attrotech implementation commentary, NUPRC capital context and NNPC commercial-viability context are catalogued in [the Nigerian PdM evidence register](NIGERIAN_PDM_EVIDENCE_REGISTER_20261208.md). The evidence register preserves the source-specific limitations and reported table discrepancy.
+
+
+### v1.1.0 executed results — 8 December 2026
+
+GitHub Actions run **48028842627** (workflow run #11) passed the deterministic self-test and all 20,000 draws (seed 42). The artifact was uploaded as **nadip-economic-scenario-analysis**, artifact ID **16153672036**, with SHA-256 `086462c75517779e15778c24ca0b336c1900308d1d9cb94c25fa41cbdaf4e1c6` and 90-day retention.
+
+| Metric | P5 | Median | P95 |
+|---|---:|---:|---:|
+| Five-year NPV | ₦5,770,147,014 | ₦13,887,562,444 | ₦31,495,186,030 |
+| Undiscounted five-year TCO saving | ₦12,413,889,514 | ₦27,611,585,027 | ₦60,447,689,104 |
+
+- Positive NPV: 100.0% of draws.
+- Positive TCO saving: 100.0% of draws.
+- Payback within five years: 100.0% of draws.
+- Median payback among draws achieving payback: 1.0 year.
+
+**Critical interpretation:** the 100% positive-NPV result is structurally induced by the selected lower-bound assumptions, which already assume at least 30% downtime reduction and 30% maintenance-spend reduction. It is not a probability of commercial success, and it must not be reported as a guaranteed return. The high NPV magnitude is also sensitive to the analyst-selected ₦1m–₦20m net contribution-at-risk per downtime hour. The scenario now uses local reported study reductions as anchors, but those studies do not establish that NADiP will achieve the same effects. The output is an evidence-informed scenario, not operator-calibrated economics.
+
+The v1.1.0 result supersedes the v1.0.0 results earlier in this document for the current Nigerian-evidence scenario. The earlier v1.0.0 run is retained as a historical baseline only.
