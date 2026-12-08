@@ -189,7 +189,7 @@ export default function App() {
             <Typography.Title level={1}>Predictive maintenance, <span>grounded in sensor data.</span></Typography.Title>
             <Typography.Paragraph className="hero-copy">
               Upload a multivariate sensor window and run the trained NADiP neural prognostics component.
-              The service applies the same fitted preprocessing metadata used by the research pipeline.
+              The service applies the checkpoint-matched preprocessing and, in full mode, combines the transformer-Weibull model with the trained XGBoost ensemble.
             </Typography.Paragraph>
             <Space wrap>
               <Tag color="blue">Transfer learning</Tag><Tag color="purple">Domain adaptation</Tag><Tag color="cyan">RUL + fault risk</Tag>
@@ -271,9 +271,9 @@ export default function App() {
                   <Descriptions.Item label="Dataset">{dataset?.label}</Descriptions.Item>
                   <Descriptions.Item label="Data quality"><Tag color={prediction.data_quality === "ok" ? "success" : prediction.data_quality === "degraded" ? "warning" : "error"}>{prediction.data_quality.toUpperCase()}</Tag></Descriptions.Item>
                   <Descriptions.Item label="Prediction source"><Tag color={prediction.source === "cloud" ? "blue" : "purple"}>{prediction.source === "cloud" ? "LIVE API INFERENCE" : `CACHED · ${prediction.age_hours?.toFixed(1)} h old`}</Tag></Descriptions.Item>
-                  <Descriptions.Item label="Model component">Transformer + Weibull neural component</Descriptions.Item>
+                  <Descriptions.Item label="Model component">{prediction.xgboost_ensemble_included ? "Full NADiP ensemble · Transformer + Weibull + XGBoost" : "Transformer + Weibull neural component only"}</Descriptions.Item>
                 </Descriptions>
-                <Alert type="info" showIcon message="Interpretation boundary" description="This is a research prototype. The current ONNX service does not include the stage-5 XGBoost ensemble. Outputs are not operator-validated maintenance instructions and must be reviewed by qualified engineers." />
+                <Alert type="info" showIcon message="Interpretation boundary" description={prediction.xgboost_ensemble_included ? "Full checkpoint inference includes the stage-5 XGBoost ensemble. This remains a research prototype: it has not been independently validated with Nigerian operator telemetry and is not a certified maintenance control. Qualified engineering review is required." : "This ONNX inference path contains the transformer-Weibull neural component only; it does not include the stage-5 XGBoost ensemble. It is a research prototype, not an operator-validated maintenance instruction."} />
               </div>}
             </Card>
           </Col>
@@ -292,8 +292,8 @@ export default function App() {
               <Space><CheckCircleOutlined className="info-icon" /><Typography.Title level={4}>Research provenance</Typography.Title></Space>
               <Descriptions size="small" column={1}>
                 <Descriptions.Item label="Model">{model?.name ?? "NADiP"}</Descriptions.Item>
-                <Descriptions.Item label="Serving scope">{model?.model_scope ?? "Not loaded"}</Descriptions.Item>
-                <Descriptions.Item label="XGBoost stage">{model?.xgboost_ensemble_included ? "Included" : "Not included in ONNX service"}</Descriptions.Item>
+                <Descriptions.Item label="Serving scope">{model?.xgboost_ensemble_included ? "Full NADiP ensemble" : model?.model_scope ?? "Not loaded"}</Descriptions.Item>
+                <Descriptions.Item label="XGBoost stage">{model?.xgboost_ensemble_included ? "Included in full runtime" : "Not included in ONNX runtime"}</Descriptions.Item>
                 <Descriptions.Item label="Nigerian field validation">{model?.field_validated_in_nigeria ? "Validated" : "Not claimed"}</Descriptions.Item>
               </Descriptions>
               <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus" target="_blank" rel="noreferrer">Source repository ↗</a>
