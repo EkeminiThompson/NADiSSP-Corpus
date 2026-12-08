@@ -1,37 +1,42 @@
 # NADiP interactive inference application
 
-This repository now includes a React/TypeScript frontend and a FastAPI backend for inference with a trained NADiP checkpoint.
+This repository includes a React + TypeScript + Ant Design frontend and a FastAPI backend that can serve the **full trained NADiP model**, including the transformer-Weibull neural component and the stage-five XGBoost ensemble.
 
 ## Architecture
 
-- `web/`: React + TypeScript + Vite + Ant Design application.
+- `web/`: React + TypeScript + Vite + Ant Design interface.
 - `src/serving/app.py`: FastAPI service exposing `/health`, `/schema`, `/model-info`, `/predict` and `/feedback`.
-- `scripts/export_serving_model.py`: exports a checkpoint directory into the runtime bundle.
-- `models/`: local runtime artefacts (`nadip.onnx`, `corpus_meta.json`, `model_manifest.json`). This directory is ignored by Git and should be mounted read-only into the API container.
+- `scripts/export_serving_model.py`: packages a provenance-bearing trained checkpoint directory for inference.
+- `models/`: local runtime bundle, ignored by Git and mounted read-only into the API container.
 
-The API applies causal forward fill, the source-fitted IQR clipping and z-score normalisers, and dataset-specific channel mapping before ONNX inference. The frontend reads the exact dataset channel schema from the API. CSV column order is flexible, but every required channel must be present.
+The full runtime applies causal forward fill, source-fitted IQR clipping, source-fitted z-score normalisation and dataset-specific channel mapping before running the trained neural model and XGBoost ensemble. The frontend reads the exact dataset channel schema and sequence length from the API.
 
-## 1. Export the committed trained checkpoint
+## 1. Export the trained checkpoint bundle
 
-The repository includes a provenance-bearing seed-42 `full_nadip` checkpoint at:
+The repository includes a provenance-bearing seed-42 `full_nadip` run:
 
 ```text
 checkpoints/nadip_mac_cpu_multiseed/full_nadip/seed42/8feca1f4694f1847/
 ```
 
-Export it:
+From the repository root, run:
 
 ```bash
 python scripts/export_serving_model.py
 ```
 
-This writes three local files to `models/`:
+This creates the local `models/` bundle:
 
-- `nadip.onnx` — inference graph.
-- `corpus_meta.json` — fitted normalisers and dataset metadata from the exact checkpoint run.
-- `model_manifest.json` — checkpoint provenance, SHA-256 hashes and ONNX numerical-parity results.
+- `run_metadata.json` — exact run configuration and fitted corpus metadata.
+- `stage4_weibull.pt` — trained neural model checkpoint.
+- `stage5_xgb.joblib` — trained XGBoost ensemble.
+- `corpus_meta.json` — fitted preprocessing metadata.
+- `nadip.onnx` — optional transformer-Weibull neural-only ONNX graph.
+- `model_manifest.json` — source run, SHA-256 hashes and ONNX numerical-parity results.
 
-For another committed seed, pass its exact run directory and matching seed, for example:
+The exporter validates the run identity, loads the neural and XGBoost stages, verifies the ONNX numerical parity, and copies the complete runtime bundle. It does not retrain the model and does not need raw or processed data.
+
+For another checkpoint, pass its exact run directory and seed:
 
 ```bash
 python scripts/export_serving_model.py \
@@ -39,21 +44,37 @@ python scripts/export_serving_model.py \
   --seed 43
 ```
 
-The script requires `run_metadata.json`, `stage4_weibull.pt` and `stage5_xgb.joblib` in the selected run directory. It verifies the run identity, loads the trained neural checkpoint and XGBoost artefact, exports the ONNX graph, and rejects the export if numerical parity exceeds the tested tolerances. No retraining is performed. It does not need raw or processed data because the run metadata carries the fitted preprocessing metadata.
+The selected run directory must contain `run_metadata.json`, `stage4_weibull.pt` and `stage5_xgb.joblib`.
 
-## 2. Run the backend
+## 2. Run the full backend locally
 
-Local Python:
+Install the serving dependencies:
 
 ```bash
 pip install -r requirements-serve.txt
-NADIP_MODEL=models/nadip.onnx \
-NADIP_META=models/corpus_meta.json \
+```
+
+Start the full PyTorch + XGBoost runtime:
+
+```bash
+NADIP_RUNTIME=full \
+NADIP_RUN_DIR=models \
 NADIP_CORS_ORIGINS=http://localhost:5173 \
 uvicorn --factory src.serving.app:create_app --host 0.0.0.0 --port 8000
 ```
 
 API documentation: `http://localhost:8000/docs`.
+
+The optional lightweight ONNX path can be started with:
+
+```bash
+NADIP_RUNTIME=onnx \
+NADIP_MODEL=models/nadip.onnx \
+NADIP_META=models/corpus_meta.json \
+uvicorn --factory src.serving.app:create_app --host 0.0.0.0 --port 8000
+```
+
+The ONNX path serves the transformer-Weibull neural component only. It does not include stage-five XGBoost. The API reports the active runtime and model scope in `/health` and `/model-info`.
 
 ## 3. Run the frontend
 
@@ -62,26 +83,26 @@ In another terminal:
 ```bash
 cd web
 cp .env.example .env
-# Edit .env if the API is not at http://localhost:8000.
+# Set VITE_API_URL to the reachable FastAPI base URL.
 npm install
 npm run dev
 ```
 
 Open `http://localhost:5173`.
 
-The frontend uses `VITE_API_URL` directly; it does not rely on a Vite proxy. The backend must allow the frontend's exact origin through `NADIP_CORS_ORIGINS`.
+The frontend reads `VITE_API_URL` directly and does not use a Vite proxy. The API must allow the frontend's exact origin through `NADIP_CORS_ORIGINS`.
 
 ## 4. Use the application
 
 1. Confirm the API status shows **CONNECTED**.
-2. Select a dataset that appears in the API's fitted corpus metadata.
+2. Select a dataset present in the trained checkpoint metadata.
 3. Enter an asset identifier.
-4. Download the blank CSV template or upload a CSV with one column per required channel.
-5. Provide at least the configured number of rows (50 for the committed seed-42 run). If more rows are provided, the latest 50 are used.
+4. Download the blank CSV template or upload a CSV with one column for every required sensor channel.
+5. Provide at least the model's configured number of rows (50 for the committed seed-42 run). If more rows are provided, the latest 50 are used.
 6. Select **Run NADiP inference**.
-7. Review fault probability, data quality, alert tier and RUL where that dataset has RUL labels.
+7. Review the ensemble fault probability, neural-only probability, data-quality status, alert tier and RUL where the dataset has RUL labels.
 
-Blank CSV cells are treated as missing values. The API rejects malformed windows and does not label a mostly missing window as healthy.
+Column order is flexible; names must match the schema returned by `GET /schema` (case-insensitive). A timestamp column may be included and is ignored. Empty cells are sent as null and processed by the backend's causal forward-fill pipeline. Malformed windows are rejected, and a mostly missing window is marked unknown rather than healthy.
 
 ## 5. Docker Compose
 
@@ -92,16 +113,16 @@ docker compose up --build
 ```
 
 - Frontend: `http://localhost:4173`
-- API: `http://localhost:8000`
+- Full NADiP API: `http://localhost:8000`
 - API docs: `http://localhost:8000/docs`
 
-For a deployed frontend, set `VITE_API_URL` at frontend build time to the public HTTPS URL of the API. Set `NADIP_CORS_ORIGINS` to the exact public frontend origin. Do not expose the API over plain HTTP on a public network.
+The Compose service uses the full runtime and mounts `./models` read-only. For deployment, set `VITE_API_URL` at frontend build time to the public HTTPS API URL, and set `NADIP_CORS_ORIGINS` to the exact public frontend origin. Do not expose the API over plain HTTP on a public network.
 
-## 6. Important model-scope limitation
+## 6. Model scope and research boundaries
 
-The committed full NADiP run contains the stage-5 XGBoost artefact, and the exporter loads it to verify the checkpoint package. However, the current ONNX graph exports the **transformer + Weibull neural component only**. It does not embed or execute the XGBoost ensemble. The API and UI disclose this explicitly. Do not report these predictions as full-ensemble NADiP inference.
+The default Docker/local runtime loads both the trained stage-four transformer-Weibull checkpoint and stage-five XGBoost ensemble. The optional ONNX graph is a neural-component-only alternative and is clearly labelled as such.
 
-The model is a research prototype. Its benchmark-derived Nigerian target conditions are not operator telemetry; no independent Nigerian operator field validation is claimed. Outputs are not certified safety controls or autonomous maintenance instructions. Human engineering review is required before any operational action.
+This is a research prototype, not a certified industrial safety system. Nigerian target conditions in the research corpus are benchmark-derived simulations, not Nigerian operator telemetry. No independent Nigerian operator field validation is claimed. Outputs are not autonomous maintenance instructions; qualified engineering review is required before operational action.
 
 ## 7. Feedback endpoint
 
