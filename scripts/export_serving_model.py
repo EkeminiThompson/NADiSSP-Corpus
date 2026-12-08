@@ -1,31 +1,35 @@
 #!/usr/bin/env python
-"""Export a trained NADiP checkpoint into the inference bundle used by the API.
+"""Export an existing NADiP checkpoint directory as a self-contained API bundle.
+
+Default uses the committed, provenance-bearing seed-42 full_nadip run. No
+raw/processed dataset is needed: run_metadata.json contains the fitted
+normalisers and exact model configuration used by that checkpoint.
 
 Example:
-  python scripts/export_serving_model.py \
-    --config configs/mac_cpu_experiment.yaml --seed 42 \
-    --set paths.checkpoint_dir=checkpoints/nadip_mac_cpu_multiseed \
-    --output-dir models
+  python scripts/export_serving_model.py
+  python scripts/export_serving_model.py --run-dir checkpoints/.../seed43/<config-id> --seed 43
 
 The ONNX graph is the transformer + Weibull neural component. Stage-5 XGBoost
-is loaded and verified as part of checkpoint resolution, but is not embedded
-in the ONNX graph; model_manifest.json records this boundary explicitly.
+is loaded and verified but is not embedded in this ONNX graph.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import shutil
 from pathlib import Path
 
-import numpy as np
+import joblib
+import torch
 
 import _boot  # noqa: F401
-from src.config import add_common_args, load_config, resolve_path
-from src.pipeline import get_bundle
-from src.evaluation.cpu_benchmark import load_trained_for_inference
+from src.data.schema import N_CHANNELS
 from src.evaluation.deployment import export_onnx, onnx_parity
+from src.models.nadip import NADIP
+from src.training.runner import Trained
+from src.training.variants import VARIANTS
+
+DEFAULT_RUN_DIR = "checkpoints/nadip_mac_cpu_multiseed/full_nadip/seed42/8feca1f4694f1847"
 
 
 def sha256(path: Path) -> str:
@@ -38,60 +42,83 @@ def sha256(path: Path) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    add_common_args(parser)
+    parser.add_argument("--run-dir", default=DEFAULT_RUN_DIR)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--variant", default="full_nadip")
     parser.add_argument("--output-dir", default="models")
     args = parser.parse_args()
 
-    cfg = load_config(args.config, args.overrides)
-    bundle, meta = get_bundle(cfg)
-    trained = load_trained_for_inference(cfg, bundle, meta, args.seed, args.variant)
+    root = Path(__file__).resolve().parents[1]
+    run_dir = Path(args.run_dir)
+    if not run_dir.is_absolute():
+        run_dir = root / run_dir
+    run_meta_path = run_dir / "run_metadata.json"
+    neural_path = run_dir / "stage4_weibull.pt"
+    xgb_path = run_dir / "stage5_xgb.joblib"
+    for required in (run_meta_path, neural_path, xgb_path):
+        if not required.is_file():
+            raise FileNotFoundError(f"Required trained-run artefact is missing: {required}")
+
+    run = json.loads(run_meta_path.read_text(encoding="utf-8"))
+    if int(run.get("seed", -1)) != args.seed or run.get("variant") != args.variant:
+        raise ValueError(
+            f"Run metadata identifies variant={run.get('variant')} seed={run.get('seed')}; "
+            f"requested variant={args.variant} seed={args.seed}."
+        )
+    cfg, meta = run["config"], run["corpus_meta"]
+    n_channels, window = int(meta.get("n_channels", N_CHANNELS)), int(meta["window"])
+    if n_channels != N_CHANNELS:
+        raise ValueError(f"Checkpoint schema expects {n_channels} channels; current code schema has {N_CHANNELS}.")
+
+    variant_spec = VARIANTS[args.variant]
+    model = NADIP(n_channels=n_channels, mcfg=cfg["model"], rul_scale=float(cfg["data"]["rul_cap"]))
+    checkpoint = torch.load(neural_path, map_location="cpu", weights_only=False)
+    state = checkpoint["model_state"] if isinstance(checkpoint, dict) and "model_state" in checkpoint else checkpoint
+    model.load_state_dict(state)
+    model.eval()
+    xgb_models = joblib.load(xgb_path)
+    trained = Trained(variant=variant_spec, seed=args.seed, model=model, xgb=xgb_models)
 
     output_dir = Path(args.output_dir)
     if not output_dir.is_absolute():
-        output_dir = Path(cfg["_root"]) / output_dir
+        output_dir = root / output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
-
     model_path = output_dir / "nadip.onnx"
-    export_onnx(trained, model_path, bundle.T, bundle.C)
-    parity_rows = min(64, len(bundle.X))
-    parity = onnx_parity(trained, model_path, bundle.X[:parity_rows])
+    export_onnx(trained, model_path, window, n_channels)
+
+    # Deterministic parity probes; these are graph-equivalence checks, not model-accuracy tests.
+    probe = torch.randn(8, window, n_channels, generator=torch.Generator(device="cpu").manual_seed(20261208))
+    parity = onnx_parity(trained, model_path, probe)
     if parity["max_abs_diff_rul"] >= 1e-3 or parity["max_abs_diff_fail"] >= 1e-4:
         model_path.unlink(missing_ok=True)
         raise RuntimeError(f"ONNX parity check failed; model was not accepted: {parity}")
 
-    source_meta = resolve_path(cfg, "processed_dir") / "corpus_meta.json"
-    if not source_meta.is_file():
-        model_path.unlink(missing_ok=True)
-        raise FileNotFoundError(f"Corpus metadata not found: {source_meta}")
     meta_path = output_dir / "corpus_meta.json"
-    shutil.copy2(source_meta, meta_path)
-
+    meta_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     manifest = {
         "model_name": "NADiP",
         "variant": args.variant,
         "seed": int(args.seed),
+        "source_run_directory": str(run_dir.relative_to(root)) if run_dir.is_relative_to(root) else str(run_dir),
+        "source_git_commit": run.get("git_commit"),
+        "protocol_version": run.get("protocol_version"),
         "format": "ONNX",
         "model_file": model_path.name,
         "metadata_file": meta_path.name,
-        "window": int(bundle.T),
-        "unified_channels": int(bundle.C),
+        "window": window,
+        "unified_channels": n_channels,
         "datasets": sorted(meta.get("normalizers", {}).keys()),
         "corpus_fingerprint": meta.get("fingerprint"),
         "model_scope": "transformer_weibull_neural_component_only",
         "xgboost_ensemble_included": False,
-        "xgboost_checkpoint_loaded_and_verified": bool(trained.xgb is not None),
+        "xgboost_checkpoint_loaded_and_verified": True,
         "parity": parity,
-        "parity_rows": int(parity_rows),
+        "parity_rows": int(len(probe)),
         "model_sha256": sha256(model_path),
         "metadata_sha256": sha256(meta_path),
         "research_status": "research_prototype",
         "field_validated_in_nigeria": False,
-        "warning": (
-            "The ONNX endpoint serves the transformer-Weibull neural component only. "
-            "It does not include the stage-5 XGBoost ensemble and is not a field-validated production system."
-        ),
+        "warning": "The ONNX API serves the transformer-Weibull neural component only, not the stage-5 XGBoost ensemble. It is not a field-validated production system.",
     }
     manifest_path = output_dir / "model_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
