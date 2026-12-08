@@ -1,0 +1,15 @@
+flowchart TD
+  A["For each method × dataset × stressor"] --> B["Measure representation discrepancy"]
+  A --> C["Train fresh group-disjoint domain probe"]
+  A --> D["Measure held-out predictive risk"]
+  B --> E["Compare Δ discrepancy with Δ risk"]
+  C --> E
+  D --> E
+  E --> F["Alignment + better prediction"]
+  E --> G["Alignment + worse prediction"]
+  E --> H["No alignment + better prediction"]
+  E --> I["Joint degradation"]
+  style F stroke:#238636
+  style G stroke:#cf222e
+  style H stroke:#0969da
+  style I stroke:#6e7781
