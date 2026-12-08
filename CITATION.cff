@@ -3,7 +3,7 @@ message: "If you use this software or its evidence archive, please cite it using
 type: software
 title: "NADiSSP-Corpus (NADiP): Transfer Learning and Domain Adaptation for Predictive Maintenance in Nigerian Oil and Gas Assets"
 abstract: >-
-  Research code, corpus-preparation pipeline and reproducible experiment evidence for
+  Original doctoral research software, corpus-preparation pipeline and reproducible experiment evidence for
   NADiP (Nigerian-Adapted Domain-Invariant Prognostics), a multi-stage framework combining
   self-supervised time-series pretraining, SimCLR contrastive learning, gradient-reversal
   domain adaptation, a Weibull survival head and XGBoost for remaining useful life (RUL)
@@ -14,6 +14,7 @@ authors:
   - family-names: Thompson
     given-names: Ekemini
     affiliation: "Nnamdi Azikiwe University, Awka, Nigeria"
+    orcid: "https://orcid.org/0009-0006-0072-3905"
 repository-code: "https://github.com/EkeminiThompson/NADiSSP-Corpus"
 url: "https://github.com/EkeminiThompson/NADiSSP-Corpus"
 date-released: "2026-12-08"
