@@ -19,7 +19,7 @@ type ModelInfo = {
   datasets: string[]; research_status: string; field_validated_in_nigeria: boolean;
 };
 type Prediction = {
-  rul_cycles: number | null; rul_available: boolean; fault_probability: number;
+  rul_cycles: number | null; rul_available: boolean; fault_probability: number; neural_fault_probability?: number | null;
   alert: "green" | "amber" | "red" | "unknown"; source: string;
   missing_fraction: number; data_quality: "ok" | "degraded" | "insufficient";
   age_hours?: number; model_scope: string; xgboost_ensemble_included: boolean;
@@ -188,7 +188,7 @@ export default function App() {
             <Typography.Text className="eyebrow">RESEARCH MODEL · INFERENCE WORKSPACE</Typography.Text>
             <Typography.Title level={1}>Predictive maintenance, <span>grounded in sensor data.</span></Typography.Title>
             <Typography.Paragraph className="hero-copy">
-              Upload a multivariate sensor window and run the trained NADiP neural prognostics component.
+              Upload a multivariate sensor window and run the trained NADiP model, including the stage-five XGBoost ensemble when full runtime is enabled.
               The service applies the checkpoint-matched preprocessing and, in full mode, combines the transformer-Weibull model with the trained XGBoost ensemble.
             </Typography.Paragraph>
             <Space wrap>
@@ -264,7 +264,7 @@ export default function App() {
                 </div>
                 <Row gutter={[12, 12]} className="metric-row">
                   <Col xs={12}><div className="metric-tile"><Statistic title="Estimated RUL" value={prediction.rul_available && prediction.rul_cycles !== null ? prediction.rul_cycles : "—"} precision={prediction.rul_available ? 1 : undefined} suffix={prediction.rul_available ? "cycles" : ""} /></div></Col>
-                  <Col xs={12}><div className="metric-tile"><Statistic title="Missing readings" value={prediction.missing_fraction * 100} precision={1} suffix="%" /></div></Col>
+                  <Col xs={12}><div className="metric-tile"><Statistic title="Missing readings" value={prediction.missing_fraction * 100} precision={1} suffix="%" /></div></Col>\n                  {prediction.xgboost_ensemble_included && prediction.neural_fault_probability != null && <Col xs={12}><div className="metric-tile"><Statistic title="Neural-only risk" value={prediction.neural_fault_probability * 100} precision={1} suffix="%" /></div></Col>}
                 </Row>
                 <Descriptions size="small" column={1} className="prediction-details">
                   <Descriptions.Item label="Asset">{assetId}</Descriptions.Item>
