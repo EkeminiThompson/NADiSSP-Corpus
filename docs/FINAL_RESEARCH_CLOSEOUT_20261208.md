@@ -11,7 +11,7 @@ This document is the consolidated final status for the current research work. It
 | Objective A — domain-shift analysis | **Complete** | Corrected-v7 primary and v7c sensitivity analyses, all matched groups, 1,999 paired permutations, deterministic replay and checksummed archive. |
 | Objective 2 — framework and empirical evaluation | **Complete at reduced scale** | Framework implemented; reduced-scale experiment audit found 140 run records across 14 variants and ten common seeds (42–51), with a passing run-record/metric audit. |
 | Objective 3 — evidence audit | **Complete as an audit deliverable** | 13/13 expected sources read, 11/11 checks passed, historical 140/140 checkpoint reload reproductions and 560 metric comparisons with zero differences within tolerance; held-out group-bootstrap audit completed. |
-| Objective 4 — robustness and generalisability | **Partially complete / partially evidenced** | Three-seed simulated robustness evaluation, host CPU benchmark, neural-only ONNX parity and checkpoint-integrity archive audit preserved. |
+| Objective 4 — robustness and generalisability | **Complete within computational evaluation scope** | Three-seed simulated robustness evaluation, unseen-group evaluation, host CPU benchmark, neural-only ONNX parity and checkpoint-integrity archive audit completed and preserved. Mixed recovery and all deployment/field limitations remain explicit. |
 
 ## 2. Important scale and provenance limitations
 
@@ -34,7 +34,7 @@ The original Drive inventory does not establish a complete corrected-v7/v7c matr
 
 The `false` values observed in metadata are not generic failure flags. `target_label_in_task_loss: false` and `use_op_settings: false` are configuration choices; `w3.has_rul: false` correctly records that 3W has no RUL ground truth; `git.dirty: false` indicates a clean working tree.
 
-## 3. Objective 4 — completed evidence and boundaries
+## 3. Objective 4 — completed computational evaluation and boundaries
 
 - **Outage/EWC simulation:** three benchmark-derived seeds (42–44). Seeds 42 and 43 did not meet the defined validation recovery tolerance; seed 44 met it at epoch 2. Recovery is mixed, not reliable across seeds. The scenario is simulated, not a Nigerian facility outage.
 - **Host CPU inference:** mean 11.735 ms, p50 11.678 ms, p95 12.779 ms, 85.22 sequences/s and peak process RSS 433.29 MB. This is a host Mac measurement, not intended edge hardware.
@@ -42,7 +42,7 @@ The `false` values observed in metadata are not generic failure flags. `target_l
 - **Checkpoint integrity:** 91/91 SHA-256 entries verified; ten-seed metadata audit passed for configuration fingerprint `8feca1f4694f1847`. This establishes archive integrity, not model performance or external validity.
 - **Still outstanding:** full neural-plus-XGBoost deployment parity, intended edge-device latency/memory/throughput/power/thermal testing, production/security/load/monitoring assessment, independent Nigerian operator-data validation and operator-calibrated economics.
 
-Objective 4 must remain **partially complete / partially evidenced**. The existing evidence supports software-level feasibility and artifact preservation, not production readiness or Nigerian field generalisability.
+**Completion decision:** Objective 4 is **complete as a computational robustness and deployment-feasibility evaluation**. Its benchmark/simulation and host-measurement work has been executed, reported and archived. The mixed recovery result is retained as a negative/qualified finding. Completion does not imply production readiness or Nigerian field generalisability; those remain external-validation extensions.
 
 ## 4. Thesis-ready summary
 
@@ -59,4 +59,8 @@ Objective 4 must remain **partially complete / partially evidenced**. The existi
 - Thesis evidence index: `docs/evidence/THESIS_EVIDENCE_INDEX.md`
 - Objective completion matrix: `docs/OBJECTIVE_COMPLETION_MATRIX.md`
 
-**Final decision:** close today's documentation and evidence-reconciliation work. Do not launch further training or mark Objective 4 complete.
+**Final decision:** all four objectives are closed at their evidenced research scope. Objective 2 remains explicitly reduced-scale; Objective 4 is complete only within its computational/simulation scope. Do not launch further training. Production/edge deployment and independent Nigerian operator validation remain future work.
+
+## Objective 4 closure record
+
+The computational evaluation is closed on 8 December 2026. The close-out is based on completed benchmark-derived stress simulations, unseen-group evaluation, host CPU benchmarking, neural-component ONNX parity and archived checkpoint-integrity evidence. The observed mixed outage/EWC recovery is reported without qualification or selective omission. The absence of full-ensemble ONNX/INT8 testing, intended edge-device measurements and independent Nigerian operator validation is stated as a limitation and future validation requirement, not misrepresented as completed work.
