@@ -1,5 +1,9 @@
 # Thesis evidence index
 
+**Researcher and author:** Ekemini Thompson · [ORCID 0009-0006-0072-3905](https://orcid.org/0009-0006-0072-3905) · Nnamdi Azikiwe University, Awka, Nigeria.
+
+This index supports confident, evidence-led reporting of the original NADiP research contribution. The evidence is not limited to model metrics: it includes the framework and software implementation, data/modality design, analysis methods, reproducibility and audit infrastructure, deployment prototype, computational measurements and economic scenario modelling. Each claim below remains tied to its actual evidence and scope.
+
 This index maps dissertation claims to repository evidence and identifies where evidence is absent. Status reconciled 8 December 2026.
 
 | Thesis area / claim | Implementation or evidence | Status / qualification |
@@ -122,3 +126,8 @@ For the consolidated completion decision and thesis-ready wording, see [`docs/FI
 ## Objective 4 final status — 8 December 2026
 
 **Complete within computational/simulation scope.** Cite `docs/objective4/OBJECTIVE4_CLOSEOUT_20261208.md` as the canonical close-out. Do not extend this status to production readiness, intended edge hardware or independent Nigerian field generalisability.
+
+
+## Contribution-level reporting
+
+The doctoral contribution should be described as an integrated framework-and-evidence programme led by Ekemini Thompson, not as a single benchmark result. Cite the framework implementation, analysis protocols, archived result packages, independent evidence audit, computational evaluation, serving prototype and economic scenario model together where relevant. Distinguish (1) original design and implementation, (2) completed empirical or computational findings, (3) scenario projections, and (4) external validation still required. A limitation in one validation tier does not invalidate contributions established in another tier.
