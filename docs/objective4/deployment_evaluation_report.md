@@ -1,12 +1,12 @@
 # Deployment Evaluation Report (Objective 4)
 
-**Updated**: 2026-12-05 against completed Objective 3 held-out results (seeds 42–44).
+**Updated**: 2026-12-08 after final evidence and archive reconciliation.
 
 ## What is measured vs projected
 
 | Item | Status |
 |---|---|
-| Packet-loss / outage + EWC | Three-seed user-side simulation completed; summary archived in `deployment_simulation_summary_20261205.md`; raw `deployment.json` remains local and requires checksum/provenance archival |
+| Packet-loss / outage + EWC | Three-seed simulation completed; raw deployment output, configuration, provenance and checksums preserved in `docs/objective4/raw_artifacts_20261205/`; mixed recovery across seeds |
 | ONNX export + parity | Target-Mac FP32 export and numerical parity measured for seeds 42–44 for the Transformer/Weibull neural component; XGBoost is excluded. Target-Mac INT8 accuracy/latency remains unmeasured |
 | Latency / memory / model size | Full PyTorch-plus-XGBoost host CPU benchmark and neural-only ONNX Runtime host latency measured; measurements are host-only |
 | Edge-device (Jetson, RPi, A100) latency | Not measured; Table 4.10 numbers remain projections |
@@ -69,7 +69,7 @@ The benchmark JSON was written locally to `results/objective4_cpu_benchmark_ten_
 
 **Interpretation boundary:** these are measured single-host, batch-one inference results for this software/configuration/checkpoint combination. They are not measurements on Jetson, Raspberry Pi, A100, or a production edge device; they do not establish power consumption, thermal behaviour, long-duration throughput, concurrent-request performance, or full FastAPI/network latency. `peak_rss_mb` is process maximum RSS and `peak_python_mb` is tracemalloc allocation; they are different memory measures and should not be added. The model-size field is neural parameter size, not the complete deployed package size. The PyTorch nested-tensor warning about `norm_first=True` is a performance-path notice, not a failed benchmark.
 
-**Provenance still to archive:** the JSON is currently a local artifact. Before publication, preserve it with a SHA-256 checksum, the exact Git commit checked out during the run, the config file, and the checkpoint provenance sidecars. Until that is done, report this as a user-executed host measurement whose numeric output is recorded here, not as a fully self-contained repository reproduction.
+**Provenance and archive status:** the Objective 4 raw deployment and CPU artifacts, configuration, provenance and checksums are preserved in `docs/objective4/raw_artifacts_20261205/` (PR #42). The separate checkpoint archive-integrity audit is recorded in `docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md`. Cite the archived package and its manifest; do not treat the summary tables in this report as substitutes for raw results.
 
 ### Packet-loss imputation terminology
 
@@ -153,10 +153,44 @@ This closes the raw deployment-output archival gap. It does not constitute a new
 
 ## Objective 4 status clarification — 7 December 2026
 
-**Status: partially evidenced; not complete.** The 7 December archive commit preserves the raw deployment simulation and CPU benchmark outputs, experiment configuration, provenance and SHA-256 manifest in `docs/objective4/raw_artifacts_20261205/`. The separate checkpoint archive-integrity audit also passed (91/91 SHA-256 entries and metadata checks for seeds 42–51). These are completed archival and integrity tasks; neither is evidence that the full Objective 4 research objective has been satisfied.
+**Historical status (7 December): partially evidenced. Superseded by the 8 December computational close-out.** The 7 December archive commit preserves the raw deployment simulation and CPU benchmark outputs, experiment configuration, provenance and SHA-256 manifest in `docs/objective4/raw_artifacts_20261205/`. The separate checkpoint archive-integrity audit also passed (91/91 SHA-256 entries and metadata checks for seeds 42–51).
 
 The available deployment evidence is bounded to benchmark-derived windows with simulated packet loss, drift and outage conditions, plus host-machine CPU/ONNX measurements. In the three-seed outage/EWC simulation, seeds 42 and 43 did not meet the defined validation recovery tolerance within the tested adaptation schedule; seed 44 met it at epoch 2. This mixed result does not establish reliable recovery across seeds. ONNX parity covers the Transformer/Weibull neural component only; XGBoost is not included in that export. INT8 performance and intended edge-device performance have not been measured.
 
-**Outstanding before Objective 4 can be marked complete:** corrected-model deployment evaluation with reproducible end-to-end ensemble parity and serving measurements; measured latency, memory, throughput, power and thermal behaviour on the intended deployment hardware; operational/security/load and monitoring assessment; and independent, appropriately approved Nigerian operator-data/field validation with a defined protocol. Any thesis statement must distinguish host benchmark results and benchmark-derived simulation from edge deployment and Nigerian field evidence.
+**Future external-validation work:** corrected-model end-to-end ensemble parity; intended-hardware latency, memory, throughput, power and thermal measurements; operational/security/load and monitoring assessment; and independent, appropriately approved Nigerian operator-data/field validation. These extend beyond the completed computational objective. Thesis statements must distinguish host benchmark results and benchmark-derived simulation from edge deployment and Nigerian field evidence.
 
-This status note supersedes any earlier wording in this document that describes raw outputs as still unarchived or implies that the deployment simulation alone completes Objective 4. It does not invalidate the reported measurements; it narrows their interpretation to the evidence actually obtained.
+This historical status note is superseded by the 8 December computational close-out below. It does not invalidate the reported measurements; it narrows their interpretation to the evidence actually obtained.
+
+
+## Final Objective 4 evidence reconciliation — 8 December 2026
+
+**Overall status: COMPLETE within the computational robustness/deployment-feasibility scope.** Independent Nigerian field generalisability and intended-hardware deployment validation remain external-validation work and are not claimed.
+
+### Completed evidence and bounded conclusions
+
+- Three-seed benchmark-derived packet-loss/outage/EWC simulation completed for seeds 42–44. Seeds 42 and 43 did not meet the defined validation recovery tolerance within the tested schedule; seed 44 met it at epoch 2. This is a mixed simulation result, not reliable recovery across seeds or field evidence.
+- Host-only batch-one PyTorch-plus-XGBoost CPU benchmark recorded mean 11.735 ms, p50 11.678 ms, p95 12.779 ms, 85.22 sequences/s and peak process RSS 433.29 MB. These measurements apply only to the tested Mac host, checkpoint and configuration.
+- Neural-component ONNX parity was measured for seeds 42–44, with AUPRC differences around 10^-7 and host ONNX mean latency of 1.379 ms, 0.917 ms and 1.010 ms respectively. The exported graph excludes XGBoost; this is not full-ensemble parity.
+- The separate checkpoint archive audit verified 91/91 SHA-256 entries and passed the ten-seed metadata audit for configuration fingerprint `8feca1f4694f1847`. This establishes archive integrity, not deployment accuracy or external validity.
+- The raw deployment and CPU artifacts, configuration, provenance and checksums are preserved in `docs/objective4/raw_artifacts_20261205/` as documented by the archive PR and integrity audit. The original Drive workspace also contains partial v7 seed-42 run/prediction records and corrected-corpus archives; these are not Objective 4 field evidence and do not establish completed corrected-v7/v7c matrices.
+
+### Future external-validation work beyond the computational close-out
+
+1. Evaluate the corrected final model using reproducible end-to-end neural-plus-XGBoost parity and serving tests.
+2. Measure latency, memory, throughput, power and thermal behaviour on the intended edge hardware under representative sustained load.
+3. Complete operational, security, monitoring, failure-handling and integration assessment.
+4. Obtain appropriately authorised and de-identified Nigerian operator telemetry and maintenance outcomes, then conduct independent group-aware field validation under an approved protocol.
+5. Reconcile measured deployment economics with operator-supplied cost data; current NPV/TCO outputs remain scenario analysis.
+
+### Thesis-ready reporting language
+
+ > Objective 4's computational robustness and deployment-feasibility evaluation was completed using benchmark-derived packet-loss and outage simulations, within-dataset group-disjoint evaluation, host-machine inference benchmarks, neural-component ONNX parity tests and checkpoint-integrity verification. Recovery performance was mixed across three seeds. The results provide computational evidence under the tested scenarios, but do not establish full-ensemble deployment parity, intended edge-device performance, production readiness or independent generalisability to Nigerian operating facilities. These require future validation using intended hardware and independently collected, appropriately authorised operator data.
+
+Do not convert the future external-validation items above into completed claims. Objective 4 is marked **complete within computational/simulation scope** in the dissertation and repository completion matrix; do not extend this status to production or field validation.
+
+
+## Objective 4 final disposition — 8 December 2026
+
+The computational robustness and deployment-feasibility evaluation is **complete within the benchmark/simulation scope**. The completed work includes the three-seed packet-loss/outage/EWC simulation, within-dataset group-disjoint evaluation, host CPU inference benchmarking, FP32 neural-component ONNX parity/latency, and the separate checkpoint archive-integrity audit. The mixed outage-recovery result is retained: seeds 42 and 43 did not meet the defined recovery tolerance, while seed 44 met it at epoch 2.
+
+This completion does not establish reliable recovery across seeds, full neural-plus-XGBoost ONNX parity, INT8 performance, intended edge-device performance, production readiness or independent Nigerian operator-field generalisability. These are explicitly classified as future external-validation extensions. The canonical status and thesis-ready scope statement are in [Objective 4 close-out](OBJECTIVE4_CLOSEOUT_20261208.md).

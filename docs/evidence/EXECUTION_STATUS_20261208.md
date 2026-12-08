@@ -109,3 +109,24 @@ After the execution-preparation snapshot above, the existing reduced-scale exper
 The audit generated `objective2_run_manifest.csv`, `objective2_metrics_by_run.csv`, `objective2_metrics_summary.csv`, `objective2_evidence_summary.json` and `OBJECTIVE2_REDUCED_SCALE_EVALUATION.md` in the Colab runtime. The generated files are not presumed committed merely because they existed in Colab; durable archival must be checked.
 
 **Updated decision:** Objective 2's reduced-scale empirical evaluation is complete. The corrected-v7 and corrected-v7c full-dissertation-scale matrices (140 each; 280 total) remain not completed and are deferred due to funding/compute/storage constraints. This later audit does not change the earlier 0/140 status for the new v7 full-scale output directory or establish a v7c full-scale run. The full-scale matrices are a future extension, not a current training instruction.
+
+
+## Original Google Drive workspace inventory — 8 December 2026
+
+The original workspace at `/content/drive/MyDrive/NADiSSP-Corpus` was inspected separately from the temporary GitHub clone. The following inventory was observed:
+
+| Drive path | Observed contents | Interpretation |
+|---|---|---|
+| `experiments/nadip_v7_confirmatory_20261206/` | Manifest; three seed-42 run JSON files and matching compressed predictions (`full_nadip`, `no_grl`, `no_simclr`) | Partial v7 confirmatory evidence only; not a complete matrix |
+| `experiments/nadip_v7_full_20261206/` | Manifest; one `full_nadip` seed-42 run/prediction; `seed_completion.json` | One full-config feasibility run, not a matrix |
+| `experiments/nadip_v7_reduced_20261208/` | Manifest; no seed JSON records found | No completed run record evidenced in this folder at inspection |
+| `checkpoints/nadip_v7_confirmatory_20261206/` | 51 files | Partial checkpoint material; do not infer all are complete/reloadable without per-checkpoint audit |
+| `checkpoints/nadip_v7_full_20261206/` | 16 files | Partial/full-config seed-42 checkpoint material |
+| `checkpoints/nadip_v7_reduced_20261208/` | 3 files | No complete run record evidenced |
+| `archives/nadip_corrected_corpora_v7_v7c_20261206.tar.gz` | `data/processed_v7/{corpus_meta.json,corpus.npz}` and `data/processed_v7c/{corpus_meta.json,corpus.npz}` | Corrected corpora are archived; the extracted `data/processed_v7` and `data/processed_v7c` folders were absent in the Drive root at inspection |
+
+The separate historical reduced-scale audit of 140 records was performed in a Colab checkout directory (`experiments/20261205_reduced_cpu_ablation_v1/`) and that directory was **not found in the original Drive workspace** during this inventory. Do not claim its generated audit CSV/JSON files are present in Drive or committed unless separately verified. The reduced-scale audit result remains as reported in the corresponding close-out, but its output-artifact durability must be treated separately from the existence of the Drive seed-42 experiments.
+
+The `false` fields found in run metadata are configuration/provenance values, not a blanket completion flag: `config.data.target_label_in_task_loss: false` means target labels are excluded from task loss; `config.data.use_op_settings: false` means operating settings are disabled; `corpus_meta.datasets.w3.has_rul: false` records that 3W has no RUL ground truth; and `git.dirty: false` indicates a clean working tree. None of these values by itself means an experiment failed or is incomplete.
+
+**Inspection was read-only.** No Drive files were modified, moved, overwritten or deleted. Keep the original Drive archive and partial run folders as provenance; do not merge them into another experiment directory without matching config, experiment/corpus fingerprints, predictions and checkpoint hashes.

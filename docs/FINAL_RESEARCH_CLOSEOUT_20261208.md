@@ -1,0 +1,66 @@
+# Final research close-out and thesis reporting position
+
+**Evidence cut-off: 8 December 2026**
+
+This document is the consolidated final status for the current research work. It distinguishes completed objectives/deliverables from scale-limited results and external validation that cannot be claimed.
+
+## 1. Final completion position
+
+| Workstream | Status | What is established |
+|---|---|---|
+| Objective A — domain-shift analysis | **Complete** | Corrected-v7 primary and v7c sensitivity analyses, all matched groups, 1,999 paired permutations, deterministic replay and checksummed archive. |
+| Objective 2 — framework and empirical evaluation | **Complete at reduced scale** | Framework implemented; reduced-scale experiment audit found 140 run records across 14 variants and ten common seeds (42–51), with a passing run-record/metric audit. |
+| Objective 3 — evidence audit | **Complete as an audit deliverable** | 13/13 expected sources read, 11/11 checks passed, historical 140/140 checkpoint reload reproductions and 560 metric comparisons with zero differences within tolerance; held-out group-bootstrap audit completed. |
+| Objective 4 — robustness and generalisability | **Complete within computational evaluation scope** | Three-seed simulated robustness evaluation, unseen-group evaluation, host CPU benchmark, neural-only ONNX parity and checkpoint-integrity archive audit completed and preserved. Mixed recovery and all deployment/field limitations remain explicit. |
+
+## 2. Important scale and provenance limitations
+
+### Objective 2
+
+The reduced-scale evaluation is not the dissertation-scale corrected-v7/v7c confirmatory campaign. The planned full-scale programme comprised 14 variants × 10 seeds for v7 and a separate 14 × 10 for v7c (280 runs total). It was not completed because funding and compute/storage resources were insufficient. It is a future extension, not an unreported result. No metrics should be imputed for unexecuted runs.
+
+The Colab audit reported 140 records, 14 variants and common seeds 42–51, with corpus fingerprint `b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d` and experiment fingerprint `3001b000a84af1f8ab6f3dcca9194a6a37312731b2335728bc91482b7d3f6764`. The run-record/metric audit passed. However, the audit directory and generated CSV/JSON outputs were not found in the original Google Drive workspace during the 8 December inspection; their durable archival must not be assumed. Historical checkpoint-reload evidence is a separate audit stream and should not be represented as a reload audit of this exact 140-record directory.
+
+### Original Google Drive workspace
+
+The original Drive folder `/content/drive/MyDrive/NADiSSP-Corpus` was inspected separately from the GitHub clone. It contained:
+- Three seed-42 run records and compressed predictions in `experiments/nadip_v7_confirmatory_20261206/` (`full_nadip`, `no_grl`, `no_simclr`): partial evidence only.
+- One `full_nadip`, seed-42 run and prediction in `experiments/nadip_v7_full_20261206/`: one full-config feasibility run, not a matrix.
+- No seed JSON records in `experiments/nadip_v7_reduced_20261208/`.
+- The corrected-v7/v7c corpus archive `archives/nadip_corrected_corpora_v7_v7c_20261206.tar.gz`, containing both corpus metadata and NPZ arrays.
+- Partial checkpoint material in the corresponding checkpoint directories.
+
+The original Drive inventory does not establish a complete corrected-v7/v7c matrix or the separate 140-run reduced-scale audit directory. Preserve these partial artifacts as provenance; do not merge them into other experiment directories without matching configuration, experiment/corpus fingerprints, prediction files and checkpoint hashes.
+
+The `false` values observed in metadata are not generic failure flags. `target_label_in_task_loss: false` and `use_op_settings: false` are configuration choices; `w3.has_rul: false` correctly records that 3W has no RUL ground truth; `git.dirty: false` indicates a clean working tree.
+
+## 3. Objective 4 — completed computational evaluation and boundaries
+
+- **Outage/EWC simulation:** three benchmark-derived seeds (42–44). Seeds 42 and 43 did not meet the defined validation recovery tolerance; seed 44 met it at epoch 2. Recovery is mixed, not reliable across seeds. The scenario is simulated, not a Nigerian facility outage.
+- **Host CPU inference:** mean 11.735 ms, p50 11.678 ms, p95 12.779 ms, 85.22 sequences/s and peak process RSS 433.29 MB. This is a host Mac measurement, not intended edge hardware.
+- **ONNX:** numerical parity for the Transformer/Weibull neural component for seeds 42–44, with AUPRC differences around 10^-7; host neural-only mean latency 1.379/0.917/1.010 ms. XGBoost is excluded, so this is not full-ensemble parity.
+- **Checkpoint integrity:** 91/91 SHA-256 entries verified; ten-seed metadata audit passed for configuration fingerprint `8feca1f4694f1847`. This establishes archive integrity, not model performance or external validity.
+- **Still outstanding:** full neural-plus-XGBoost deployment parity, intended edge-device latency/memory/throughput/power/thermal testing, production/security/load/monitoring assessment, independent Nigerian operator-data validation and operator-calibrated economics.
+
+**Completion decision:** Objective 4 is **complete as a computational robustness and deployment-feasibility evaluation**. Its benchmark/simulation and host-measurement work has been executed, reported and archived. The mixed recovery result is retained as a negative/qualified finding. Completion does not imply production readiness or Nigerian field generalisability; those remain external-validation extensions.
+
+## 4. Thesis-ready summary
+
+> The research completed the corrected-v7/v7c domain-shift analyses and reproducibility archive, implemented the NADiP framework, audited a 140-run reduced-scale empirical evaluation across 14 variants and ten common seeds, and completed the independent evidence-extraction and claims-defensibility audit. The dissertation-scale corrected-v7/v7c confirmatory campaign was not completed because of funding and compute/storage constraints. Robustness and deployment evaluation was partially conducted through benchmark-derived outage/EWC simulation, host-machine inference benchmarking, neural-component ONNX parity and checkpoint-integrity verification. Recovery performance was mixed across seeds. Independent Nigerian operator-data validation, intended edge-device evaluation and production/operational validation remain future work.
+
+## 5. Repository evidence map
+
+- Objective A: `results/objective_a_archive_20261207/`
+- Objective 2 reduced-scale close-out: `docs/OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md`
+- Objective 2 full-scale execution status: `docs/evidence/EXECUTION_STATUS_20261208.md`
+- Objective 3: `experiments/objective3_evidence_extraction_v1/` and `docs/OBJECTIVE3_EVIDENCE_AUDIT.md`
+- Objective 4 deployment evaluation: `docs/objective4/deployment_evaluation_report.md`
+- Objective 4 checkpoint integrity: `docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md`
+- Thesis evidence index: `docs/evidence/THESIS_EVIDENCE_INDEX.md`
+- Objective completion matrix: `docs/OBJECTIVE_COMPLETION_MATRIX.md`
+
+**Final decision:** all four objectives are closed at their evidenced research scope. Objective 2 remains explicitly reduced-scale; Objective 4 is complete only within its computational/simulation scope. Do not launch further training. Production/edge deployment and independent Nigerian operator validation remain future work.
+
+## Objective 4 closure record
+
+The computational evaluation is closed on 8 December 2026. The close-out is based on completed benchmark-derived stress simulations, unseen-group evaluation, host CPU benchmarking, neural-component ONNX parity and archived checkpoint-integrity evidence. The observed mixed outage/EWC recovery is reported without qualification or selective omission. The absence of full-ensemble ONNX/INT8 testing, intended edge-device measurements and independent Nigerian operator validation is stated as a limitation and future validation requirement, not misrepresented as completed work.

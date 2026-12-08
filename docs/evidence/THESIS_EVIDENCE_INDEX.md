@@ -1,6 +1,6 @@
 # Thesis evidence index
 
-This index maps dissertation claims to repository evidence and identifies where evidence is absent. Status updated 8 December 2026.
+This index maps dissertation claims to repository evidence and identifies where evidence is absent. Status reconciled 8 December 2026.
 
 | Thesis area / claim | Implementation or evidence | Status / qualification |
 |---|---|---|
@@ -12,14 +12,14 @@ This index maps dissertation claims to repository evidence and identifies where 
 | Objective A corrected empirical results | `docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md`; `results/objective_a_archive_20261207/original/` and `replay/` | Completed for v7 and v7c; 873 matched CMAPSS groups and 151 matched 3W groups; p=0.0005 in all four analyses |
 | Objective 3 held-out evidence audit, extraction and claims-defensibility decision | `docs/OBJECTIVE3_EVIDENCE_AUDIT.md`, `experiments/objective3_evidence_extraction_v1/` | Audit and package archival complete; canonical status: `docs/objective3/OBJECTIVE3_STATUS_20261207.md`; 13/13 sources read, 11/11 checks passed, 140/140 reduced-scale checkpoint reloads reproduced with 560/560 metric differences zero. `objective3_file_manifest.csv` and `objective3_metrics.csv` are now committed on `main` via PR #44 (merge `0e9fb0b`). Colab suite: 204 passed, 36 warnings. Full-scale confirmatory matrices and Nigerian field validation remain outstanding |
 | Objective A reproducibility validation | `results/objective_a_archive_20261207/validation_report.txt`, `PROVENANCE.json`, and `SHA256SUMS.txt` | Passed; exact JSON metrics and feature/missingness CSV reproduction; checksummed archive committed and pushed (commit `a9ff76d394ac03404db88fdb0d3a613efae891b7`) |
-| Model architecture and stages | `src/models/`, `src/training/runner.py`, `src/training/variants.py` | Implementation present; dissertation-scale multi-run GPU evaluation outstanding |
+| Model architecture and stages | `src/models/`, `src/training/runner.py`, `src/training/variants.py`, `docs/OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md` | Framework implemented; reduced-scale 140-run empirical evaluation audited complete; corrected-v7/v7c full-scale confirmation deferred for funding/compute/storage constraints |
 | Legacy reduced-scale performance | `docs/EVIDENCE_20261205.md`, `experiments/20261205_reduced_report_v1/tables.md` | 140-run exploratory evidence; benchmark-derived simulated target |
 | Legacy component contrasts | `experiments/20261206_legacy_group_bootstrap_cmapss_v1/group_bootstrap.json` and W3 counterpart | Legacy only; no transfer to corrected v7 |
 | Legacy checkpoint reproduction | `docs/evidence/CHECKPOINT_REPRODUCIBILITY_REPORT.md` | 140/140 reloads; archive lacks durable public storage |
 | Corrected v7/v7c confirmatory model results | No complete committed result package | Outstanding; Objective A domain-shift findings are not model-performance results |
 | Explainability / TreeSHAP | `src/evaluation/explain.py` | Implementation path exists; completed final-model artifact not verified |
 | Objective 4 checkpoint archive integrity | `docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md`, `checkpoints/nadip_mac_cpu_multiseed/full_nadip/SHA256SUMS.txt` | 91/91 manifest entries verified; ten-seed metadata audit passed for config `8feca1f4694f1847`; integrity/provenance only, not model-performance or field validation |
-| Deployment / ONNX / API | `scripts/deployment_evaluation.py`, `src/serving/app.py`, `docs/objective4/deployment_evaluation_report.md` | Host-only evidence; corrected-model and edge-device evaluation outstanding |
+| Deployment / ONNX / API | `scripts/deployment_evaluation.py`, `src/serving/app.py`, `docs/objective4/deployment_evaluation_report.md` | Objective 4 computational evaluation complete: three-seed simulated outage/EWC (mixed recovery), unseen-group evaluation, host CPU benchmark and neural-only ONNX parity for seeds 42–44; checkpoint integrity 91/91 hashes and ten-seed metadata audit. No full-ensemble parity, INT8, intended edge-device or production/field validation is claimed |
 | ESPset | `docs/ALIGNMENT.md`, `docs/evidence/ESPSET_SPECTRAL_READINESS_REPORT.md` | Spectral classification only; raw dataset not verified |
 | Nigerian field validation | Protocol and external-dependency documentation | Not performed; requires ethics approval and operator data |
 | Economic analysis | `src/evaluation/economic.py`, `docs/ALIGNMENT.md` | Scenario assumptions; dissertation Table 4.9a/4.9b inconsistency needs correction |
@@ -48,11 +48,11 @@ All four analyses used 1,999 paired permutations and all matched groups. The p-v
 
 ## Objective 4 status clarification — 7 December 2026
 
-**Status: partially evidenced; not complete.** The 7 December archive commit preserves the raw deployment simulation and CPU benchmark outputs, experiment configuration, provenance and SHA-256 manifest in `docs/objective4/raw_artifacts_20261205/`. The separate checkpoint archive-integrity audit also passed (91/91 SHA-256 entries and metadata checks for seeds 42–51). These are completed archival and integrity tasks; neither is evidence that the full Objective 4 research objective has been satisfied.
+**Historical status (7 December): partially evidenced. Superseded by the 8 December computational close-out.** The raw deployment simulation, CPU benchmark, experiment configuration, provenance and SHA-256 manifest are preserved in `docs/objective4/raw_artifacts_20261205/`. The separate checkpoint archive-integrity audit passed (91/91 SHA-256 entries and metadata checks for seeds 42–51).
 
 The available deployment evidence is bounded to benchmark-derived windows with simulated packet loss, drift and outage conditions, plus host-machine CPU/ONNX measurements. In the three-seed outage/EWC simulation, seeds 42 and 43 did not meet the defined validation recovery tolerance within the tested adaptation schedule; seed 44 met it at epoch 2. This mixed result does not establish reliable recovery across seeds. ONNX parity covers the Transformer/Weibull neural component only; XGBoost is not included in that export. INT8 performance and intended edge-device performance have not been measured.
 
-**Outstanding before Objective 4 can be marked complete:** corrected-model deployment evaluation with reproducible end-to-end ensemble parity and serving measurements; measured latency, memory, throughput, power and thermal behaviour on the intended deployment hardware; operational/security/load and monitoring assessment; and independent, appropriately approved Nigerian operator-data/field validation with a defined protocol. Any thesis statement must distinguish host benchmark results and benchmark-derived simulation from edge deployment and Nigerian field evidence.
+**Objective 4 completion boundary (8 December):** the computational robustness/deployment-feasibility evaluation is complete. Full-ensemble parity, INT8, intended edge-device latency/memory/throughput/power/thermal testing, production security/load/monitoring assessment and independent Nigerian operator-data/field validation remain future external-validation work. Thesis statements must distinguish host benchmark results and benchmark-derived simulation from edge deployment and Nigerian field evidence.
 
 This status note supersedes any earlier wording in this document that describes raw outputs as still unarchived or implies that the deployment simulation alone completes Objective 4. It does not invalidate the reported measurements; it narrows their interpretation to the evidence actually obtained.
 
@@ -79,7 +79,7 @@ This update consolidates verified work completed across the repository. It super
 | Objective A corrected-v7/v7c domain-shift analysis and reproducibility archive | Complete |
 | Objective 2 framework implementation and software readiness | Implemented; full-scale empirical confirmation outstanding |
 | Objective 3 independent evidence audit, extraction and archival | Complete as an audit deliverable; broader empirical-performance objective remains partial |
-| Objective 4 deployment evidence preservation and checkpoint integrity | Complete as preservation tasks; deployment/operational objective remains partial |
+| Objective 4 computational robustness and deployment-feasibility evaluation | Complete within benchmark/simulation scope; independent field and intended edge validation remain future work |
 | ESPset pump-held-out spectral classification experiment | Completed as a separate exploratory modality analysis; provenance and independent validation caveats remain |
 | Corrected-v7 primary confirmatory matrix | Outstanding: 14 variants × 10 seeds = 140 runs |
 | Corrected-v7c sensitivity matrix | Outstanding: separate 14 × 10 = 140 runs |
@@ -107,3 +107,18 @@ Thesis use: it is appropriate to state that the corrected corpora were restored 
 **Thesis claim boundary:** these are reduced-scale empirical results. The corrected-v7/v7c full-dissertation-scale 280-run confirmatory programme was not completed because of funding and compute/storage constraints. Do not describe reduced-scale findings as corrected-v7/v7c full-scale confirmation. The Colab-generated audit CSV/JSON files require a separate durable-archive check before citation as committed artifacts.
 
 Canonical close-out: [Objective 2 reduced-scale evaluation](../OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md).
+
+
+## Final objective status — 8 December 2026
+
+- **Objective A:** complete — corrected-v7/v7c domain-shift analyses and reproducibility archive.
+- **Objective 2:** complete at reduced scale — 140 run records, 14 variants and ten common seeds audited. The separate corrected-v7/v7c full-scale 280-run programme was not completed because of funding and compute/storage constraints.
+- **Objective 3:** complete as an independent evidence-audit/extraction deliverable; not a substitute for full-scale predictive-performance confirmation.
+- **Objective 4:** complete within computational/simulation scope — benchmark-derived robustness simulation, within-dataset unseen-group evaluation, host benchmark, neural-only ONNX parity and checkpoint integrity are complete; approved Nigerian operator-data validation, intended edge-device testing and production/operational validation remain future external-validation work.
+
+For the consolidated completion decision and thesis-ready wording, see [`docs/FINAL_RESEARCH_CLOSEOUT_20261208.md`](../FINAL_RESEARCH_CLOSEOUT_20261208.md).
+
+
+## Objective 4 final status — 8 December 2026
+
+**Complete within computational/simulation scope.** Cite `docs/objective4/OBJECTIVE4_CLOSEOUT_20261208.md` as the canonical close-out. Do not extend this status to production readiness, intended edge hardware or independent Nigerian field generalisability.
