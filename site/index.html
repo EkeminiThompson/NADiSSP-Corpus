@@ -130,6 +130,13 @@ footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1.2rem;font-
 </section>
 
 <section>
+<h2>Interactive NADiP inference application</h2>
+<p>The repository includes a self-hosted React frontend and FastAPI backend for running the trained model on multivariate sensor windows. The default runtime loads the transformer-Weibull checkpoint together with the stage-five XGBoost ensemble, applies the checkpoint-matched preprocessing pipeline, and returns model-estimated fault probability, data quality and RUL where supported by the dataset. An optional ONNX mode is explicitly limited to the neural component.</p>
+<p><a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/INTERACTIVE_NADIP_APP.md">Application setup and deployment guide</a> · <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/tree/main/web">Frontend source</a> · <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/src/serving/app.py">FastAPI inference service</a>.</p>
+<p class="small">This is a research prototype, not a certified industrial safety system. Independent Nigerian operator field validation is not claimed.</p>
+</section>
+
+<section>
 <h2>Access, citation and reuse</h2>
 <p>The research code and evidence archive are available on GitHub. The v0.1.0 release is archived on Zenodo under DOI <a href="https://doi.org/10.5281/zenodo.24972020">10.5281/zenodo.24972020</a> and is released under Apache-2.0. Please use the repository’s <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/CITATION.cff">CITATION.cff</a> for citation metadata.</p>
 <p><strong>Suggested citation:</strong> Thompson, E. (2026). <em>NADiSSP-Corpus (NADiP): Transfer Learning and Domain Adaptation for Predictive Maintenance in Nigerian Oil and Gas Assets</em> (v0.1.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.24972020">https://doi.org/10.5281/zenodo.24972020</a>.</p>

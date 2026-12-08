@@ -104,7 +104,7 @@ def client(full_model, bundle, corpus_dir, tmp_path_factory, monkeypatch_module)
     d = tmp_path_factory.mktemp("svc")
     dp.export_onnx(t, d / "m.onnx", bundle.T, bundle.C)
     monkeypatch_module.setenv("NADIP_FEEDBACK_BUFFER", str(d / "fb.jsonl"))
-    return TestClient(create_app(str(d / "m.onnx"), str(corpus_dir / "corpus_meta.json"), threshold=0.5)), bundle
+    return TestClient(create_app(str(d / "m.onnx"), str(corpus_dir / "corpus_meta.json"), threshold=0.5, runtime="onnx")), bundle
 
 
 @pytest.fixture(scope="module")
@@ -202,3 +202,76 @@ def test_service_does_not_report_healthy_for_a_mostly_missing_window(client):
     degraded = _req(bundle, asset="D")
     degraded["window"] = [[None if k < n // 2 + 1 else v for k, v in enumerate(row)] for row in degraded["window"]]
     assert c.post("/predict", json=degraded).json()["data_quality"] in ("degraded", "insufficient")
+
+
+
+def test_service_exposes_frontend_schema_and_model_scope(client):
+    c, bundle = client
+    schema = c.get("/schema").json()
+    assert schema["window"] == bundle.T
+    w3 = next(item for item in schema["datasets"] if item["id"] == "w3")
+    assert w3["channels"] == [name for name, _role in CHANNELS["w3"]]
+    info = c.get("/model-info").json()
+    assert info["name"] == "NADiP"
+    assert info["model_scope"] == "transformer_weibull_neural_component_only"
+    assert info["xgboost_ensemble_included"] is False
+
+
+def test_service_allows_configured_frontend_cors(client):
+    c, _bundle = client
+    response = c.options(
+        "/predict",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
+def test_service_rejects_ragged_sensor_window_as_client_error(client):
+    c, _bundle = client
+    req = _req(_bundle)
+    req["window"][0] = req["window"][0][:-1]
+    response = c.post("/predict", json=req)
+    assert response.status_code == 422
+
+
+
+def test_full_runtime_loads_neural_and_xgboost_checkpoint_bundle(full_model, bundle, corpus_dir, cfg, tmp_path, monkeypatch_module):
+    import joblib
+    import torch
+    from fastapi.testclient import TestClient
+    from src.serving.app import create_app
+
+    trained, _ = full_model
+    assert trained.xgb is not None
+    run_dir = tmp_path / "full-run"
+    run_dir.mkdir()
+    torch.save({"model_state": trained.model.state_dict()}, run_dir / "stage4_weibull.pt")
+    joblib.dump(trained.xgb, run_dir / "stage5_xgb.joblib")
+    meta = json.loads((corpus_dir / "corpus_meta.json").read_text())
+    run_metadata = {
+        "variant": "full_nadip",
+        "seed": int(trained.seed),
+        "config": cfg,
+        "corpus_meta": meta,
+    }
+    (run_dir / "run_metadata.json").write_text(json.dumps(run_metadata, default=str))
+    monkeypatch_module.setenv("NADIP_RUN_DIR", str(run_dir))
+    monkeypatch_module.setenv("NADIP_FEEDBACK_BUFFER", str(tmp_path / "full-feedback.jsonl"))
+
+    client = TestClient(create_app(runtime="full"))
+    health = client.get("/health").json()
+    assert health["runtime"] == "full"
+    assert health["xgboost_ensemble_included"] is True
+    assert health["model_scope"] == "full_nadip_transformer_weibull_xgboost"
+
+    response = client.post("/predict", json=_req(bundle, asset="FULL-ENSEMBLE"))
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["xgboost_ensemble_included"] is True
+    assert result["neural_fault_probability"] is not None
+    assert 0.0 <= result["fault_probability"] <= 1.0

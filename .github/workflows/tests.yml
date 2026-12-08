@@ -36,6 +36,7 @@ jobs:
             scripts/evaluate.py \
             scripts/run_economics.py \
             scripts/deployment_sim.py \
+            scripts/export_serving_model.py \
             scripts/benchmark_cpu_deployment.py \
             scripts/report_input_space_shift.py \
             scripts/verify_target_parent_integrity.py \
@@ -53,6 +54,24 @@ jobs:
               python "$script" --help
             fi
           done
+      - name: Export and verify the committed trained NADiP checkpoint
+        run: |
+          python scripts/export_serving_model.py --output-dir /tmp/nadip-serving-bundle
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("/tmp/nadip-serving-bundle")
+          required = ["nadip.onnx", "corpus_meta.json", "run_metadata.json",
+                      "stage4_weibull.pt", "stage5_xgb.joblib", "model_manifest.json"]
+          missing = [name for name in required if not (root / name).is_file()]
+          if missing:
+              raise SystemExit(f"Missing exported model artefacts: {missing}")
+          manifest = json.loads((root / "model_manifest.json").read_text())
+          assert manifest["native_inference_smoke_test"]["status"] == "passed"
+          assert manifest["native_runtime_xgboost_ensemble_included"] is True
+          assert manifest["onnx_xgboost_ensemble_included"] is False
+          print(json.dumps({"exported": required, "manifest": manifest}, indent=2))
+          PY
       - name: Run complete test suite
         run: |
           mkdir -p /tmp/phd_completion_audit
