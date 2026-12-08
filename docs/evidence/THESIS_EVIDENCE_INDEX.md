@@ -79,7 +79,7 @@ This update consolidates verified work completed across the repository. It super
 | Objective A corrected-v7/v7c domain-shift analysis and reproducibility archive | Complete |
 | Objective 2 framework implementation and software readiness | Implemented; full-scale empirical confirmation outstanding |
 | Objective 3 independent evidence audit, extraction and archival | Complete as an audit deliverable; broader empirical-performance objective remains partial |
-| Objective 4 deployment evidence preservation and checkpoint integrity | Complete as preservation tasks; deployment/operational objective remains partial |
+| Objective 4 computational robustness and deployment-feasibility evaluation | Complete within benchmark/simulation scope; independent field and intended edge validation remain future work |
 | ESPset pump-held-out spectral classification experiment | Completed as a separate exploratory modality analysis; provenance and independent validation caveats remain |
 | Corrected-v7 primary confirmatory matrix | Outstanding: 14 variants × 10 seeds = 140 runs |
 | Corrected-v7c sensitivity matrix | Outstanding: separate 14 × 10 = 140 runs |
@@ -114,7 +114,7 @@ Canonical close-out: [Objective 2 reduced-scale evaluation](../OBJECTIVE2_REDUCE
 - **Objective A:** complete — corrected-v7/v7c domain-shift analyses and reproducibility archive.
 - **Objective 2:** complete at reduced scale — 140 run records, 14 variants and ten common seeds audited. The separate corrected-v7/v7c full-scale 280-run programme was not completed because of funding and compute/storage constraints.
 - **Objective 3:** complete as an independent evidence-audit/extraction deliverable; not a substitute for full-scale predictive-performance confirmation.
-- **Objective 4:** partially evidenced — simulation, host benchmark, neural-only ONNX parity and checkpoint integrity are available; approved Nigerian operator-data validation, intended edge-device testing and production/operational validation remain outstanding.
+- **Objective 4:** complete within computational/simulation scope — benchmark-derived robustness simulation, within-dataset unseen-group evaluation, host benchmark, neural-only ONNX parity and checkpoint integrity are complete; approved Nigerian operator-data validation, intended edge-device testing and production/operational validation remain future external-validation work.
 
 For the consolidated completion decision and thesis-ready wording, see [`docs/FINAL_RESEARCH_CLOSEOUT_20261208.md`](../FINAL_RESEARCH_CLOSEOUT_20261208.md).
 
