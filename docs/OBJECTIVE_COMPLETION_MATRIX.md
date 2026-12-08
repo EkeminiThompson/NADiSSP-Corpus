@@ -167,3 +167,22 @@ The corrected v7 and v7c corpora were restored in Colab and independently verifi
 This does not mean no earlier runs exist; it means neither corpus has a complete 140-run matrix. The new output/checkpoint paths intentionally preserve the earlier partial folders. Do not combine older records with the new paths unless config, experiment fingerprint, corpus fingerprint, prediction artifacts and checkpoint hashes are explicitly verified. Google Drive had approximately 5.84 GB free at preflight and Colab local storage approximately 112.27 GB free; the 280-run checkpoint footprint is not yet measured, so storage is a material risk. No deletion or pruning is assumed.
 
 The authoritative runtime, corpus hashes, prior partial-run inventory, paths and completion gate are recorded in docs/evidence/EXECUTION_STATUS_20261208.md. Objective 2 implementation/readiness is complete, but corrected-v7/v7c full-scale empirical confirmation remains pending. Nigerian operator-data validation and intended edge-device validation remain outstanding.
+
+
+## Objective 2 close-out addendum — 8 December 2026 (authoritative)
+
+The reduced-scale empirical evaluation is now **COMPLETE at its executed scope**. The existing `experiments/20261205_reduced_cpu_ablation_v1/` audit found 140 run records across all 14 variants and ten common seeds (42–51). All 140 records shared corpus fingerprint `b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d` and experiment fingerprint `3001b000a84af1f8ab6f3dcca9194a6a37312731b2335728bc91482b7d3f6764`. The audit passed run-record identity, terminal-status, overall AUPRC/F1, metric-bound, common-fingerprint and duplicate-record checks.
+
+| Objective 2 component | Updated status | Boundary |
+|---|---|---|
+| Framework implementation and resumable experiment runner | Complete | Software implementation |
+| Source/configuration readiness audit | Complete as readiness deliverable | Does not prove model superiority |
+| Reduced-scale 14-variant × 10-seed empirical evaluation | **Complete** | 140/140 records audited at reduced scale |
+| Run-record and metric audit | **PASS** | One corpus fingerprint and one experiment fingerprint across matched records |
+| Corrected-v7 full-dissertation-scale matrix | Not completed | 140-run matrix; deferred because of funding/compute/storage constraints |
+| Corrected-v7c full-dissertation-scale sensitivity matrix | Not completed | Separate 140-run matrix; deferred for the same reason |
+| Nigerian operator-data validation | Not performed | Requires approvals and representative operator telemetry |
+
+This close-out supersedes the earlier wording in this matrix that listed the reduced-scale ablation only as exploratory evidence without a completed 10-seed run-record audit. It does **not** supersede the distinction between reduced-scale and full-dissertation-scale experiments. The full-scale 280-run programme remains uncompleted and must not be marked complete.
+
+The detailed evidence boundary, audit fingerprints and thesis-ready funding limitation are in [Objective 2 reduced-scale close-out](OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md).
