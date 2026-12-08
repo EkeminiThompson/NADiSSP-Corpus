@@ -1,6 +1,6 @@
-# Objective completion matrix (evidence-based, 8 December 2026)
+# Objective completion matrix (final evidence reconciliation, 8 December 2026)
 
-This matrix separates verified software/corpus work, Objective A domain-shift analysis and validation, the full-configuration feasibility pilot, the still-pending confirmatory experiment programme, and external validation requirements. A test pass or one successful full-config run is not equivalent to completing a research objective.
+This matrix separates completed deliverables from scale-limited experiments and external validation requirements. Objective 2's reduced-scale empirical evaluation is now audited as complete at that scale; the separate corrected-v7/v7c full-scale confirmatory programme remains uncompleted. Objective 4 remains partially evidenced. A test pass, archive-integrity check or one successful full-config run is not equivalent to completing a research objective.
 
 ## Objective 1: quantify domain shifts
 
@@ -37,10 +37,10 @@ All analyses used 1,999 paired permutations and all matched groups. p=0.0005 is 
 | NADiP implementation and resumable runner | Implemented | Source code, configuration and regression tests |
 | CPU/CUDA device-handling correction | Complete | PR #34 merged as `aa10be7f79914ac9f2e9fc793f38b22428a0e140` |
 | Automated tests | Latest broad run: 188 passed, 1 failed, 5 errors | The failure and errors were caused by missing `onnx` in the environment; focused Objective A tests passed |
-| Reduced-scale component ablations | Complete, exploratory only | Legacy 140-run reduced ablation; not a substitute for full schedule |
+| Reduced-scale empirical evaluation | Complete at reduced scale | 140 records; 14 variants; ten common seeds (42–51); run-record/metric audit passed; not a substitute for full schedule |
 | Full-configuration feasibility | Passed for one run | T4 `full_nadip`, seed 42; ~55m53s, no OOM |
-| Full-scale component ablations | Not complete | Requires the 140-run v7 matrix and separate v7c sensitivity matrix |
-| Empirical benefit of GRL / SimCLR | Not established | Earlier reduced-scale analysis did not demonstrate benefit; await corrected full-scale evidence |
+| Corrected-v7/v7c full-scale confirmatory matrices | Not completed; deferred | 140 runs per corpus (280 total) not completed because of funding and compute/storage constraints; future extension |
+| Empirical benefit of GRL / SimCLR | Not established | Reduced-scale evidence does not show consistent independent benefit; no corrected full-scale confirmation is available |
 
 ## Objective 3: independently audit held-out evidence and thesis claims
 
@@ -74,12 +74,12 @@ The archived reduced-scale combined-model contrast favours the full NADiP treatm
 
 | Item | Status | Evidence / gap |
 |---|---|---|
-| Earlier packet-loss and outage simulation | Reduced only, 3 seeds | Prior evidence; not repeated on corrected full-scale checkpoints |
-| ONNX parity | Partial, neural component only | XGBoost not exported; no INT8 target-device validation |
-| Edge-device latency | Blocked | Intended Jetson / Raspberry Pi / production hardware not yet tested |
+| Packet-loss / outage / EWC simulation | Completed as a three-seed simulation | Benchmark-derived simulated conditions; mixed recovery (seeds 42–43 did not meet tolerance; seed 44 met it at epoch 2); not field evidence |
+| ONNX parity | Partial; neural component only | Seeds 42–44; XGBoost excluded; no full-ensemble parity or INT8 target-device validation |
+| Edge-device latency and operational validation | Not performed | Intended hardware, power/thermal, sustained load, security and monitoring measurements absent |
 | Within-dataset unseen-group evaluation | Complete in audited split design | Group-disjoint split; broader split replication remains desirable |
 | Checkpoint archive integrity and metadata audit | Complete — 7 Dec 2026 | 91/91 SHA-256 manifest entries verified; ten-seed metadata audit (seeds 42–51, config `8feca1f4694f1847`) passed; see `docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md`. Archive integrity only, not model validation |
-| Nigerian field validation | Blocked | Requires operator telemetry, approvals and an agreed validation protocol |
+| Nigerian operator-data / field validation | Not performed | Requires approved operator telemetry, ethics/data-use authorisation and an agreed independent validation protocol |
 
 ## Release gate
 
@@ -186,3 +186,15 @@ The reduced-scale empirical evaluation is now **COMPLETE at its executed scope**
 This close-out supersedes the earlier wording in this matrix that listed the reduced-scale ablation only as exploratory evidence without a completed 10-seed run-record audit. It does **not** supersede the distinction between reduced-scale and full-dissertation-scale experiments. The full-scale 280-run programme remains uncompleted and must not be marked complete.
 
 The detailed evidence boundary, audit fingerprints and thesis-ready funding limitation are in [Objective 2 reduced-scale close-out](OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md).
+
+
+## Final status reconciliation — 8 December 2026
+
+| Objective | Final status | Completion boundary |
+|---|---|---|
+| Objective A — domain-shift analysis | **Complete** | Corrected v7 primary and v7c sensitivity analyses, deterministic replay and checksummed archive. |
+| Objective 2 — framework and empirical evaluation | **Complete at reduced scale** | Framework implemented; 140-run reduced-scale evaluation audited across 14 variants and ten common seeds. Corrected-v7/v7c full-scale matrices (280 planned runs) were not completed because of funding and compute/storage constraints. |
+| Objective 3 — evidence audit | **Complete as an audit deliverable** | Extraction, validation, checkpoint-reload reproduction and claims-defensibility work completed. It does not substitute for full-scale model-performance confirmation. |
+| Objective 4 — robustness and generalisability | **Partially complete / partially evidenced** | Simulation, host CPU benchmark, neural-only ONNX parity and checkpoint integrity preserved. Independent Nigerian field validation, intended edge-device and production/operational validation remain outstanding. |
+
+**Reporting rule:** do not mark Objective 4 complete merely because its simulation and archival tasks are complete. Do not claim corrected-v7/v7c full-scale superiority, reliable outage recovery across seeds, full-ensemble ONNX parity, INT8/edge performance, Nigerian operator validation or production readiness.
