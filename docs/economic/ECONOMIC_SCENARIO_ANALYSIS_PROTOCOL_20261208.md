@@ -123,7 +123,7 @@ The compressor failure-rate source, pipeline paper, multi-site AI-PdM study, Att
 
 ### v1.1.0 executed results — 8 December 2026
 
-GitHub Actions run **48028842627** (workflow run #11) passed the deterministic self-test and all 20,000 draws (seed 42). The artifact was uploaded as **nadip-economic-scenario-analysis**, artifact ID **16153672036**, with SHA-256 `086462c75517779e15778c24ca0b336c1900308d1d9cb94c25fa41cbdaf4e1c6` and 90-day retention.
+GitHub Actions run **48029382248** (workflow run #11) passed the deterministic self-test and all 20,000 draws (seed 42). The artifact was uploaded as **nadip-economic-scenario-analysis**, artifact ID **16153358968**, with SHA-256 `485e9cc02389415ab588eec9c7eb6e6bed03de9f535e2f44565f7862839b1289` and 90-day retention.
 
 | Metric | P5 | Median | P95 |
 |---|---:|---:|---:|
