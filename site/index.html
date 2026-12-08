@@ -3,40 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NADiSSP-Corpus: Transfer Learning for Predictive Maintenance in Nigerian Oil and Gas</title>
-<meta name="description" content="Open research code and reproducible evidence for NADiP, a transfer learning and domain adaptation framework for predictive maintenance and remaining useful life prediction in Nigeria's oil and gas assets.">
+<title>NADiP | Transfer Learning and Domain Adaptation for Predictive Maintenance in Nigerian Oil and Gas</title>
+<meta name="description" content="Original doctoral research by Ekemini Thompson at Nnamdi Azikiwe University: NADiP, a transfer learning and domain adaptation framework for predictive maintenance in Nigeria's heterogeneous oil and gas assets.">
 <meta name="author" content="Ekemini Thompson">
+<meta name="keywords" content="NADiP, NADiSSP-Corpus, predictive maintenance, transfer learning, domain adaptation, Nigerian oil and gas, industrial time series, remaining useful life, doctoral research">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://ekeminithompson.github.io/NADiSSP-Corpus/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="NADiSSP-Corpus: Transfer Learning for Predictive Maintenance in Nigerian Oil and Gas">
-<meta property="og:description" content="Open code, corpus pipeline and reproducible evidence for domain-adaptive remaining useful life prediction.">
+<meta property="og:site_name" content="NADiP Research Project">
+<meta property="og:title" content="NADiP | Predictive Maintenance for Nigeria's Heterogeneous Oil and Gas Assets">
+<meta property="og:description" content="Original doctoral research developing a transfer learning and domain adaptation framework for predictive maintenance in heterogeneous Nigerian oil and gas assets.">
 <meta property="og:url" content="https://ekeminithompson.github.io/NADiSSP-Corpus/">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="NADiP | Predictive Maintenance in Nigerian Oil and Gas">
+<meta name="twitter:description" content="Doctoral research by Ekemini Thompson: transfer learning, domain adaptation and reproducible prognostics evidence.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "NADiSSP-Corpus (NADiP)",
-  "description": "Research code, corpus preparation and reproducible experiments for a transfer learning and domain adaptation framework for predictive maintenance in Nigerian oil and gas assets.",
+  "alternateName": "Nigerian-Adapted Domain-Invariant Prognostics",
+  "description": "Original doctoral research software and reproducible evidence archive for developing a transfer learning and domain adaptation framework for predictive maintenance in Nigeria's heterogeneous oil and gas assets.",
+  "url": "https://ekeminithompson.github.io/NADiSSP-Corpus/",
   "codeRepository": "https://github.com/EkeminiThompson/NADiSSP-Corpus",
-  "programmingLanguage": "Python",
-  "author": {"@type": "Person", "name": "Ekemini Thompson", "affiliation": {"@type": "CollegeOrUniversity", "name": "Nnamdi Azikiwe University"}},
-  "keywords": "predictive maintenance, remaining useful life, transfer learning, domain adaptation, oil and gas, Nigeria, C-MAPSS, Petrobras 3W"
+  "programmingLanguage": ["Python"],
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "identifier": "https://doi.org/10.5281/zenodo.24972020",
+  "author": {
+    "@type": "Person",
+    "name": "Ekemini Thompson",
+    "url": "https://orcid.org/0009-0006-0072-3905",
+    "sameAs": ["https://orcid.org/0009-0006-0072-3905", "https://github.com/EkeminiThompson"],
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "Nnamdi Azikiwe University",
+      "address": {"@type": "PostalAddress", "addressLocality": "Awka", "addressCountry": "NG"}
+    }
+  },
+  "about": [
+    "Predictive maintenance",
+    "Transfer learning",
+    "Domain adaptation",
+    "Remaining useful life prediction",
+    "Nigerian oil and gas assets"
+  ],
+  "keywords": "predictive maintenance, transfer learning, domain adaptation, industrial time series, Nigeria, oil and gas, NADiP"
 }
 </script>
-<style>body{font:17px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}a{color:#0b5cad}@media(prefers-color-scheme:dark){body{background:#111;color:#eee}a{color:#7ab7ff}}</style>
+<style>
+:root{color-scheme:light dark;--ink:#17202a;--muted:#526170;--line:#d9e0e7;--accent:#a64b16;--panel:#f5f7f9}
+*{box-sizing:border-box}body{font:17px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:900px;margin:0 auto;padding:2rem 1.25rem 4rem;color:var(--ink)}
+a{color:#075da8;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+header{padding:2.2rem 0 1.6rem;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:.82rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;letter-spacing:-.035em;margin:.6rem 0 1rem}
+h2{font-size:1.45rem;line-height:1.25;margin:2.5rem 0 .7rem}
+h3{font-size:1.05rem;margin:1.1rem 0 .3rem}
+.lead{font-size:1.18rem;max-width:760px;color:var(--muted)}
+.meta{color:var(--muted);font-size:.95rem}
+nav,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:1.4rem 0}
+nav ul{display:flex;flex-wrap:wrap;gap:.55rem 1.3rem;list-style:none;padding:0;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.card{border:1px solid var(--line);border-radius:12px;padding:1rem}
+.card h3{margin-top:0}.small{font-size:.94rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1.2rem;font-size:.94rem;color:var(--muted)}
+@media(prefers-color-scheme:dark){:root{--ink:#edf2f7;--muted:#b6c2ce;--line:#394653;--accent:#f2a36f;--panel:#1b252e}a{color:#8ec5ff}}
+</style>
 </head>
 <body>
-<h1>NADiSSP-Corpus: Transfer Learning and Domain Adaptation for Predictive Maintenance in Nigerian Oil and Gas</h1>
-<p>NADiP (Nigerian-Adapted Domain-Invariant Prognostics) is a multi-stage framework for remaining useful life (RUL) prediction and predictive maintenance on industrial time series. It combines self-supervised pretraining, SimCLR contrastive learning, gradient-reversal domain adaptation, a Weibull survival head and an XGBoost ensemble.</p>
+<header>
+<p class="eyebrow">Doctoral research · Research software · Open evidence</p>
+<h1>Developing predictive maintenance for Nigeria’s heterogeneous oil and gas assets</h1>
+<p class="lead">NADiP — Nigerian-Adapted Domain-Invariant Prognostics — is an original transfer learning and domain adaptation framework developed to address predictive maintenance across heterogeneous industrial environments in the Nigerian oil and gas context.</p>
+<p class="meta">Researcher: <a href="https://orcid.org/0009-0006-0072-3905">Ekemini Thompson (ORCID 0009-0006-0072-3905)</a> · Nnamdi Azikiwe University, Awka, Nigeria</p>
+</header>
+
+<nav aria-label="Project links">
 <ul>
-<li><a href="https://github.com/EkeminiThompson/NADiSSP-Corpus">Source code and README on GitHub</a></li>
-<li><a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/FINAL_RESEARCH_CLOSEOUT_20261208.md">Final research close-out</a></li>
-<li><a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/CONTRIBUTIONS_TO_KNOWLEDGE_20261208.md">Contributions to knowledge</a></li>
-<li><a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/CITATION.cff">How to cite</a></li>
+<li><a href="https://github.com/EkeminiThompson/NADiSSP-Corpus">Source code &amp; README</a></li>
+<li><a href="https://doi.org/10.5281/zenodo.24972020">Archived release (Zenodo DOI)</a></li>
+<li><a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/releases/tag/v0.1.0">Version 0.1.0 release</a></li>
+<li><a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/CITATION.cff">Citation</a></li>
 </ul>
-<h2>Scope</h2>
-<p>Built on NASA C-MAPSS, Petrobras 3W, AI4I 2020 and ESPset benchmarks. Nigerian target conditions are simulated from benchmark data; no independent Nigerian operator field validation is claimed.</p>
-<p>By <a href="https://github.com/EkeminiThompson">Ekemini Thompson</a>, Nnamdi Azikiwe University.</p>
+</nav>
+
+<section>
+<h2>Research problem and thesis direction</h2>
+<p>Oil and gas assets differ in equipment, operating regimes, sensor availability, data quality and failure behaviour. A predictive model trained in one environment may not transfer reliably to another. This research develops and evaluates a framework intended to learn useful prognostic representations while adapting across heterogeneous asset domains.</p>
+<p><strong>Thesis title:</strong> DEVELOPMENT OF A TRANSFER LEARNING AND DOMAIN ADAPTATION FRAMEWORK FOR PREDICTIVE MAINTENANCE IN NIGERIA’S HETEROGENEOUS OIL AND GAS ASSETS</p>
+<p><strong>Aim:</strong> To develop a transfer learning and domain adaptation framework for predictive maintenance in Nigeria’s heterogeneous oil and gas assets.</p>
+</section>
+
+<section>
+<h2>Specific research objectives</h2>
+<ol>
+<li>Quantify domain shifts in multivariate sensor data across heterogeneous Nigerian oil and gas assets.</li>
+<li>Design a transfer learning and domain adaptation framework for predictive maintenance in heterogeneous industrial environments.</li>
+<li>Evaluate the predictive, adaptation, computational, and economic performance of the proposed framework using appropriate performance metrics.</li>
+<li>Validate the robustness and generalisability of the proposed framework under operational conditions representative of Nigeria's oil and gas sector.</li>
+</ol>
+</section>
+
+<section>
+<h2>Original research contribution</h2>
+<p>The project’s contribution is the integrated NADiP framework and its supporting evidence pipeline—not merely the assembly of a dataset or the application of a single prediction model. The work brings together domain-invariant representation learning, adaptation, prognostics, robustness analysis and reproducible evaluation for the target industrial context.</p>
+<div class="grid">
+<article class="card"><h3>Integrated learning architecture</h3><p class="small">Task prediction, self-supervised time-series representation learning, contrastive learning, gradient-reversal domain adaptation and Weibull survival modelling are brought into a unified prognostics workflow.</p></article>
+<article class="card"><h3>Industrial disturbance modelling</h3><p class="small">Physically motivated perturbations and sensor-vulnerability-informed mappings support the study of drift, disruption and incomplete telemetry.</p></article>
+<article class="card"><h3>Modality-aware evidence</h3><p class="small">The research distinguishes temporal prognostics, static tabular classification and frequency-domain spectral diagnosis rather than treating unlike data modalities as interchangeable.</p></article>
+<article class="card"><h3>Evaluation and reproducibility</h3><p class="small">Group-aware domain-shift analysis, ablations, uncertainty methods, scenario-based economic modelling and a versioned research software archive support transparent evaluation.</p></article>
+</div>
+<p><a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/CONTRIBUTIONS_TO_KNOWLEDGE_20261208.md">Read the contributions to knowledge</a> · <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/papers/RESEARCH_CONTRIBUTION_POSITIONING_20261208.md">Read the paper-ready contribution statement</a>.</p>
+</section>
+
+<section>
+<h2>Data, implementation and evidence</h2>
+<p>The research software includes corpus preparation and experiments using public industrial benchmark sources, including NASA C-MAPSS, Petrobras 3W, AI4I 2020 and ESPset. It also includes a FastAPI serving prototype, host-CPU measurements, neural-component ONNX parity checks and benchmark-derived disruption simulations.</p>
+<p>Completed evidence packages include the corrected-v7 primary and v7c sensitivity domain-shift analyses, the reduced-scale historical empirical evaluation, an independent Objective 3 evidence-extraction and claims-defensibility audit, and Objective 4 computational robustness and deployment-feasibility work within the benchmark/simulation and host-computing scope.</p>
+<p><a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/FINAL_RESEARCH_CLOSEOUT_20261208.md">Research close-out and evidence status</a> · <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/evidence/THESIS_EVIDENCE_INDEX.md">Thesis evidence index</a>.</p>
+</section>
+
+<section class="panel">
+<h2>Research integrity and validation boundary</h2>
+<p>This project distinguishes implemented methods, completed analyses, simulated conditions and independently validated field outcomes. Nigerian target conditions in the current benchmark studies are benchmark-derived simulations, not telemetry supplied by Nigerian operators. The historical reduced-scale evaluation is not the uncompleted full-scale corrected-v7/v7c confirmatory campaign. Host-computing and simulation results do not establish edge-device performance, production readiness or independent operational validation.</p>
+<p>No independent Nigerian operator field validation is claimed. Economic outputs are conditional scenario projections, not measured operational savings. These boundaries are stated so that the contribution can be assessed on the evidence actually available.</p>
+</section>
+
+<section>
+<h2>Access, citation and reuse</h2>
+<p>The research code and evidence archive are available on GitHub. The v0.1.0 release is archived on Zenodo under DOI <a href="https://doi.org/10.5281/zenodo.24972020">10.5281/zenodo.24972020</a> and is released under Apache-2.0. Please use the repository’s <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/CITATION.cff">CITATION.cff</a> for citation metadata.</p>
+<p><strong>Suggested citation:</strong> Thompson, E. (2026). <em>NADiSSP-Corpus (NADiP): Transfer Learning and Domain Adaptation for Predictive Maintenance in Nigerian Oil and Gas Assets</em> (v0.1.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.24972020">https://doi.org/10.5281/zenodo.24972020</a>.</p>
+</section>
+
+<footer>
+<p>Researcher: <a href="https://orcid.org/0009-0006-0072-3905">Ekemini Thompson</a> · <a href="https://github.com/EkeminiThompson">GitHub profile</a> · <a href="https://orcid.org/0009-0006-0072-3905">ORCID</a></p>
+<p>Affiliation: Nnamdi Azikiwe University, Awka, Nigeria.</p>
+<p>Project page for NADiSSP-Corpus (NADiP). Research claims should be interpreted alongside the linked methods, evidence records and stated limitations.</p>
+</footer>
 </body>
 </html>
