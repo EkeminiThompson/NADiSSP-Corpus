@@ -2,6 +2,12 @@ DISSERTATION PROGRESS UPDATE — 8 DECEMBER 2026
 Evidence cut-off: 8 December 2026
 This is a status addendum, not a new results section.
 
+
+TITLE TERMINOLOGY — “HETEROGENEOUS OIL AND GAS ASSETS”
+
+In the doctoral title, “heterogeneous” means that assets and their data may differ by equipment class, operating regime, sensor/instrumentation configuration, telemetry characteristics and source/target data distribution. These differences can produce domain shift and explain why a model trained on one asset population may not transfer directly to another. The benchmark study operationalises selected dimensions using CMAPSS and 3W temporal domains, alongside separate AI4I tabular and ESPset spectral experiments. The Nigeria wording denotes the intended application context; current Nigerian-relevant target conditions are benchmark-derived simulations, not Nigerian operator telemetry. Independent Nigerian asset/field validation remains outstanding. The full definition and recommended thesis paragraph are in docs/HETEROGENEITY_TITLE_SCOPE_20261208.md.
+
+
 1. VERIFIED COMPLETIONS
 
 - Corrected v7 primary and v7c sensitivity corpora have been restored in Colab and independently verified against their established 24,000-row corpus fingerprints and NPZ SHA-256 hashes.
