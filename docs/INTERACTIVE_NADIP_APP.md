@@ -153,3 +153,25 @@ This is a research prototype, not a certified industrial safety system. Nigerian
 ## 7. Feedback endpoint
 
 `POST /feedback` appends a maintenance outcome to a JSONL buffer. This is a data-capture endpoint only: the service does not retrain online, update model weights, or automatically treat feedback as verified ground truth. The sample service has no built-in user authentication, tenant isolation or rate limiting. Keep it on localhost, a VPN or a trusted private network until an authentication gateway, TLS termination, request limits, audit logging and feedback-store retention controls are configured. Do not expose it as an unauthenticated public API or use it as an operational safety control.
+
+
+## 8. Reproduce the real benchmark-window serving test
+
+The committed seed-42 full checkpoint can be tested without retraining. From the repository root, export genuine local benchmark windows using the canonical loaders (the script imports repository modules, so set `PYTHONPATH=.`):
+
+```bash
+python scripts/export_serving_model.py
+PYTHONPATH=. python scripts/export_benchmark_sensor_windows.py \
+  --raw-dir data/raw --model-dir models \
+  --output-dir /tmp/nadip_serving_windows
+```
+
+Start the full API as described above, then run:
+
+```bash
+PYTHONPATH=. python scripts/smoke_test_serving_csvs.py \
+  --api http://127.0.0.1:8000 \
+  --csv-dir /tmp/nadip_serving_windows
+```
+
+The validation completed on 8 December 2026 for CMAPSS FD004 (50 × 21) and Petrobras 3W WELL-00001 (50 × 7), using the native Transformer–Weibull–XGBoost runtime. See [the complete validation record](serving/REAL_BENCHMARK_CSV_INFERENCE_VALIDATION_20261208.md). The test validates serving integration, not predictive accuracy or Nigerian field performance.
