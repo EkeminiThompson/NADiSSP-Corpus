@@ -91,3 +91,21 @@ Only then may the corrected full-scale matrix be reported as complete.
 - Drive-backed files improve persistence but do not guarantee seamless recovery from every Colab interruption.
 
 **Conclusion:** corpus restoration and integrity verification are complete; full confirmatory execution is prepared; empirical completion remains pending.
+
+
+## Subsequent Objective 2 close-out update — 8 December 2026
+
+After the execution-preparation snapshot above, the existing reduced-scale experiment records were audited in Colab. This is a separate experiment directory and must not be confused with the new corrected-v7 full-scale paths.
+
+- Reduced-scale directory: `experiments/20261205_reduced_cpu_ablation_v1/`
+- Run records discovered: 140
+- Variants: 14/14
+- Common seeds: 42–51
+- Matched records: 140/140
+- Corpus fingerprint: `b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d`
+- Experiment fingerprint: `3001b000a84af1f8ab6f3dcca9194a6a37312731b2335728bc91482b7d3f6764`
+- Run-record/metric audit: PASS
+
+The audit generated `objective2_run_manifest.csv`, `objective2_metrics_by_run.csv`, `objective2_metrics_summary.csv`, `objective2_evidence_summary.json` and `OBJECTIVE2_REDUCED_SCALE_EVALUATION.md` in the Colab runtime. The generated files are not presumed committed merely because they existed in Colab; durable archival must be checked.
+
+**Updated decision:** Objective 2's reduced-scale empirical evaluation is complete. The corrected-v7 and corrected-v7c full-dissertation-scale matrices (140 each; 280 total) remain not completed and are deferred due to funding/compute/storage constraints. This later audit does not change the earlier 0/140 status for the new v7 full-scale output directory or establish a v7c full-scale run. The full-scale matrices are a future extension, not a current training instruction.
