@@ -140,3 +140,14 @@ The corrected v7 and v7c corpora were restored in Colab and independently verifi
 This does not mean no earlier runs exist; it means neither corpus has a complete 140-run matrix. The new output/checkpoint paths intentionally preserve the earlier partial folders. Do not combine older records with the new paths unless config, experiment fingerprint, corpus fingerprint, prediction artifacts and checkpoint hashes are explicitly verified. Google Drive had approximately 5.84 GB free at preflight and Colab local storage approximately 112.27 GB free; the 280-run checkpoint footprint is not yet measured, so storage is a material risk. No deletion or pruning is assumed.
 
 The authoritative runtime, corpus hashes, prior partial-run inventory, paths and completion gate are recorded in docs/evidence/EXECUTION_STATUS_20261208.md. Objective 2 implementation/readiness is complete, but corrected-v7/v7c full-scale empirical confirmation remains pending. Nigerian operator-data validation and intended edge-device validation remain outstanding.
+
+
+## 10. Objective 2 reduced-scale empirical evaluation close-out — 8 December 2026
+
+The 14-variant reduced-scale ablation experiment has now passed a consolidated run-record/metric audit. The audit discovered 140 records across all 14 variants and ten common seeds (42–51). All 140 records shared a single corpus fingerprint (`b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d`) and a single experiment fingerprint (`3001b000a84af1f8ab6f3dcca9194a6a37312731b2335728bc91482b7d3f6764`). No duplicate variant/seed records or blocking validation issues were reported. The audit generated a run manifest, per-run metric table, summary table, JSON evidence summary and Markdown report in the Colab experiment directory.
+
+This closes Objective 2's **reduced-scale empirical evaluation deliverable**. It does not close the separate full-dissertation-scale corrected-v7/v7c programme: 140 runs per corpus, 280 total, were not completed. Because funding and available compute/storage were insufficient, the full-scale matrices are recorded as a resource limitation and future extension. No metrics are assigned to unexecuted runs.
+
+The audit's run-record/metric checks do not independently prove checkpoint hash/reload integrity for this exact experiment directory. Historical checkpoint-reload evidence documented in the Objective 3 audit remains a separate evidence stream. The audit files generated in Colab must be copied into durable storage and verified before being described as committed.
+
+See [Objective 2 reduced-scale close-out](OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md) and the [objective completion matrix](OBJECTIVE_COMPLETION_MATRIX.md).
