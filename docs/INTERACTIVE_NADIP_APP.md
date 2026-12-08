@@ -104,6 +104,32 @@ The frontend reads `VITE_API_URL` directly and does not use a Vite proxy. The AP
 
 Column order is flexible; names must match the schema returned by `GET /schema` (case-insensitive). A timestamp column may be included and is ignored. Empty cells are sent as null and processed by the backend's causal forward-fill pipeline. Malformed windows are rejected, and a mostly missing window is marked unknown rather than healthy.
 
+
+## 4.1 Export and test real benchmark sensor windows
+
+The committed seed-42 serving checkpoint is fitted for CMAPSS and 3W temporal windows. AI4I is a separate static tabular task, and ESPset is a separate frequency-domain task; neither is accepted by this temporal serving checkpoint.
+
+After exporting the model and confirming that the corresponding benchmark files are present under `data/raw/CMAPSS` and/or `data/raw/3W`, create local CSV windows:
+
+```bash
+python scripts/export_benchmark_sensor_windows.py \
+  --raw-dir data/raw \
+  --model-dir models \
+  --output-dir /tmp/nadip_serving_windows
+```
+
+The exporter uses the repository's canonical dataset loaders, prefers CMAPSS test histories when available and prefers real 3W wells before simulated benchmark instances. It writes only the sensor channels (no target labels). The 3W loader applies its documented causal sensor-gap forward fill before export. The manifest records which dataset/unit and provenance were selected. If one benchmark is unavailable, the other can still be exported.
+
+With the full API running, verify the CSVs against the native neural-plus-XGBoost ensemble:
+
+```bash
+python scripts/smoke_test_serving_csvs.py \
+  --api http://127.0.0.1:8000 \
+  --csv-dir /tmp/nadip_serving_windows
+```
+
+The smoke test checks API health, fitted dataset/schema compatibility, the full-runtime/XGBoost flag, a fresh prediction, and valid ensemble and neural fault probabilities. It does not treat a prediction as a ground-truth performance evaluation.
+
 ## 5. Docker Compose
 
 After exporting the model bundle:
