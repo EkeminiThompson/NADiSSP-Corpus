@@ -19,6 +19,13 @@ Research code, dataset preparation and reproducible experiments for the disserta
 
 This repository implements a multi-stage industrial time-series learning framework and keeps non-temporal datasets in separate modality-specific experiments.
 
+### What “heterogeneous oil and gas assets” means in this thesis
+
+Here, **heterogeneous** refers to meaningful differences among industrial assets and their data: equipment classes (such as pumps, compressors, turbines and wells), operating regimes, instrumentation and sensor channels, telemetry quality/sampling, and the statistical distributions associated with different sites or asset populations. These differences can make a model trained on one asset or operating domain unreliable when transferred to another.
+
+The term defines the research problem and intended Nigerian application context; it is not a claim that a representative Nigerian operator dataset has already been collected or validated. The current evidence uses public benchmarks (NASA CMAPSS, Petrobras 3W, AI4I 2020 and ESPset) with distinct task and modality boundaries. The main temporal NADiP pipeline uses CMAPSS and 3W; AI4I is a separate tabular experiment and ESPset a separate spectral experiment. Nigerian-relevant temporal target conditions are benchmark-derived simulations, not Nigerian operator telemetry. Independent Nigerian field validation remains outstanding. See [the operational definition and title-scope note](docs/HETEROGENEITY_TITLE_SCOPE_20261208.md).
+
+
 
 
 ## Researcher, authorship and original contribution
