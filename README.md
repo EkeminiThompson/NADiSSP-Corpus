@@ -1,4 +1,16 @@
-# NADiP — Nigerian-Adapted Domain-Invariant Prognostics
+# NADiSSP-Corpus: Transfer Learning and Domain Adaptation for Predictive Maintenance in Nigerian Oil and Gas
+
+[![NADiP tests](https://github.com/EkeminiThompson/NADiSSP-Corpus/actions/workflows/tests.yml/badge.svg)](https://github.com/EkeminiThompson/NADiSSP-Corpus/actions/workflows/tests.yml)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](requirements.txt)
+[![Project page](https://img.shields.io/badge/project-page-informational)](https://ekeminithompson.github.io/NADiSSP-Corpus/)
+
+**NADiP (Nigerian-Adapted Domain-Invariant Prognostics)** is an open, reproducible research codebase for **remaining useful life (RUL) prediction and predictive maintenance** on industrial time series. It combines self-supervised pretraining, SimCLR contrastive learning, gradient-reversal **domain adaptation**, a Weibull survival head and an XGBoost ensemble, evaluated on NASA C-MAPSS, Petrobras 3W, AI4I 2020 and ESPset benchmarks, with a Nigerian oil and gas deployment scenario. Nigerian conditions are simulated from benchmark data; no operator field validation is claimed.
+
+**Keywords:** predictive maintenance, remaining useful life, transfer learning, domain adaptation, prognostics and health management (PHM), industrial time series, oil and gas, Nigeria, reproducible research.
+
+**Cite:** see [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button). Author: Ekemini Thompson, Nnamdi Azikiwe University.
+
+## NADiP: Nigerian-Adapted Domain-Invariant Prognostics
 
 Research code, dataset preparation and reproducible experiments for the dissertation:
 
