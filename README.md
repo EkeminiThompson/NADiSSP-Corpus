@@ -19,6 +19,18 @@ Research code, dataset preparation and reproducible experiments for the disserta
 
 This repository implements a multi-stage industrial time-series learning framework and keeps non-temporal datasets in separate modality-specific experiments.
 
+
+
+## Researcher, authorship and original contribution
+
+**Researcher and author:** Ekemini Thompson · [ORCID: 0009-0006-0072-3905](https://orcid.org/0009-0006-0072-3905) · Nnamdi Azikiwe University, Awka, Nigeria.
+
+NADiSSP-Corpus is the research software and evidence archive developed by Ekemini Thompson in support of the doctoral study **“Development of a Transfer Learning and Domain Adaptation Framework for Predictive Maintenance in Nigeria’s Heterogeneous Oil and Gas Assets.”** The work is an original, integrated research programme—not merely a collection of benchmark scripts. Its scholarly contribution lies in the design and implementation of the NADiP framework; the operationalisation of physically motivated disturbances and sensor-vulnerability mappings; modality-aware treatment of heterogeneous industrial datasets; group-aware domain-shift, ablation and uncertainty-analysis methods; a reproducible Nigerian-context economic scenario model; and a serving prototype with measured host-computing and simulated-resilience evaluation.
+
+The contribution is substantial and should be assessed across the complete research artefact: conceptual framework, methods, software implementation, experimental protocols, empirical analyses, evidence audits, computational evaluation and thesis-facing synthesis. The results are reported at their demonstrated scale. In particular, the reduced-scale Objective 2 evaluation is not presented as the uncompleted corrected-v7/v7c full-scale campaign, benchmark-derived Nigerian conditions are not described as operator telemetry, and host/simulation results are not represented as production or field validation. These boundaries strengthen the defensibility of the contribution; they do not erase the work already completed.
+
+See [Contributions to Knowledge](docs/CONTRIBUTIONS_TO_KNOWLEDGE_20261208.md), the [final research close-out](docs/FINAL_RESEARCH_CLOSEOUT_20261208.md), and the [paper-ready research positioning statement](papers/RESEARCH_CONTRIBUTION_POSITIONING_20261208.md).
+
 **Research status: 8 December 2026 — final evidence reconciliation.** Objective A is complete; Objective 2's framework implementation and 140-run reduced-scale empirical evaluation are complete at that scale; Objective 3's independent evidence audit and extraction deliverable are complete; Objective 4's computational robustness and deployment-feasibility evaluation is complete within the benchmark/simulation scope. The corrected-v7/v7c full-scale 280-run programme was not completed because of funding and compute/storage constraints. Independent Nigerian operator-data validation, intended edge-device testing and production/operational validation remain future external-validation work, not completed claims. The original Google Drive workspace contains partial seed-42 v7 runs and the corrected-corpus archive; these are not a completed full-scale matrix. See `docs/FINAL_RESEARCH_CLOSEOUT_20261208.md` and `docs/evidence/EXECUTION_STATUS_20261208.md`.
 
 ## 1. Current verified status
