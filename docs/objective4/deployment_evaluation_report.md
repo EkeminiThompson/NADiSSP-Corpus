@@ -187,3 +187,10 @@ This status note supersedes any earlier wording in this document that describes 
 > Objective 4 was partially evaluated using benchmark-derived packet-loss and outage simulations, host-machine inference benchmarks, neural-component ONNX parity tests and checkpoint-integrity verification. Recovery performance was mixed across three seeds. The available results demonstrate software-level feasibility and preservation of experimental artifacts, but do not establish full-ensemble deployment parity, intended edge-device performance, production readiness or generalisability to Nigerian operating facilities. These require further validation using the intended hardware and independently collected, appropriately authorised operator data.
 
 Do not convert the outstanding items above into completed claims. Objective 4 should remain marked **partially complete / partially evidenced** in the dissertation and repository completion matrix.
+
+
+## Objective 4 final disposition — 8 December 2026
+
+The computational robustness and deployment-feasibility evaluation is **complete within the benchmark/simulation scope**. The completed work includes the three-seed packet-loss/outage/EWC simulation, within-dataset group-disjoint evaluation, host CPU inference benchmarking, FP32 neural-component ONNX parity/latency, and the separate checkpoint archive-integrity audit. The mixed outage-recovery result is retained: seeds 42 and 43 did not meet the defined recovery tolerance, while seed 44 met it at epoch 2.
+
+This completion does not establish reliable recovery across seeds, full neural-plus-XGBoost ONNX parity, INT8 performance, intended edge-device performance, production readiness or independent Nigerian operator-field generalisability. These are explicitly classified as future external-validation extensions. The canonical status and thesis-ready scope statement are in [Objective 4 close-out](OBJECTIVE4_CLOSEOUT_20261208.md).
