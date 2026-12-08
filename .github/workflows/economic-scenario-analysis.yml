@@ -1,0 +1,35 @@
+name: Economic scenario analysis
+
+on:
+  push:
+    paths:
+      - "scripts/economic_scenario_analysis.py"
+      - ".github/workflows/economic-scenario-analysis.yml"
+  pull_request:
+    paths:
+      - "scripts/economic_scenario_analysis.py"
+      - ".github/workflows/economic-scenario-analysis.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  economic-scenario:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Deterministic self-test
+        run: python scripts/economic_scenario_analysis.py --self-test
+      - name: Run 20,000-draw five-year TCO/NPV simulation
+        run: python scripts/economic_scenario_analysis.py --simulations 20000 --seed 42 --assets 1 --horizon 5
+      - name: Publish scenario outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: nadip-economic-scenario-analysis
+          path: results/economic_scenario_analysis_20261208/
+          if-no-files-found: error
+          retention-days: 90
