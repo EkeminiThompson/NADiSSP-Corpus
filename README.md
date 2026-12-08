@@ -262,3 +262,7 @@ The evidence-based completion position is consolidated in [`docs/FINAL_RESEARCH_
 ## Objective 4 completion boundary — 8 December 2026
 
 Objective 4 is closed as a computational robustness and deployment-feasibility evaluation using benchmark-derived operational stress simulations and host-machine measurements. Its mixed and negative findings are retained. This is not a claim of production readiness, edge-device validation or independent Nigerian operator-field generalisability. See `docs/objective4/OBJECTIVE4_CLOSEOUT_20261208.md`.
+
+## Economic scenario analysis update — 8 December 2026
+
+A reproducible five-year TCO/NPV Monte Carlo scenario model has been implemented in `scripts/economic_scenario_analysis.py`. The deterministic self-test and corrected 20,000-draw run (seed 42) passed in GitHub Actions. Median scenario NPV was ₦946.31m (P5 ₦67.54m; P95 ₦3.583bn); median undiscounted TCO saving was ₦1.819bn (P5 ₦173.51m; P95 ₦6.735bn). Positive NPV occurred in 97.46% of draws; these are conditional results under provisional analyst-selected assumptions, not measured savings or commercial-success probabilities. The 4.7 failures/asset/year input is unverified; operator cost/failure data, vendor quotations and an approved hurdle rate remain necessary for investment-grade economics. See [economic scenario protocol and results](docs/economic/ECONOMIC_SCENARIO_ANALYSIS_PROTOCOL_20261208.md). The scenario-modelling deliverable is complete; operator-calibrated economics and full Objective (c) economic validation are not.
