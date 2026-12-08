@@ -8,7 +8,7 @@
 
 The TCO/NPV Monte Carlo scenario-analysis method is implemented as a single standard-library Python script. A deterministic self-test and a 20,000-draw execution are run by the dedicated GitHub Actions workflow. The workflow publishes the summary, draw-level CSV, assumption register, report and SHA-256 manifest as a 90-day artifact.
 
-This closes the **economic scenario-modelling deliverable** once the workflow succeeds. It does not close operator-calibrated economic validation or establish realised savings, investment-grade returns, or Objective 3/Objective (c) in its entirety.
+This closes the **reproducible economic scenario-modelling deliverable**. The dedicated workflow completed successfully: deterministic self-test passed and 20,000 Monte Carlo draws ran with seed 42. The generated artifact is retained for 90 days. It does not close operator-calibrated economic validation or establish realised savings, investment-grade returns, or Objective (c) in its entirety.
 
 ## Model
 
@@ -69,3 +69,22 @@ Obtain, with appropriate permissions:
 - A validated intervention-effectiveness estimate from prospective field evaluation.
 
 Until those inputs are available, the scenario model is complete as a computational economic-analysis deliverable, while operator-calibrated economics remain an external-validation limitation.
+
+
+## Executed results — 8 December 2026
+
+The corrected model run completed successfully in GitHub Actions run 48024557849 (workflow run #4), with artifact ID 16150637670. The deterministic self-test and 20,000-draw execution both passed.
+
+| Metric | P5 | Median | P95 |
+|---|---:|---:|---:|
+| Five-year NPV | ₦67,541,509 | ₦946,308,621 | ₦3,583,069,726 |
+| Undiscounted five-year TCO saving | ₦173,509,869 | ₦1,818,839,037 | ₦6,735,103,801 |
+
+- Positive NPV in 97.46% of simulated draws.
+- Positive undiscounted TCO saving in 98.05% of simulated draws.
+- Payback within five years in 98.845% of simulated draws.
+- Median simple payback among draws that achieved payback: one year.
+
+These are conditional results under the explicitly provisional input distributions. The high positive-NPV proportion must not be interpreted as a 97.46% probability of commercial success. The economic scenario is a completed computational analysis deliverable, not a verified operator business case.
+
+**Output integrity:** workflow artifact SHA-256: `99423dfc70bbfb8212ce6958e40fe9263f06f01561eca1f631cd6db7e2c4f33a`. Individual output checksums are recorded in the artifact's `SHA256SUMS.txt`.
