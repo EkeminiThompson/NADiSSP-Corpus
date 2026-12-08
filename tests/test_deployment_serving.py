@@ -237,3 +237,41 @@ def test_service_rejects_ragged_sensor_window_as_client_error(client):
     req["window"][0] = req["window"][0][:-1]
     response = c.post("/predict", json=req)
     assert response.status_code == 422
+
+
+
+def test_full_runtime_loads_neural_and_xgboost_checkpoint_bundle(full_model, bundle, corpus_dir, cfg, tmp_path, monkeypatch_module):
+    import joblib
+    import torch
+    from fastapi.testclient import TestClient
+    from src.serving.app import create_app
+
+    trained, _ = full_model
+    assert trained.xgb is not None
+    run_dir = tmp_path / "full-run"
+    run_dir.mkdir()
+    torch.save({"model_state": trained.model.state_dict()}, run_dir / "stage4_weibull.pt")
+    joblib.dump(trained.xgb, run_dir / "stage5_xgb.joblib")
+    meta = json.loads((corpus_dir / "corpus_meta.json").read_text())
+    run_metadata = {
+        "variant": "full_nadip",
+        "seed": int(trained.seed),
+        "config": cfg,
+        "corpus_meta": meta,
+    }
+    (run_dir / "run_metadata.json").write_text(json.dumps(run_metadata, default=str))
+    monkeypatch_module.setenv("NADIP_RUN_DIR", str(run_dir))
+    monkeypatch_module.setenv("NADIP_FEEDBACK_BUFFER", str(tmp_path / "full-feedback.jsonl"))
+
+    client = TestClient(create_app(runtime="full"))
+    health = client.get("/health").json()
+    assert health["runtime"] == "full"
+    assert health["xgboost_ensemble_included"] is True
+    assert health["model_scope"] == "full_nadip_transformer_weibull_xgboost"
+
+    response = client.post("/predict", json=_req(bundle, asset="FULL-ENSEMBLE"))
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["xgboost_ensemble_included"] is True
+    assert result["neural_fault_probability"] is not None
+    assert 0.0 <= result["fault_probability"] <= 1.0
