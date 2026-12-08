@@ -40,3 +40,8 @@ Do not report planned runs as completed, use partial seed-42 records to claim fu
 For each corpus, require 140/140 successful run records, expected corpus and experiment fingerprints, readable held-out predictions, agreement with the seed-completion ledger, verified checkpoint files/hashes and reload tests, followed by matched-seed, multiplicity-adjusted and paired group-bootstrap analyses. Archive manifests, logs, configuration, environment and provenance. Only then revise result-dependent thesis claims.
 
 See docs/evidence/EXECUTION_STATUS_20261208.md.
+
+
+6. CONTRIBUTIONS TO KNOWLEDGE
+
+The seven contributions are now consolidated in docs/CONTRIBUTIONS_TO_KNOWLEDGE_20261208.md for direct use in Section 5.5. They cover the integrated NADiP architecture; physics-informed multi-disturbance augmentation; component-ablation and uncertainty-analysis methodology; Nigerian-context TCO/NPV scenario modelling; the implemented FastAPI serving prototype and measured host computational performance; sensor-vulnerability-informed perturbation allocation; and a modular framework spanning heterogeneous industrial benchmark modalities. The contribution statement foregrounds the methods, architecture, implementation and results produced by the study.
