@@ -126,4 +126,4 @@ This is a research prototype, not a certified industrial safety system. Nigerian
 
 ## 7. Feedback endpoint
 
-`POST /feedback` appends a maintenance outcome to a JSONL buffer. This is a data-capture endpoint only: the service does not retrain online, update model weights, or automatically treat feedback as verified ground truth. Protect the API and feedback store before exposing them beyond a trusted research environment.
+`POST /feedback` appends a maintenance outcome to a JSONL buffer. This is a data-capture endpoint only: the service does not retrain online, update model weights, or automatically treat feedback as verified ground truth. The sample service has no built-in user authentication, tenant isolation or rate limiting. Keep it on localhost, a VPN or a trusted private network until an authentication gateway, TLS termination, request limits, audit logging and feedback-store retention controls are configured. Do not expose it as an unauthenticated public API or use it as an operational safety control.
