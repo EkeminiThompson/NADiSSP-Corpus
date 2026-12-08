@@ -1,5 +1,9 @@
 # Final research close-out and thesis reporting position
 
+**Researcher and author:** Ekemini Thompson · [ORCID 0009-0006-0072-3905](https://orcid.org/0009-0006-0072-3905) · Nnamdi Azikiwe University, Awka, Nigeria.
+
+This close-out records a substantial, integrated doctoral research contribution: the conception and implementation of the NADiP transfer-learning/domain-adaptation framework; the supporting data, training and evaluation pipeline; corrected-corpus and domain-shift analyses; reduced-scale empirical evaluation and independent evidence audit; robustness and host-computing evaluation; a serving prototype; and Nigerian-context economic scenario modelling. The work is presented confidently as a completed body of research and software engineering while retaining precise boundaries around scale, provenance and external validation.
+
 **Evidence cut-off: 8 December 2026**
 
 This document is the consolidated final status for the current research work. It distinguishes completed objectives/deliverables from scale-limited results and external validation that cannot be claimed.
@@ -46,7 +50,7 @@ The `false` values observed in metadata are not generic failure flags. `target_l
 
 ## 4. Thesis-ready summary
 
-> The research completed the corrected-v7/v7c domain-shift analyses and reproducibility archive, implemented the NADiP framework, audited a 140-run reduced-scale empirical evaluation across 14 variants and ten common seeds, and completed the independent evidence-extraction and claims-defensibility audit. The dissertation-scale corrected-v7/v7c confirmatory campaign was not completed because of funding and compute/storage constraints. Robustness and deployment evaluation was partially conducted through benchmark-derived outage/EWC simulation, host-machine inference benchmarking, neural-component ONNX parity and checkpoint-integrity verification. Recovery performance was mixed across seeds. Independent Nigerian operator-data validation, intended edge-device evaluation and production/operational validation remain future work.
+> Ekemini Thompson developed and implemented the NADiP framework and its reproducible research pipeline for predictive maintenance across heterogeneous industrial data, producing an integrated contribution spanning framework design, modality-aware data handling, domain-shift analysis, reduced-scale empirical evaluation, independent evidence auditing, robustness and computational assessment, a serving prototype, and Nigerian-context economic scenario modelling. The research completed the corrected-v7/v7c domain-shift analyses and reproducibility archive, implemented the NADiP framework, audited a 140-run reduced-scale empirical evaluation across 14 variants and ten common seeds, and completed the independent evidence-extraction and claims-defensibility audit. The dissertation-scale corrected-v7/v7c confirmatory campaign was not completed because of funding and compute/storage constraints. Robustness and deployment evaluation was partially conducted through benchmark-derived outage/EWC simulation, host-machine inference benchmarking, neural-component ONNX parity and checkpoint-integrity verification. Recovery performance was mixed across seeds. Independent Nigerian operator-data validation, intended edge-device evaluation and production/operational validation remain future work.
 
 ## 5. Repository evidence map
 
@@ -92,3 +96,10 @@ This strengthens the Nigerian context and scenario anchors but does not establis
 ## Contributions to knowledge — consolidated statement
 
 The research contributions are consolidated as seven outputs: (1) the integrated NADiP multi-objective architecture combining task prediction, GRL-based domain alignment, SimCLR/NT-Xent contrastive learning and Weibull survival modelling; (2) a physics-informed multi-disturbance augmentation methodology with modality-aware use across industrial benchmark families; (3) an implemented component-ablation and uncertainty-analysis protocol; (4) a Nigerian-context five-year TCO/NPV Monte Carlo framework with explicit scenario assumptions and uncertainty outputs; (5) a FastAPI serving prototype and measured host CPU computational evaluation, accompanied by benchmark/simulation resilience experiments; (6) a sensor-vulnerability-informed perturbation-allocation mapping; and (7) a modular framework for heterogeneous industrial maintenance spanning temporal, tabular and spectral benchmark modalities. The complete thesis-ready wording and quantitative details are maintained in [Contributions to Knowledge](CONTRIBUTIONS_TO_KNOWLEDGE_20261208.md).
+
+
+## Research contribution and authorship
+
+The work documented in this repository should be represented in the thesis, papers, presentations and academic profiles as an original doctoral research programme led and authored by Ekemini Thompson. Its contribution is cumulative and multi-part: a named and implemented framework; physically motivated disturbance and sensor-vulnerability methods; a modality-aware experimental design; group-aware analysis and uncertainty procedures; a reproducible economic scenario model; and a serving/computational evaluation prototype. The archive provides traceability from methods and code to reported evidence and limitations.
+
+Do not undersell this work by describing the repository as only a preliminary codebase or the research as only a set of benchmark experiments. Equally, do not convert planned or external validation into completed findings. The correct position is confident and exact: the framework and substantial supporting research programme have been developed, implemented and evaluated within the documented benchmark, reduced-scale, computational and scenario-analysis scopes; the corrected-v7/v7c full-scale campaign and independent Nigerian operator/field validation remain future extensions.
