@@ -211,3 +211,18 @@ The detailed evidence boundary, audit fingerprints and thesis-ready funding limi
 - Checkpoint archive integrity passed for 91/91 SHA-256 entries, with ten-seed metadata consistency verified for the audited configuration.
 
 **Completion boundary:** this closes the computational evaluation against benchmark-derived operational stressors and host inference. It does not establish full-ensemble ONNX parity, reliable recovery across all seeds, INT8, intended edge-device performance, security/load/monitoring validation, production readiness or independent Nigerian operator-field generalisability. Those require equipment, access, approvals and operator data beyond the completed computational study. See `docs/objective4/OBJECTIVE4_CLOSEOUT_20261208.md` for the canonical closure statement.
+
+## Economic performance scenario analysis — Objective (c) component
+
+<badge>Reproducible scenario-modelling deliverable COMPLETE — 8 December 2026</badge>
+
+A standard-library Python implementation now calculates five-year total cost of ownership (TCO), net present value (NPV), simple payback and uncertainty using triangular Monte Carlo input distributions. The deterministic self-test passed and the corrected 20,000-draw run (seed 42; one representative asset) completed successfully in GitHub Actions run 48024557849. See [economic scenario protocol and results](economic/ECONOMIC_SCENARIO_ANALYSIS_PROTOCOL_20261208.md), the script at `scripts/economic_scenario_analysis.py`, and workflow artifact `nadip-economic-scenario-analysis` (artifact ID 16150637670; 90-day retention).
+
+| Metric | P5 | Median | P95 |
+|---|---:|---:|---:|
+| Five-year NPV | ₦67,541,509 | ₦946,308,621 | ₦3,583,069,726 |
+| Undiscounted five-year TCO saving | ₦173,509,869 | ₦1,818,839,037 | ₦6,735,103,801 |
+
+Positive NPV occurred in 97.46% of draws; positive TCO saving in 98.05%; simple payback within five years in 98.845%. These are conditional simulation proportions under provisional analyst-selected input distributions, **not** probabilities of commercial success or measured NADiP savings.
+
+**Completion boundary:** the reproducible computational economic-scenario deliverable is complete. The 4.7 failures/asset/year mode is retained from the thesis draft but is not verified against audited NUPRC/NNPC asset statistics. Cost, downtime, avoided-failure, maintenance-reduction and implementation-cost distributions remain provisional sensitivity assumptions. The 23% discount-rate mode is a scenario anchor, not the CBN MPR used as corporate WACC. Operator-calibrated TCO/NPV, validated intervention effectiveness, and investment-grade economics remain outstanding pending primary operator cost/failure records, vendor quotations and an operator-approved hurdle rate. Therefore, **the economic component of Objective (c) is not fully validated**, and Objective (c) must not be marked wholly complete on this basis.
