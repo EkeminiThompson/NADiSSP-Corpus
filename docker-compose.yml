@@ -6,10 +6,11 @@ services:
     ports:
       - "8000:8000"
     environment:
-      NADIP_MODEL: /app/models/nadip.onnx
-      NADIP_META: /app/models/corpus_meta.json
+      NADIP_RUNTIME: full
+      NADIP_RUN_DIR: /app/models
       NADIP_THRESHOLD: ${NADIP_THRESHOLD:-0.5}
       NADIP_CACHE_HOURS: "72"
+      NADIP_TORCH_THREADS: ${NADIP_TORCH_THREADS:-1}
       NADIP_CORS_ORIGINS: ${NADIP_CORS_ORIGINS:-http://localhost:5173,http://localhost:4173}
     volumes:
       - ./models:/app/models:ro
