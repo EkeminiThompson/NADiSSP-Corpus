@@ -48,7 +48,8 @@ def one(r, assets, years):
   esc=(1+x["annual_inflation"])**(year-1)
   b=avoided*esc; m=maint*esc; op=opex*esc
   base_tco+=(x["annual_maintenance_spend_ngn"]*assets+downtime)*esc
-  pdm_tco+=(x["annual_maintenance_spend_ngn"]*assets-m+op)*esc
+  residual_downtime=(downtime-avoided)*esc
+  pdm_tco+=(x["annual_maintenance_spend_ngn"]*assets-m+op)*esc+residual_downtime
   cf=b+m-op; npv+=cf/(1+x["nominal_discount_rate"])**year; cum+=cf
   if not payback and cum>=0: payback=year
  return {"npv_ngn":npv,"baseline_tco_ngn":base_tco,"pdm_tco_ngn":pdm_tco,
