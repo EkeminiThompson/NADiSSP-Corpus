@@ -1,5 +1,9 @@
 # 5.5 Contributions to Knowledge
 
+**Researcher and author:** Ekemini Thompson ([ORCID 0009-0006-0072-3905](https://orcid.org/0009-0006-0072-3905)), Nnamdi Azikiwe University, Awka, Nigeria.
+
+This section states the original contribution of the doctoral research. The work is not reducible to an individual model score or a single experiment: it comprises the conception and implementation of the NADiP framework, the methods needed to study heterogeneous industrial data, the experimental and evidence-audit infrastructure, and the computational and economic evaluation. The claims below distinguish methodological/software contributions from empirical findings and from external validation that remains future work.
+
 This study contributes an integrated, modality-aware and reliability-informed approach to predictive maintenance for heterogeneous industrial assets, with particular attention to operating constraints relevant to Nigeria and other data-scarce industrial settings. The contributions are expressed below in terms of the framework, methods, implementations and empirical evidence developed in the study.
 
 ## 1. Unified multi-objective predictive-maintenance architecture
@@ -55,3 +59,10 @@ The framework is examined using four public industrial benchmark families with d
 ## Consolidated contribution
 
 Taken together, these contributions comprise: (i) an integrated multi-objective architecture; (ii) a physics-informed disturbance-generation methodology; (iii) a component-ablation and uncertainty-analysis protocol; (iv) a Nigerian-context probabilistic economic-evaluation framework; (v) an implemented serving prototype with measured host performance and simulated resilience evaluation; (vi) a sensor-vulnerability-to-perturbation mapping; and (vii) a modular, modality-aware framework for heterogeneous industrial maintenance. Their originality resides in the combination, operationalisation and evidence-backed evaluation of these elements within the NADiP research programme.
+
+
+## Authorship and contribution statement
+
+Ekemini Thompson is the researcher and author responsible for the NADiSSP-Corpus/NADiP research programme documented here. The repository records the research implementation and evidence trail: framework design, data and modality handling, experiment configuration, analysis code, evaluation protocols, reproducibility checks, deployment prototype, economic scenario modelling and thesis-facing synthesis. The public software release is a citable research output associated with the doctoral study. Any future co-authorship on derivative manuscripts must reflect the actual intellectual and practical contributions of each contributor and be agreed before submission.
+
+The contribution should be evaluated as an integrated body of doctoral work. Its limitations are stated explicitly because the full corrected-v7/v7c confirmatory campaign and independent Nigerian operator/field validation were not completed. Those limitations constrain the corresponding claims; they do not negate the implemented framework, completed analyses, archived evidence, methods or software contributions described above.
