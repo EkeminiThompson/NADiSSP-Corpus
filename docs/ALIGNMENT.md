@@ -1,5 +1,10 @@
 # Alignment matrix: dissertation -> code
 
+## Title terminology: “heterogeneous oil and gas assets”
+
+The term is operationalised as variation in equipment/asset class, operating regime, instrumentation and sensor/telemetry configuration, and source–target data distributions. The benchmark programme samples distinct industrial contexts, but the modalities remain analytically separate: CMAPSS and 3W are temporal tasks, AI4I is tabular, and ESPset is spectral. The Nigeria wording identifies the intended application context; it does not imply Nigerian operator-data collection or field validation. Nigerian-relevant temporal target conditions are benchmark-derived simulations. See [the title-scope definition](HETEROGENEITY_TITLE_SCOPE_20261208.md).
+
+
 ## Choices made where the dissertation is inconsistent or not implementable
 
 | Issue | Dissertation says | Code does | Config key |
