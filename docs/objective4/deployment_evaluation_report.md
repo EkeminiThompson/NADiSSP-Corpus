@@ -1,12 +1,12 @@
 # Deployment Evaluation Report (Objective 4)
 
-**Updated**: 2026-12-05 against completed Objective 3 held-out results (seeds 42–44).
+**Updated**: 2026-12-08 after final evidence and archive reconciliation.
 
 ## What is measured vs projected
 
 | Item | Status |
 |---|---|
-| Packet-loss / outage + EWC | Three-seed user-side simulation completed; summary archived in `deployment_simulation_summary_20261205.md`; raw `deployment.json` remains local and requires checksum/provenance archival |
+| Packet-loss / outage + EWC | Three-seed simulation completed; raw deployment output, configuration, provenance and checksums preserved in `docs/objective4/raw_artifacts_20261205/`; mixed recovery across seeds |
 | ONNX export + parity | Target-Mac FP32 export and numerical parity measured for seeds 42–44 for the Transformer/Weibull neural component; XGBoost is excluded. Target-Mac INT8 accuracy/latency remains unmeasured |
 | Latency / memory / model size | Full PyTorch-plus-XGBoost host CPU benchmark and neural-only ONNX Runtime host latency measured; measurements are host-only |
 | Edge-device (Jetson, RPi, A100) latency | Not measured; Table 4.10 numbers remain projections |
@@ -69,7 +69,7 @@ The benchmark JSON was written locally to `results/objective4_cpu_benchmark_ten_
 
 **Interpretation boundary:** these are measured single-host, batch-one inference results for this software/configuration/checkpoint combination. They are not measurements on Jetson, Raspberry Pi, A100, or a production edge device; they do not establish power consumption, thermal behaviour, long-duration throughput, concurrent-request performance, or full FastAPI/network latency. `peak_rss_mb` is process maximum RSS and `peak_python_mb` is tracemalloc allocation; they are different memory measures and should not be added. The model-size field is neural parameter size, not the complete deployed package size. The PyTorch nested-tensor warning about `norm_first=True` is a performance-path notice, not a failed benchmark.
 
-**Provenance still to archive:** the JSON is currently a local artifact. Before publication, preserve it with a SHA-256 checksum, the exact Git commit checked out during the run, the config file, and the checkpoint provenance sidecars. Until that is done, report this as a user-executed host measurement whose numeric output is recorded here, not as a fully self-contained repository reproduction.
+**Provenance and archive status:** the Objective 4 raw deployment and CPU artifacts, configuration, provenance and checksums are preserved in `docs/objective4/raw_artifacts_20261205/` (PR #42). The separate checkpoint archive-integrity audit is recorded in `docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md`. Cite the archived package and its manifest; do not treat the summary tables in this report as substitutes for raw results.
 
 ### Packet-loss imputation terminology
 
