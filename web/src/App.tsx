@@ -230,7 +230,7 @@ export default function App() {
               <div className="upload-panel">
                 <div className="upload-icon"><FileExcelOutlined /></div>
                 <Typography.Text strong>{fileName || "Upload sensor CSV"}</Typography.Text>
-                <Typography.Text type="secondary" className="upload-hint">CSV only · latest {schema?.window ?? 50} rows are used</Typography.Text>
+                <Typography.Text type="secondary" className="upload-hint">CSV only · latest {schema?.window ?? 50} rows · oldest to newest</Typography.Text>
                 <Upload accept=".csv,text/csv" maxCount={1} showUploadList={false} beforeUpload={handleCsv}>
                   <Button icon={<CloudUploadOutlined />} type="primary" disabled={!dataset}>Choose CSV file</Button>
                 </Upload>
