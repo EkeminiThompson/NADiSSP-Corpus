@@ -104,7 +104,7 @@ def client(full_model, bundle, corpus_dir, tmp_path_factory, monkeypatch_module)
     d = tmp_path_factory.mktemp("svc")
     dp.export_onnx(t, d / "m.onnx", bundle.T, bundle.C)
     monkeypatch_module.setenv("NADIP_FEEDBACK_BUFFER", str(d / "fb.jsonl"))
-    return TestClient(create_app(str(d / "m.onnx"), str(corpus_dir / "corpus_meta.json"), threshold=0.5)), bundle
+    return TestClient(create_app(str(d / "m.onnx"), str(corpus_dir / "corpus_meta.json"), threshold=0.5, runtime="onnx")), bundle
 
 
 @pytest.fixture(scope="module")
