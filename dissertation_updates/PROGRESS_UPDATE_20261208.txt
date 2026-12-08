@@ -1,0 +1,42 @@
+DISSERTATION PROGRESS UPDATE — 8 DECEMBER 2026
+Evidence cut-off: 8 December 2026
+This is a status addendum, not a new results section.
+
+1. VERIFIED COMPLETIONS
+
+- Corrected v7 primary and v7c sensitivity corpora have been restored in Colab and independently verified against their established 24,000-row corpus fingerprints and NPZ SHA-256 hashes.
+- Objective A domain-shift analyses and deterministic replay archive remain complete for both representations, using all 873 matched CMAPSS groups and 151 matched 3W groups with 1,999 paired permutations.
+- Objective 3 evidence extraction and independent claims audit remain complete as an audit deliverable: 13/13 expected sources read, 11/11 checks passed, 140/140 historical reduced-scale checkpoint reloads reproduced, and 560 metric comparisons had zero differences within tolerance.
+- Objective 4 raw artifact preservation and checkpoint integrity remain complete as preservation tasks (91/91 SHA-256 entries verified), not as full deployment validation.
+- ESPset pump-held-out frequency-domain classification remains a separate modality-specific benchmark result: 5,737 spectra, 11 pumps; engineered-feature XGBoost AUPRC 0.8617 (95% pump-cluster bootstrap CI 0.8012–0.9165). It is not temporal RUL evidence.
+
+2. OBJECTIVE 2 EXPERIMENTAL STATE
+
+The full dissertation-scale schedule is prepared for two separate corpora: 14 registered variants × seeds 42–51 = 140 v7 primary runs and 140 v7c sensitivity runs, 280 planned in total. Colab preflight used Python 3.13.16, PyTorch 2.14.1+cu130 and an NVIDIA Tesla T4. The corpora were restored and their fingerprints and NPZ hashes matched the established audit. The launch cell has been supplied with separate Drive output/checkpoint directories and logs, but no execution log for the new paths has been reported at this cut-off.
+
+Earlier v7 outputs comprise one full-config full_nadip seed-42 feasibility run and a separate partial confirmatory folder with seed-42 records/predictions for full_nadip, no_grl and no_simclr. The partial confirmatory folder lacks a complete aggregate and seed-completion ledger; its checkpoint folder also contains partial no_weibull material requiring reconciliation. No corresponding v7c full/confirmatory output/checkpoint folder was found in the prior Drive inventory. Preserve these folders and do not merge them into new paths without matching fingerprints, config, prediction files and checkpoint hashes.
+
+3. CURRENT STATUS
+
+| Workstream | Status |
+|---|---|
+| Objective A analysis and replay archive | Complete |
+| Objective 2 framework implementation/readiness | Complete as implementation; corrected full-scale empirical confirmation pending |
+| v7 full-scale matrix | Prepared; not evidenced launched/completed; 0/140 complete matrix |
+| v7c full-scale matrix | Prepared; not evidenced launched/completed; 0/140 complete matrix |
+| Objective 3 independent evidence audit/extraction/archive | Complete as audit deliverable |
+| Objective 4 evidence preservation/checkpoint integrity | Complete as preservation tasks; deployment objective partial |
+| Nigerian operator-data validation | Not performed |
+| Intended edge-device/production validation | Not performed |
+
+4. STORAGE AND CLAIMS
+
+Google Drive had approximately 5.84 GB free at preflight and Colab local storage approximately 112.27 GB free. The 280-run checkpoint footprint has not been measured; storage is a material risk. Do not delete or prune checkpoints without a verified backup and an explicit retention decision.
+
+Do not report planned runs as completed, use partial seed-42 records to claim full-scale superiority, or describe benchmark-derived simulated target windows as Nigerian facility telemetry. Objective A domain separability is not adaptation benefit. ESPset is spectral classification, not temporal prognostics. Host CPU/ONNX measurements are not intended edge-device validation; ONNX parity excludes XGBoost. Economic outputs remain scenario analysis rather than measured operator savings.
+
+5. COMPLETION GATE
+
+For each corpus, require 140/140 successful run records, expected corpus and experiment fingerprints, readable held-out predictions, agreement with the seed-completion ledger, verified checkpoint files/hashes and reload tests, followed by matched-seed, multiplicity-adjusted and paired group-bootstrap analyses. Archive manifests, logs, configuration, environment and provenance. Only then revise result-dependent thesis claims.
+
+See docs/evidence/EXECUTION_STATUS_20261208.md.
