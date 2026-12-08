@@ -16,7 +16,7 @@ The frontend reads `VITE_API_URL` directly. It does not use a Vite development p
 
 ## Input format
 
-Upload a CSV with one column for each channel returned by `GET /schema`. Column order is flexible; names must match the selected dataset's channel names (case-insensitive). A timestamp column may be included and is ignored. The application uses the latest model window (50 rows for the committed checkpoint). Empty cells are sent as null and handled by the backend's causal forward-fill, fitted IQR clipping and z-score normalisation.
+Upload a CSV with one column for each channel returned by `GET /schema`. Column order is flexible; names must match the selected dataset's channel names (case-insensitive). A timestamp column may be included and is ignored. The application uses the latest model window (50 rows for the committed checkpoint). Rows must be ordered chronologically from oldest to newest; the app preserves file order and does not sort by timestamps. Empty cells are sent as null and handled by the backend's causal forward-fill, fitted IQR clipping and z-score normalisation.
 
 Use **Download blank CSV template** to obtain a file with the exact channel headers and required number of rows.
 
