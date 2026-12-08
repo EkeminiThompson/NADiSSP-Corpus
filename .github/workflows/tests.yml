@@ -49,7 +49,8 @@ jobs:
             scripts/run_objective1_diagnostics.py \
             scripts/make_experiment_report.py \
             scripts/analyse_group_bootstrap.py \
-            scripts/estimate_full_scale_cost.py; do
+            scripts/estimate_full_scale_cost.py \
+            scripts/export_benchmark_sensor_windows.py; do
             if [ -f "$script" ]; then
               python "$script" --help
             fi
