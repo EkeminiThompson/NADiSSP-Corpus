@@ -111,7 +111,7 @@ def main() -> int:
         "seed": metadata.get("seed", 42),
         "window": window,
         "files": manifest,
-        "note": "Raw benchmark sensor values only; no labels or generated measurements.",
+        "note": "Benchmark sensor channels only; no labels or generated measurements. The canonical 3W loader causally forward-fills sensor gaps before export; CMAPSS values are read from the source histories.",
     }, indent=2) + "\n", encoding="utf-8")
     for item in manifest:
         print(f"CREATED {item['csv']} | {item['dataset']} | {item['rows']} rows | {len(item['channels'])} channels | {item['provenance']}")
