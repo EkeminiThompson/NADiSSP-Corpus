@@ -98,3 +98,12 @@ For the detailed evidence map and next steps, see `docs/RESEARCH_ACCOMPLISHMENTS
 The v7 and v7c processed corpora were restored in Colab and independently matched the established corpus fingerprints and NPZ SHA-256 hashes (24,000 rows each). This is corpus-integrity evidence, not model-performance evidence. The new full-scale schedule is 14 variants × ten seeds for each corpus (280 planned runs); the launch cell has been prepared, but no execution log for the new paths has been reported. Existing v7 seed-42 pilot and partial confirmatory records are feasibility/partial evidence only. No complete 140-run matrix is currently evidenced for either corpus. The authoritative runtime, Drive paths, prior partial-run inventory and completion criteria are in EXECUTION_STATUS_20261208.md.
 
 Thesis use: it is appropriate to state that the corrected corpora were restored and integrity-verified and that the full-scale confirmatory experiment was prepared. It is not appropriate to report the planned 280 runs as executed, infer performance from partial seed-42 runs, or claim corrected-v7/v7c superiority. Nigerian operator-data validation and edge-device validation remain absent.
+
+
+## Objective 2 reduced-scale evaluation close-out — 8 December 2026
+
+**Status: complete at reduced scale.** Colab audit of `experiments/20261205_reduced_cpu_ablation_v1/` found 140 records, 14 variants and ten common seeds (42–51). All matched records shared corpus fingerprint `b1ee341a42a6c65cc3aa105459684becd2ce2e7d36ac6b36cdfe5c5498936b9d` and experiment fingerprint `3001b000a84af1f8ab6f3dcca9194a6a37312731b2335728bc91482b7d3f6764`. The run-record/metric audit passed for 140/140 records. The audit checked identity, terminal status, overall AUPRC/F1 validity and bounds, common fingerprints and duplicate records.
+
+**Thesis claim boundary:** these are reduced-scale empirical results. The corrected-v7/v7c full-dissertation-scale 280-run confirmatory programme was not completed because of funding and compute/storage constraints. Do not describe reduced-scale findings as corrected-v7/v7c full-scale confirmation. The Colab-generated audit CSV/JSON files require a separate durable-archive check before citation as committed artifacts.
+
+Canonical close-out: [Objective 2 reduced-scale evaluation](../OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md).

@@ -57,3 +57,12 @@ Use persistent storage. Resume each matrix with the exact same config, seed list
 A matrix is complete only when all 140 expected variant/seed records have reviewed terminal statuses; failures and not-applicable runs are explained; checkpoint hashes and reloads are verified; matched-seed contrasts and test-group bootstrap analyses are generated; per-dataset results and limitations are reported; and manifests, environment metadata, logs and checksums are archived durably.
 
 The benchmark-derived target domain is simulated. It is not Nigerian operator telemetry or field validation. A passing test suite and a successful single-run feasibility pilot do not establish model superiority or completion of the dissertation objectives.
+
+
+## Resource-constrained status update — 8 December 2026
+
+The reduced-scale Objective 2 evaluation is closed: 14 variants × ten common seeds (42–51), 140 run records, one shared corpus fingerprint and one shared experiment fingerprint; the run-record/metric audit passed. See [Objective 2 reduced-scale close-out](OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md).
+
+The full-dissertation-scale corrected-v7 and corrected-v7c matrices were **not completed**. The planned 140 + 140 runs are deferred because funding and available compute/persistent storage are insufficient. This is a documented research limitation, not a successful full-scale result. Do not launch another full campaign under the current resource constraint and do not fill unexecuted cells with projected metrics.
+
+The original run commands and completion gate below are retained as a future protocol if funding becomes available. They are not current instructions to resume training. The existing reduced-scale findings remain exploratory and cannot be relabelled as full-configuration confirmation.
