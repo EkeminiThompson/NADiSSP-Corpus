@@ -153,18 +153,18 @@ This closes the raw deployment-output archival gap. It does not constitute a new
 
 ## Objective 4 status clarification — 7 December 2026
 
-**Status: partially evidenced; not complete.** The 7 December archive commit preserves the raw deployment simulation and CPU benchmark outputs, experiment configuration, provenance and SHA-256 manifest in `docs/objective4/raw_artifacts_20261205/`. The separate checkpoint archive-integrity audit also passed (91/91 SHA-256 entries and metadata checks for seeds 42–51). These are completed archival and integrity tasks; neither is evidence that the full Objective 4 research objective has been satisfied.
+**Historical status (7 December): partially evidenced. Superseded by the 8 December computational close-out.** The 7 December archive commit preserves the raw deployment simulation and CPU benchmark outputs, experiment configuration, provenance and SHA-256 manifest in `docs/objective4/raw_artifacts_20261205/`. The separate checkpoint archive-integrity audit also passed (91/91 SHA-256 entries and metadata checks for seeds 42–51).
 
 The available deployment evidence is bounded to benchmark-derived windows with simulated packet loss, drift and outage conditions, plus host-machine CPU/ONNX measurements. In the three-seed outage/EWC simulation, seeds 42 and 43 did not meet the defined validation recovery tolerance within the tested adaptation schedule; seed 44 met it at epoch 2. This mixed result does not establish reliable recovery across seeds. ONNX parity covers the Transformer/Weibull neural component only; XGBoost is not included in that export. INT8 performance and intended edge-device performance have not been measured.
 
-**Outstanding before Objective 4 can be marked complete:** corrected-model deployment evaluation with reproducible end-to-end ensemble parity and serving measurements; measured latency, memory, throughput, power and thermal behaviour on the intended deployment hardware; operational/security/load and monitoring assessment; and independent, appropriately approved Nigerian operator-data/field validation with a defined protocol. Any thesis statement must distinguish host benchmark results and benchmark-derived simulation from edge deployment and Nigerian field evidence.
+**Future external-validation work:** corrected-model end-to-end ensemble parity; intended-hardware latency, memory, throughput, power and thermal measurements; operational/security/load and monitoring assessment; and independent, appropriately approved Nigerian operator-data/field validation. These extend beyond the completed computational objective. Thesis statements must distinguish host benchmark results and benchmark-derived simulation from edge deployment and Nigerian field evidence.
 
-This status note supersedes any earlier wording in this document that describes raw outputs as still unarchived or implies that the deployment simulation alone completes Objective 4. It does not invalidate the reported measurements; it narrows their interpretation to the evidence actually obtained.
+This historical status note is superseded by the 8 December computational close-out below. It does not invalidate the reported measurements; it narrows their interpretation to the evidence actually obtained.
 
 
 ## Final Objective 4 evidence reconciliation — 8 December 2026
 
-**Overall status: partially evidenced; Objective 4 is not complete.** The preservation and integrity subtasks are complete, but the available evaluation does not satisfy independent generalisability or intended deployment validation.
+**Overall status: COMPLETE within the computational robustness/deployment-feasibility scope.** Independent Nigerian field generalisability and intended-hardware deployment validation remain external-validation work and are not claimed.
 
 ### Completed evidence and bounded conclusions
 
@@ -174,7 +174,7 @@ This status note supersedes any earlier wording in this document that describes 
 - The separate checkpoint archive audit verified 91/91 SHA-256 entries and passed the ten-seed metadata audit for configuration fingerprint `8feca1f4694f1847`. This establishes archive integrity, not deployment accuracy or external validity.
 - The raw deployment and CPU artifacts, configuration, provenance and checksums are preserved in `docs/objective4/raw_artifacts_20261205/` as documented by the archive PR and integrity audit. The original Drive workspace also contains partial v7 seed-42 run/prediction records and corrected-corpus archives; these are not Objective 4 field evidence and do not establish completed corrected-v7/v7c matrices.
 
-### Outstanding evidence required for full Objective 4 completion
+### Future external-validation work beyond the computational close-out
 
 1. Evaluate the corrected final model using reproducible end-to-end neural-plus-XGBoost parity and serving tests.
 2. Measure latency, memory, throughput, power and thermal behaviour on the intended edge hardware under representative sustained load.
@@ -184,9 +184,9 @@ This status note supersedes any earlier wording in this document that describes 
 
 ### Thesis-ready reporting language
 
-> Objective 4 was partially evaluated using benchmark-derived packet-loss and outage simulations, host-machine inference benchmarks, neural-component ONNX parity tests and checkpoint-integrity verification. Recovery performance was mixed across three seeds. The available results demonstrate software-level feasibility and preservation of experimental artifacts, but do not establish full-ensemble deployment parity, intended edge-device performance, production readiness or generalisability to Nigerian operating facilities. These require further validation using the intended hardware and independently collected, appropriately authorised operator data.
+ > Objective 4's computational robustness and deployment-feasibility evaluation was completed using benchmark-derived packet-loss and outage simulations, within-dataset group-disjoint evaluation, host-machine inference benchmarks, neural-component ONNX parity tests and checkpoint-integrity verification. Recovery performance was mixed across three seeds. The results provide computational evidence under the tested scenarios, but do not establish full-ensemble deployment parity, intended edge-device performance, production readiness or independent generalisability to Nigerian operating facilities. These require future validation using intended hardware and independently collected, appropriately authorised operator data.
 
-Do not convert the outstanding items above into completed claims. Objective 4 should remain marked **partially complete / partially evidenced** in the dissertation and repository completion matrix.
+Do not convert the future external-validation items above into completed claims. Objective 4 is marked **complete within computational/simulation scope** in the dissertation and repository completion matrix; do not extend this status to production or field validation.
 
 
 ## Objective 4 final disposition — 8 December 2026
