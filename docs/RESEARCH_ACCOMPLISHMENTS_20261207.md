@@ -1,6 +1,6 @@
 # Consolidated research accomplishments and evidence status
 
-**Evidence cut-off: 7 December 2026.** This document is the consolidated index of verified work across the NADiP dissertation repository. It distinguishes completed implementation, exploratory experiments, audit/archival deliverables and outstanding empirical validation. A completed software or evidence-preservation task is not automatically a completed research objective.
+**Evidence cut-off: 8 December 2026 (final reconciliation).** This document is the consolidated index of verified work across the NADiP dissertation repository. It distinguishes completed implementation, exploratory experiments, audit/archival deliverables and outstanding empirical validation. A completed software or evidence-preservation task is not automatically a completed research objective.
 
 ## 1. Research framework and reproducibility infrastructure
 
@@ -94,11 +94,11 @@ Test/CI success establishes software behaviour only; it does not establish scien
 | Objective / workstream | Status | Remaining work |
 |---|---|---|
 | Objective A: corrected-v7/v7c domain-shift analysis and reproducibility archive | Complete | Continue to disclose 3W within-window variability and simulated-domain limitations |
-| Objective 2: framework implementation | Implemented | Full-scale corrected-v7 and v7c empirical confirmation |
-| Objective 2: corrected-v7 primary matrix | Outstanding | 14 variants × 10 seeds = 140 full-scale runs, predictions, checkpoints and audit |
-| Objective 2: corrected-v7c sensitivity matrix | Outstanding | Separate 14 × 10 = 140 full-scale runs and audit |
+| Objective 2: framework and reduced-scale empirical evaluation | Complete at reduced scale | 140 audited records across 14 variants and ten common seeds; corrected-v7/v7c full-scale matrices deferred because of funding and compute/storage constraints |
+| Objective 2: corrected-v7 primary matrix | Not completed; deferred | 140 full-scale runs not completed; future extension contingent on resources |
+| Objective 2: corrected-v7c sensitivity matrix | Not completed; deferred | Separate 140-run full-scale matrix not completed; future extension contingent on resources |
 | Objective 3: independent evidence audit/extraction | Complete as an audit deliverable | Corrected full-scale predictive-performance evaluation remains part of broader empirical work |
-| Objective 4: artifact archive and checkpoint integrity | Complete as preservation tasks | End-to-end corrected-model serving, edge hardware, security/load/monitoring and approved field evaluation |
+| Objective 4: robustness, deployment and generalisability | Partially evidenced | Three-seed simulation, host CPU benchmark, neural-only ONNX parity and checkpoint integrity preserved; independent operator/field, intended edge-device and production/operational validation remain outstanding |
 | ESPset LOPO spectral classification | Experiment completed and archived | Provenance/licensing audit, class-coverage caveats and independent local validation |
 | Nigerian operator-data validation | Not performed | Ethics approval, data-use authorisation, de-identification and representative operator telemetry |
 | Edge/production validation | Not performed | Target hardware, power/thermal, sustained load, security and operational workflow evidence |
@@ -151,3 +151,17 @@ This closes Objective 2's **reduced-scale empirical evaluation deliverable**. It
 The audit's run-record/metric checks do not independently prove checkpoint hash/reload integrity for this exact experiment directory. Historical checkpoint-reload evidence documented in the Objective 3 audit remains a separate evidence stream. The audit files generated in Colab must be copied into durable storage and verified before being described as committed.
 
 See [Objective 2 reduced-scale close-out](OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md) and the [objective completion matrix](OBJECTIVE_COMPLETION_MATRIX.md).
+
+
+## 10. Final research completion position — 8 December 2026
+
+| Objective | Status | Final interpretation |
+|---|---|---|
+| Objective A — domain-shift analysis | Complete | Corrected-v7/v7c analysis, reproducibility and archival completed. |
+| Objective 2 — framework and evaluation | Complete at reduced scale | 140 records, 14 variants and ten common seeds audited. The corrected-v7/v7c full-scale 280-run programme was not completed because of funding and compute/storage constraints. |
+| Objective 3 — evidence audit | Complete as an audit deliverable | Evidence extraction, validation, checkpoint-reload reproduction and claims-defensibility review completed. |
+| Objective 4 — robustness and generalisability | Partially complete / partially evidenced | Simulation and software-integrity evidence preserved; intended-hardware deployment and independent Nigerian field validation not performed. |
+
+The original Google Drive workspace was re-inspected on 8 December. It contains partial seed-42 v7 confirmatory records (three run/prediction pairs), one v7 full-config seed-42 run, a separate reduced-run directory with no seed JSON records, and the corrected-v7/v7c corpus archive. These Drive records are useful provenance and partial-run evidence, but they do not establish a complete full-scale matrix. Configuration booleans such as `target_label_in_task_loss: false` and `use_op_settings: false` describe experiment settings; `git.dirty: false` indicates a clean working tree. They are not experiment-completion failures.
+
+**Objective 4 is not marked complete.** The three-seed outage/EWC simulation had mixed recovery; the host CPU benchmark and neural-only ONNX parity do not establish intended edge-device performance; and no independent Nigerian operator-data/field validation has been performed. Keep these limitations explicit in the dissertation.
