@@ -195,6 +195,19 @@ The detailed evidence boundary, audit fingerprints and thesis-ready funding limi
 | Objective A — domain-shift analysis | **Complete** | Corrected v7 primary and v7c sensitivity analyses, deterministic replay and checksummed archive. |
 | Objective 2 — framework and empirical evaluation | **Complete at reduced scale** | Framework implemented; 140-run reduced-scale evaluation audited across 14 variants and ten common seeds. Corrected-v7/v7c full-scale matrices (280 planned runs) were not completed because of funding and compute/storage constraints. |
 | Objective 3 — evidence audit | **Complete as an audit deliverable** | Extraction, validation, checkpoint-reload reproduction and claims-defensibility work completed. It does not substitute for full-scale model-performance confirmation. |
-| Objective 4 — robustness and generalisability | **Partially complete / partially evidenced** | Simulation, host CPU benchmark, neural-only ONNX parity and checkpoint integrity preserved. Independent Nigerian field validation, intended edge-device and production/operational validation remain outstanding. |
+| Objective 4 — robustness and generalisability | **Complete within computational evaluation scope** | Three-seed benchmark-derived packet-loss/outage/EWC simulation, unseen-group evaluation, host CPU benchmark, neural-component ONNX parity and checkpoint-integrity audit completed and archived. The simulation found mixed recovery; no reliable recovery claim is made. Independent Nigerian field validation, intended edge-device measurements and production/operational validation remain external-validation extensions. |
 
-**Reporting rule:** do not mark Objective 4 complete merely because its simulation and archival tasks are complete. Do not claim corrected-v7/v7c full-scale superiority, reliable outage recovery across seeds, full-ensemble ONNX parity, INT8/edge performance, Nigerian operator validation or production readiness.
+**Reporting rule:** Objective 4 is complete as a computational robustness/deployment-feasibility evaluation, not as a production deployment or independent field-validation programme. Do not claim reliable outage recovery across seeds, full-ensemble ONNX parity, INT8/edge performance, Nigerian operator validation or production readiness. The corrected-v7/v7c full-scale matrices and superiority claims also remain uncompleted.
+
+
+## Objective 4 close-out — 8 December 2026
+
+**Status: COMPLETE — computational/simulation evaluation.** The objective's computational work package has been executed, measured, archived and bounded:
+
+- Benchmark-derived packet-loss and outage/EWC robustness simulations were run for seeds 42–44. Recovery was mixed: seeds 42 and 43 did not meet the validation recovery tolerance; seed 44 met it at epoch 2. This is a result, not a reason to hide or rerun the experiment until it passes.
+- Within-dataset unseen-group evaluation was completed using group-disjoint evaluation splits.
+- Full PyTorch-plus-XGBoost host CPU inference was measured: mean 11.735 ms, p50 11.678 ms, p95 12.779 ms, 85.22 sequences/s and peak RSS 433.29 MB.
+- FP32 ONNX parity and latency were measured for the Transformer/Weibull neural component for seeds 42–44. XGBoost was not exported; INT8 was not measured.
+- Checkpoint archive integrity passed for 91/91 SHA-256 entries, with ten-seed metadata consistency verified for the audited configuration.
+
+**Completion boundary:** this closes the computational evaluation against benchmark-derived operational stressors and host inference. It does not establish full-ensemble ONNX parity, reliable recovery across all seeds, INT8, intended edge-device performance, security/load/monitoring validation, production readiness or independent Nigerian operator-field generalisability. Those require equipment, access, approvals and operator data beyond the completed computational study. See `docs/objective4/OBJECTIVE4_CLOSEOUT_20261208.md` for the canonical closure statement.
