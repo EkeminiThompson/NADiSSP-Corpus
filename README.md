@@ -212,7 +212,7 @@ This update consolidates verified work completed across the repository. It super
 | Objective A corrected-v7/v7c domain-shift analysis and reproducibility archive | Complete |
 | Objective 2 framework and reduced-scale empirical evaluation | Complete at reduced scale (140 records; 14 variants; ten common seeds); full-scale corrected-v7/v7c matrices deferred |
 | Objective 3 independent evidence audit, extraction and archival | Complete as an audit deliverable; broader empirical-performance objective remains partial |
-| Objective 4 deployment evidence preservation and checkpoint integrity | Complete as preservation tasks; deployment/operational objective remains partial |
+| Objective 4 computational robustness and deployment-feasibility evaluation | Complete within benchmark/simulation scope; independent field and intended edge validation remain future work |
 | ESPset pump-held-out spectral classification experiment | Completed as a separate exploratory modality analysis; provenance and independent validation caveats remain |
 | Corrected-v7 primary confirmatory matrix | Outstanding: 14 variants × 10 seeds = 140 runs |
 | Corrected-v7c sensitivity matrix | Outstanding: separate 14 × 10 = 140 runs |
@@ -256,7 +256,7 @@ The Colab audit generated run manifest, per-run metrics, summary metrics, JSON s
 
 ## Final research close-out — 8 December 2026
 
-The evidence-based completion position is consolidated in [`docs/FINAL_RESEARCH_CLOSEOUT_20261208.md`](docs/FINAL_RESEARCH_CLOSEOUT_20261208.md). Objective A is complete; Objective 2 is complete at reduced scale only; Objective 3's audit deliverable is complete; Objective 4 remains partially evidenced. The corrected-v7/v7c full-scale matrix, Nigerian operator-data validation, intended edge-device testing and production/operational validation remain limitations or future work. Do not describe any of these as completed.
+The evidence-based completion position is consolidated in [`docs/FINAL_RESEARCH_CLOSEOUT_20261208.md`](docs/FINAL_RESEARCH_CLOSEOUT_20261208.md). Objective A is complete; Objective 2 is complete at reduced scale only; Objective 3's audit deliverable is complete; Objective 4 is complete within its computational/simulation scope. The corrected-v7/v7c full-scale matrix, Nigerian operator-data validation, intended edge-device testing and production/operational validation remain limitations or future work. Do not describe any of these as completed.
 
 
 ## Objective 4 completion boundary — 8 December 2026
