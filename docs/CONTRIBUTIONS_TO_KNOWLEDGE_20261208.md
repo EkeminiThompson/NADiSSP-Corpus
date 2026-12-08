@@ -6,6 +6,14 @@ This section states the original contribution of the doctoral research. The work
 
 This study contributes an integrated, modality-aware and reliability-informed approach to predictive maintenance for heterogeneous industrial assets, with particular attention to operating constraints relevant to Nigeria and other data-scarce industrial settings. The contributions are expressed below in terms of the framework, methods, implementations and empirical evidence developed in the study.
 
+
+### Operational definition of heterogeneity
+
+In this thesis, heterogeneity means meaningful differences among assets and their data across equipment class, operating regime, sensor/instrumentation configuration, telemetry characteristics and source–target data distributions. Such variation can create domain shift and make direct transfer of a predictive-maintenance model unreliable. The benchmark design represents selected dimensions through temporal turbofan and offshore-well data (CMAPSS and 3W), a separate tabular manufacturing dataset (AI4I 2020), and a separate frequency-domain pump-vibration dataset (ESPset). These are modality-specific research streams, not a claim that one temporal checkpoint consumes all four datasets.
+
+The phrase “Nigeria’s oil and gas assets” identifies the intended application context and motivating problem. The current experiments do not constitute a representative Nigerian operator dataset or independent validation across Nigerian facilities: Nigerian-relevant temporal target conditions are simulated from benchmark data. This boundary is explicit and is expanded in [the title-scope definition](HETEROGENEITY_TITLE_SCOPE_20261208.md).
+
+
 ## 1. Unified multi-objective predictive-maintenance architecture
 
 The study develops the Nigerian-Adapted Domain-Invariant Prognostics (NADiP) framework, integrating task-specific prediction, adversarial domain alignment through a Gradient Reversal Layer (GRL), self-supervised contrastive representation learning using SimCLR/NT-Xent, and Weibull-based survival modelling. The resulting composite optimisation objective is expressed as:

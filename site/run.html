@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run NADiP | Installation and step-by-step guide</title>
+<meta name="description" content="Step-by-step instructions for installing and running the NADiP predictive-maintenance research prototype locally.">
+<link rel="canonical" href="https://ekeminithompson.github.io/NADiSSP-Corpus/run.html">
+<meta name="author" content="Ekemini Thompson">
+<style>
+:root{color-scheme:light dark;--ink:#17202a;--muted:#526170;--line:#d9e0e7;--accent:#a64b16;--panel:#f5f7f9}
+*{box-sizing:border-box}body{font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:940px;margin:0 auto;padding:1.5rem 1.2rem 4rem;color:var(--ink)}
+a{color:#075da8;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+header{padding:1.8rem 0 1.2rem;border-bottom:1px solid var(--line)}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;letter-spacing:-.035em;margin:.4rem 0 .8rem}h2{font-size:1.45rem;margin:2.3rem 0 .6rem}h3{font-size:1.05rem;margin:1.2rem 0 .35rem}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}.lead,.muted{color:var(--muted)}
+nav,.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:1.2rem 0}
+nav ul{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;list-style:none;padding:0;margin:0}
+.step{border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:1rem 0}
+pre{overflow:auto;padding:1rem;border-radius:9px;background:#17202a;color:#f5f7fa;font-size:.9rem;line-height:1.55}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.08rem .55rem;font-size:.78rem;font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;color:var(--muted);font-size:.9rem}
+@media(prefers-color-scheme:dark){:root{--ink:#edf2f7;--muted:#b6c2ce;--line:#394653;--accent:#f2a36f;--panel:#1b252e}a{color:#8ec5ff}}
+</style>
+</head>
+<body>
+<header>
+<p class="eyebrow">NADiP · Software guide</p>
+<h1>Run the NADiP application</h1>
+<p class="lead">Follow these steps to run the web interface and prediction API on your own computer. You will start the backend, start the frontend, upload a sensor CSV and view the model output.</p>
+<p><a href="index.html">← Project home</a> · <a href="research.html">Research objectives and contributions</a> · <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus">Source repository</a></p>
+</header>
+
+<nav aria-label="On this page"><ul><li><a href="#requirements">Requirements</a></li><li><a href="#install">Install</a></li><li><a href="#model">Prepare model</a></li><li><a href="#api">Start API</a></li><li><a href="#frontend">Start website</a></li><li><a href="#use">Make a prediction</a></li><li><a href="#docker">Docker option</a></li><li><a href="#troubleshoot">Troubleshooting</a></li></ul></nav>
+
+<section id="requirements">
+<h2>Before you begin</h2>
+<p>You need:</p>
+<ul>
+<li>A 64-bit computer (Linux, macOS or Windows with WSL2).</li>
+<li>Python 3.11 recommended for this research environment.</li>
+<li>Node.js 20 LTS or a compatible current LTS release, with npm.</li>
+<li>Git and an internet connection for downloading dependencies.</li>
+<li>The repository's trained checkpoint files. The serving exporter expects a complete run folder containing <code>run_metadata.json</code>, <code>stage4_weibull.pt</code> and <code>stage5_xgb.joblib</code>.</li>
+</ul>
+<div class="note"><strong>Important:</strong> Installing the source code does not automatically create the trained model. The application needs the trained checkpoint bundle before it can make predictions. If your repository checkout does not contain the checkpoint directory, obtain the authorised checkpoint archive from the project owner/research archive and place it at the documented path. Do not substitute arbitrary weights.</div>
+<p>The default application uses the full Transformer–Weibull–XGBoost runtime. The optional ONNX runtime contains only the neural component and does not include XGBoost.</p>
+</section>
+
+<section id="install">
+<h2>Step 1 — Download the project</h2>
+<p>Open a terminal and run:</p>
+<pre><code>git clone https://github.com/EkeminiThompson/NADiSSP-Corpus.git
+cd NADiSSP-Corpus</code></pre>
+<p>For an existing checkout, move into the repository folder and update it from GitHub:</p>
+<pre><code>git pull</code></pre>
+
+<h2>Step 2 — Create a Python environment</h2>
+<p>Using Python 3.11, create and activate a virtual environment.</p>
+<p><strong>macOS / Linux:</strong></p>
+<pre><code>python3.11 -m venv .venv
+source .venv/bin/activate</code></pre>
+<p><strong>Windows PowerShell:</strong></p>
+<pre><code>py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1</code></pre>
+<p>Upgrade pip and install the serving dependencies:</p>
+<pre><code>python -m pip install --upgrade pip
+pip install -r requirements-serve.txt</code></pre>
+<p>Keep this terminal open with the virtual environment activated. If your operating system cannot install a compatible PyTorch wheel, use a supported Python 3.11 environment rather than changing package versions at random.</p>
+</section>
+
+<section id="model">
+<h2>Step 3 — Prepare the trained model</h2>
+<p>From the repository root, run:</p>
+<pre><code>python scripts/export_serving_model.py</code></pre>
+<p>This validates and exports the trained checkpoint into a local <code>models/</code> folder. The full runtime bundle should contain:</p>
+<ul><li><code>stage4_weibull.pt</code> — trained neural checkpoint.</li><li><code>stage5_xgb.joblib</code> — trained XGBoost ensemble.</li><li><code>run_metadata.json</code> and <code>corpus_meta.json</code> — run and preprocessing metadata.</li><li><code>model_manifest.json</code> — provenance, hashes and export checks.</li><li><code>nadip.onnx</code> — optional neural-only ONNX export.</li></ul>
+<p>The export step does not train the model. If it reports that the checkpoint run directory or one of the required files is missing, stop here and restore the correct checkpoint archive before continuing.</p>
+</section>
+
+<section id="api">
+<h2>Step 4 — Start the prediction API</h2>
+<p>In the first terminal, still at the repository root with the Python environment activated, run:</p>
+<pre><code>export NADIP_RUNTIME=full
+export NADIP_RUN_DIR=models
+export NADIP_CORS_ORIGINS=http://localhost:5173
+uvicorn --factory src.serving.app:create_app --host 0.0.0.0 --port 8000</code></pre>
+<p>On Windows PowerShell, set the environment variables first:</p>
+<pre><code>$env:NADIP_RUNTIME="full"
+$env:NADIP_RUN_DIR="models"
+$env:NADIP_CORS_ORIGINS="http://localhost:5173"
+uvicorn --factory src.serving.app:create_app --host 0.0.0.0 --port 8000</code></pre>
+<p>Leave this terminal running. Open <a href="http://localhost:8000/health">http://localhost:8000/health</a> in your browser. A healthy service should return a JSON status. You can also open the interactive API documentation at <a href="http://localhost:8000/docs">http://localhost:8000/docs</a>.</p>
+</section>
+
+<section id="frontend">
+<h2>Step 5 — Start the web interface</h2>
+<p>Open a second terminal. Move into the frontend folder:</p>
+<pre><code>cd NADiSSP-Corpus/web</code></pre>
+<p>If you opened a new terminal, first navigate to the repository folder, activate the Python environment only if needed for your workflow, and then enter <code>web/</code>. Create the frontend environment file:</p>
+<pre><code>cp .env.example .env</code></pre>
+<p>Open <code>web/.env</code> and set the API address to:</p>
+<pre><code>VITE_API_URL=http://localhost:8000</code></pre>
+<p>Install the frontend packages and start the development server:</p>
+<pre><code>npm install
+npm run dev</code></pre>
+<p>Open <a href="http://localhost:5173">http://localhost:5173</a>. The page should show that the API is connected.</p>
+</section>
+
+<section id="use">
+<h2>Step 6 — Upload sensor data and run a prediction</h2>
+<ol>
+<li>Confirm that the application reports the API as <strong>CONNECTED</strong>.</li>
+<li>Choose a supported dataset profile. The committed serving checkpoint supports temporal CMAPSS and 3W data.</li>
+<li>Enter an asset or equipment identifier.</li>
+<li>Use <strong>Download blank CSV template</strong> to obtain the correct sensor-column names and row structure, or prepare a CSV that follows the API schema.</li>
+<li>Provide at least 50 chronological observations for the committed seed-42 checkpoint. Put the oldest observation first and the newest last. Do not shuffle rows.</li>
+<li>Upload the CSV and select <strong>Run NADiP inference</strong>.</li>
+<li>Review the estimated ensemble fault probability, neural-only probability, data-quality status, alert tier and remaining useful life (RUL), when available for that dataset.</li>
+</ol>
+<div class="note"><strong>Input rules:</strong> Sensor column names must match the selected dataset schema (case-insensitive); column order can vary. A timestamp column is optional and ignored. Missing values are handled by the backend preprocessing pipeline, but malformed or excessively incomplete windows may be rejected or marked unknown.</div>
+<p>AI4I 2020 is a separate tabular classification task and ESPset is a separate frequency-domain spectral task. Neither is accepted by this temporal serving checkpoint.</p>
+</section>
+
+<section id="docker">
+<h2>Optional — Run with Docker Compose</h2>
+<p>If Docker and the Docker Compose plugin are installed, first export the model bundle as described in Step 3. From the repository root, run:</p>
+<pre><code>docker compose up --build</code></pre>
+<ul><li>Web interface: <a href="http://localhost:4173">http://localhost:4173</a></li><li>API: <a href="http://localhost:8000/health">http://localhost:8000/health</a></li><li>API documentation: <a href="http://localhost:8000/docs">http://localhost:8000/docs</a></li></ul>
+<p>Stop the services with <code>Ctrl+C</code>, or run <code>docker compose down</code> from another terminal.</p>
+</section>
+
+<section id="troubleshoot">
+<h2>Common problems</h2>
+<h3>The exporter cannot find the checkpoint</h3><p>Check that the repository contains the complete seed-42 run directory and all three required checkpoint files. The exporter does not train a replacement model.</p>
+<h3>The API does not start</h3><p>Confirm that the virtual environment is active, serving dependencies installed successfully, and <code>models/</code> contains the exported bundle. Read the first error printed in the API terminal.</p>
+<h3>The website says API disconnected</h3><p>Make sure the API terminal is still running, <code>VITE_API_URL</code> points to the correct API address, and <code>NADIP_CORS_ORIGINS</code> includes the exact frontend origin. Restart the API after changing its environment variables.</p>
+<h3>The CSV is rejected</h3><p>Download the blank template from the application. Check that the selected dataset is supported, the sensor headers match the schema, and at least 50 chronological rows are supplied.</p>
+<h3>Port 8000 or 5173 is already in use</h3><p>Stop the other process using that port or configure a different port consistently in the API command, <code>VITE_API_URL</code> and CORS setting.</p>
+</section>
+
+<section class="note">
+<h2>Research and safety limitations</h2>
+<p>NADiP is a research prototype, not a certified industrial safety system or autonomous maintenance controller. Predictions are model estimates, not verified failure outcomes or maintenance instructions. The tested benchmark datasets are not Nigerian operator telemetry; independent Nigerian field validation, intended edge-device qualification and production security validation remain outstanding. Keep the service on localhost or a trusted private network. Do not expose the unauthenticated sample API directly to the public internet.</p>
+<p>For the detailed technical guide, see <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/INTERACTIVE_NADIP_APP.md">docs/INTERACTIVE_NADIP_APP.md</a>.</p>
+</section>
+<footer> NADiP research software · Ekemini Thompson · <a href="index.html">Project home</a> · <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus">GitHub repository</a></footer>
+</body>
+</html>

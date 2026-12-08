@@ -5,6 +5,14 @@
 **Affiliation:** Nnamdi Azikiwe University, Awka, Nigeria  
 **Doctoral study:** *Development of a Transfer Learning and Domain Adaptation Framework for Predictive Maintenance in Nigeria’s Heterogeneous Oil and Gas Assets*
 
+
+## Operational meaning of “heterogeneous”
+
+In the title, **heterogeneous** refers to differences across asset/equipment classes, operating regimes, sensor and telemetry configurations, and the data distributions associated with different assets, sites or operating periods. Such differences can create source–target domain shift and motivate transfer learning and domain adaptation. The benchmark programme represents several aspects of this diversity through NASA CMAPSS (temporal turbofan prognostics), Petrobras 3W (temporal well-event data), AI4I 2020 (separate tabular classification) and ESPset (separate pump-vibration spectral diagnosis). These modalities are analysed according to their actual data structures; they are not treated as interchangeable inputs to one temporal model.
+
+The reference to Nigeria identifies the intended application context and motivating industrial problem. It does not imply that the present benchmark experiments constitute a representative survey of Nigerian assets or independent validation on Nigerian operator telemetry. The Nigerian-relevant temporal target conditions are benchmark-derived simulations. Nigerian operator-data and field validation remain future work. The full operational definition and recommended thesis wording are in [the title-scope note](../docs/HETEROGENEITY_TITLE_SCOPE_20261208.md).
+
+
 ## Contribution statement
 
 This doctoral research develops and implements NADiP (Nigerian-Adapted Domain-Invariant Prognostics), a transfer-learning and domain-adaptation framework for predictive maintenance in heterogeneous industrial environments, with a research focus on Nigeria’s oil and gas sector. The contribution is broader than a model architecture or an isolated predictive score. It brings together a multi-objective learning design, physically motivated disturbance augmentation, sensor-vulnerability-informed perturbation allocation, modality-aware handling of heterogeneous industrial datasets, group-aware domain-shift and ablation analyses, uncertainty estimation, a reproducible Nigerian-context economic scenario model, and a FastAPI serving prototype evaluated under documented computational and simulated disruption conditions.
