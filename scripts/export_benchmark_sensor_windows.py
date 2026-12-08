@@ -59,41 +59,47 @@ def main() -> int:
 
     if "cmapss" in supported:
         data_cfg = metadata["config"]["data"]
-        series = load_cmapss(
-            args.raw_dir,
-            list(data_cfg.get("cmapss_subsets", ["FD001", "FD002", "FD003", "FD004"])),
-            float(data_cfg.get("critical_rul", 30)),
-            float(data_cfg.get("early_degradation_rul", 70)),
-        )
-        test_series = [s for s in series if s.meta.get("part") == "test" and len(s.X) >= window]
-        candidates = test_series or [s for s in series if len(s.X) >= window]
-        if not candidates:
-            raise DatasetNotFound("CMAPSS files were found, but no series is long enough for the serving window.")
-        selected = max(candidates, key=lambda s: len(s.X))
-        manifest.append(write_window(
-            "cmapss", selected.unit, f"NASA CMAPSS {selected.meta.get('subset', '')} {selected.meta.get('part', '')}",
-            "benchmark", selected.X, channel_names("cmapss"), args.output_dir, window,
-        ))
+        try:
+            series = load_cmapss(
+                args.raw_dir,
+                list(data_cfg.get("cmapss_subsets", ["FD001", "FD002", "FD003", "FD004"])),
+                float(data_cfg.get("critical_rul", 30)),
+                float(data_cfg.get("early_degradation_rul", 70)),
+            )
+            test_series = [s for s in series if s.meta.get("part") == "test" and len(s.X) >= window]
+            candidates = test_series or [s for s in series if len(s.X) >= window]
+            if not candidates:
+                raise DatasetNotFound("CMAPSS files were found, but no series is long enough for the serving window.")
+            selected = max(candidates, key=lambda s: len(s.X))
+            manifest.append(write_window(
+                "cmapss", selected.unit, f"NASA CMAPSS {selected.meta.get('subset', '')} {selected.meta.get('part', '')}",
+                "benchmark", selected.X, channel_names("cmapss"), args.output_dir, window,
+            ))
+        except DatasetNotFound as exc:
+            print(f"SKIP cmapss: {exc}")
 
     if "w3" in supported:
         data_cfg = metadata["config"]["data"]
-        series = load_w3(
-            args.raw_dir,
-            half_width=int(data_cfg.get("w3_half_width", 200)),
-            window=window,
-            max_files=200,
-        )
-        candidates = [s for s in series if s.meta.get("provenance") == "real" and len(s.X) >= window]
-        if not candidates:
-            candidates = [s for s in series if s.meta.get("provenance") == "simulated" and len(s.X) >= window]
-        if not candidates:
-            raise DatasetNotFound("3W files were found, but no eligible real or simulated series has a usable window.")
-        selected = max(candidates, key=lambda s: len(s.X))
-        manifest.append(write_window(
-            "w3", selected.unit, f"Petrobras 3W {selected.meta.get('source_file', '')}",
-            str(selected.meta.get("provenance", "unknown")), selected.X,
-            channel_names("w3"), args.output_dir, window,
-        ))
+        try:
+            series = load_w3(
+                args.raw_dir,
+                half_width=int(data_cfg.get("w3_half_width", 200)),
+                window=window,
+                max_files=200,
+            )
+            candidates = [s for s in series if s.meta.get("provenance") == "real" and len(s.X) >= window]
+            if not candidates:
+                candidates = [s for s in series if s.meta.get("provenance") == "simulated" and len(s.X) >= window]
+            if not candidates:
+                raise DatasetNotFound("3W files were found, but no eligible real or simulated series has a usable window.")
+            selected = max(candidates, key=lambda s: len(s.X))
+            manifest.append(write_window(
+                "w3", selected.unit, f"Petrobras 3W {selected.meta.get('source_file', '')}",
+                str(selected.meta.get("provenance", "unknown")), selected.X,
+                channel_names("w3"), args.output_dir, window,
+            ))
+        except DatasetNotFound as exc:
+            print(f"SKIP w3: {exc}")
 
     if not manifest:
         raise RuntimeError(
