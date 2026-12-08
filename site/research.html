@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research objectives and contributions | NADiP</title>
+<meta name="description" content="Evidence-led status of the four doctoral research objectives and seven original contributions of the NADiP framework by Ekemini Thompson.">
+<link rel="canonical" href="https://ekeminithompson.github.io/NADiSSP-Corpus/research.html">
+<meta name="author" content="Ekemini Thompson">
+<style>
+:root{color-scheme:light dark;--ink:#17202a;--muted:#526170;--line:#d9e0e7;--accent:#a64b16;--panel:#f5f7f9;--green:#176b45;--amber:#87500b;--red:#9a3d32}
+*{box-sizing:border-box}body{font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:1000px;margin:0 auto;padding:1.5rem 1.25rem 4rem;color:var(--ink)}
+a{color:#075da8;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+header{padding:1.8rem 0 1.3rem;border-bottom:1px solid var(--line)}.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;letter-spacing:-.035em;margin:.45rem 0 .8rem}h2{font-size:1.6rem;line-height:1.25;margin:2.4rem 0 .7rem}h3{font-size:1.12rem;line-height:1.35;margin:.2rem 0 .55rem}
+.lead{font-size:1.12rem;max-width:850px;color:var(--muted)}.meta,.small{color:var(--muted);font-size:.93rem}
+nav,.tabs,.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem;margin:1.2rem 0}
+nav ul,.tabs ul{display:flex;flex-wrap:wrap;gap:.5rem 1.3rem;list-style:none;padding:0;margin:0}
+.tabs a{font-weight:700;text-decoration:none;padding:.35rem .2rem;border-bottom:2px solid var(--accent)}
+.card{border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem;margin:1rem 0;background:transparent}
+.card p{margin:.45rem 0}.number{font-size:.78rem;letter-spacing:.1em;font-weight:800;color:var(--accent);text-transform:uppercase}
+.status{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.1rem .6rem;font-size:.78rem;font-weight:700;margin:.25rem 0 .45rem}
+.status.complete{color:var(--green)}.status.partial{color:var(--amber)}.status.pending{color:var(--red)}
+.evidence{margin:.55rem 0 0;padding-left:1.2rem}.evidence li{margin:.2rem 0}
+section{scroll-margin-top:1rem}.contribution-list{counter-reset:item}.contribution-list .card{position:relative}
+footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1.2rem;color:var(--muted);font-size:.92rem}
+@media(prefers-color-scheme:dark){:root{--ink:#edf2f7;--muted:#b6c2ce;--line:#394653;--accent:#f2a36f;--panel:#1b252e;--green:#82d5aa;--amber:#f1c477;--red:#f19a91}a{color:#8ec5ff}}
+</style>
+</head>
+<body>
+<header>
+<p class="eyebrow">NADiP · Doctoral research · Evidence and original contribution</p>
+<h1>Research objectives &amp; contributions</h1>
+<p class="lead">A transparent account of what the research set out to achieve, what has been completed, and the original methods, framework and evidence infrastructure developed by Ekemini Thompson at Nnamdi Azikiwe University.</p>
+<p class="meta"><a href="index.html">← Project home</a> · <a href="https://orcid.org/0009-0006-0072-3905">Researcher ORCID</a> · <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus">Repository</a></p>
+</header>
+<nav aria-label="Project navigation"><ul><li><a href="index.html">Project overview</a></li><li><a href="#objectives">Objectives</a></li><li><a href="#contributions">Contributions</a></li><li><a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/OBJECTIVE_COMPLETION_MATRIX.md">Full evidence matrix</a></li></ul></nav>
+<div class="tabs" aria-label="Research sections"><ul><li><a href="#objectives">Research objectives</a></li><li><a href="#contributions">Original contributions</a></li></ul></div>
+
+<section id="objectives">
+<p class="eyebrow">Part I · Objective-by-objective status</p>
+<h2>Research objectives</h2>
+<p>Statuses below describe the scope actually supported by the archived evidence. “Complete at evidenced scope” does not mean that full-scale confirmatory experiments, edge deployment or independent Nigerian operator validation have been completed.</p>
+
+<article class="card">
+<div class="number">Objective 01</div><h3>Quantify domain shifts in multivariate sensor data across heterogeneous industrial assets.</h3>
+<span class="status complete">Completed — corrected benchmark analysis</span>
+<p>Corrected-v7 primary and v7c sensitivity corpora were constructed, fingerprinted and audited. The paired domain-shift analysis covered all 873 matched CMAPSS groups and 151 matched 3W groups, using 1,999 permutations per dataset/representation. Deterministic replay reproduced the archived summaries and diagnostic CSVs.</p>
+<ul class="evidence"><li>Evidence: <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/OBJECTIVE_A_DOMAIN_SHIFT_ANALYSIS.md">Objective A analysis</a></li><li>Reproducibility archive: <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/tree/main/results/objective_a_archive_20261207">checksummed v7/v7c results</a></li></ul>
+<p class="small">Interpretation: domain-classifier separability is not predictive accuracy or proof that adaptation improves outcomes. The 3W within-window variability issue remains a scientific limitation; v7c is a sensitivity representation.</p>
+</article>
+
+<article class="card">
+<div class="number">Objective 02</div><h3>Design and implement a transfer-learning and domain-adaptation framework for predictive maintenance.</h3>
+<span class="status partial">Framework implemented; full-scale confirmation outstanding</span>
+<p>The NADiP implementation, training pipeline, resumable runner, model checkpoints and inference service are in place. The historical reduced-scale empirical evaluation contains 140 run records across 14 variants and ten common seeds (42–51), with its run-record/metric audit completed.</p>
+<ul class="evidence"><li>Evidence: <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/OBJECTIVE2_REDUCED_SCALE_CLOSEOUT_20261208.md">Objective 2 reduced-scale close-out</a></li><li>Model and application: <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/INTERACTIVE_NADIP_APP.md">NADiP inference application</a></li></ul>
+<p class="small">The separate corrected-v7 and v7c full-scale confirmatory matrices (140 runs each; 280 total) were not completed because of compute, storage and funding constraints. The available reduced-scale evidence does not establish consistent independent benefit from GRL or SimCLR, nor an unqualified full-scale superiority claim.</p>
+</article>
+
+<article class="card">
+<div class="number">Objective 03</div><h3>Evaluate predictive, adaptation, computational and economic performance using appropriate metrics.</h3>
+<span class="status complete">Evidence audit and evaluation deliverables completed at stated scale</span>
+<p>The independent evidence audit read all 13 expected source files and passed 11 of 11 extraction/consistency checks. It audited reduced-scale ablations, historical checkpoint reload reproducibility and held-out group-bootstrap evidence, and recorded which thesis claims are and are not defensible. Computational and economic scenario analyses are separately documented with their assumptions and limits.</p>
+<ul class="evidence"><li>Evidence audit: <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/OBJECTIVE3_EVIDENCE_AUDIT.md">Objective 3 audit</a></li><li>Archived extraction: <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/tree/main/experiments/objective3_evidence_extraction_v1">manifest, metrics and summary</a></li><li>Economic method: <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/tree/main/docs/economic">economic scenario analysis records</a></li></ul>
+<p class="small">This is completion of the evidence-audit deliverable, not completion of the outstanding full-scale corrected-v7/v7c model-confirmation campaign. Economic outputs are conditional scenarios, not measured NADiP savings or operator-audited financial outcomes.</p>
+</article>
+
+<article class="card">
+<div class="number">Objective 04</div><h3>Assess robustness and generalisability under operational conditions representative of the target sector.</h3>
+<span class="status complete">Complete within benchmark/simulation and host-computing scope</span>
+<p>Three-seed benchmark-derived outage/EWC simulation, unseen-group evaluation, host CPU inference benchmarking, neural-component ONNX parity and checkpoint-integrity auditing were completed and archived. The outage recovery result was mixed: seeds 42 and 43 did not meet the defined tolerance; seed 44 did.</p>
+<ul class="evidence"><li>Evidence: <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/objective4/deployment_evaluation_report.md">Objective 4 deployment evaluation</a></li><li>Integrity audit: <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/objective4/CHECKPOINT_ARCHIVE_INTEGRITY_AUDIT_20261207.md">checkpoint audit</a></li><li>Close-out: <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/FINAL_RESEARCH_CLOSEOUT_20261208.md">final research close-out</a></li></ul>
+<p class="small">The ONNX graph covers the neural component only, not the XGBoost ensemble. Intended edge-device power/thermal/load testing, production security assessment and independent Nigerian operator-data/field validation have not been performed. No Nigerian field generalisability or production-readiness claim is made.</p>
+</article>
+</section>
+
+<section id="contributions" class="contribution-list">
+<p class="eyebrow">Part II · Original work, one contribution at a time</p>
+<h2>Contributions to knowledge</h2>
+<p>The contribution is an integrated body of doctoral work: a framework, methods, modality-aware data handling, empirical/evidence procedures, computational evaluation and economic modelling. Each item below is linked to the full thesis-facing statement.</p>
+<article class="card"><div class="number">Contribution 01</div><h3>Unified multi-objective predictive-maintenance architecture</h3><p>Developed NADiP as a common architecture integrating task prediction, adversarial domain alignment through gradient reversal, self-supervised SimCLR/NT-Xent representation learning and Weibull-based survival modelling. The original contribution is the formulation and implementation of these complementary objectives in one prognostics workflow.</p></article>
+<article class="card"><div class="number">Contribution 02</div><h3>Physics-informed, multi-disturbance augmentation methodology</h3><p>Developed configurable, channel-aware disturbance families for humidity-related drift, telemetry dropout, impulse anomalies, corrosion-related trends, sampling mismatch and wave-induced cyclic loading. The benchmark design preserves the distinction between temporal, tabular and frequency-domain data.</p></article>
+<article class="card"><div class="number">Contribution 03</div><h3>Ablation-based examination of interactions among learning components</h3><p>Implemented group-disjoint, matched-seed component ablations and uncertainty analysis to examine adversarial alignment, contrastive learning and reliability-aware modelling. The contribution includes an evidence-bounded interpretation: the available reduced-scale findings do not support a blanket claim that each component independently improves performance.</p></article>
+<article class="card"><div class="number">Contribution 04</div><h3>Nigerian-context Monte Carlo TCO/NPV evaluation framework</h3><p>Developed a reproducible five-year total-cost-of-ownership and net-present-value scenario model with explicit Nigerian industrial study anchors, uncertainty distributions and sensitivity reporting. Outputs are conditional projections under assumptions—not measured savings, verified operator costs or guaranteed returns.</p></article>
+<article class="card"><div class="number">Contribution 05</div><h3>Implemented serving prototype and quantified computational/resilience evaluation</h3><p>Implemented a FastAPI inference prototype with checkpoint-matched preprocessing, alert logic, cached fallback and feedback capture, alongside benchmark-derived disruption tests and host CPU measurements. Neural-only ONNX parity is distinguished from the full neural-plus-XGBoost serving runtime.</p></article>
+<article class="card"><div class="number">Contribution 06</div><h3>Sensor-vulnerability-informed perturbation allocation</h3><p>Developed an explicit mapping between industrial sensor types—pressure, vibration, temperature and motor-current sensing—and plausible physical/operational vulnerabilities such as humidity ingress, corrosion or mounting effects, power interruption and communication disruption.</p></article>
+<article class="card"><div class="number">Contribution 07</div><h3>Modular framework for heterogeneous, data-constrained industrial maintenance</h3><p>Developed a modular research and implementation template that keeps turbofan run-to-failure histories, offshore well events, manufacturing tabular observations and ESP frequency spectra analytically distinct while supporting future adaptation to data-constrained industrial settings.</p></article>
+<p class="note">Read the complete thesis-facing account: <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/CONTRIBUTIONS_TO_KNOWLEDGE_20261208.md">Contributions to Knowledge</a> · <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/OBJECTIVE_COMPLETION_MATRIX.md">Objective completion matrix</a> · <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus/blob/main/docs/FINAL_RESEARCH_CLOSEOUT_20261208.md">Final research close-out</a>.</p>
+</section>
+<div class="note"><strong>Research integrity statement.</strong> Nigerian target conditions in the temporal studies are benchmark-derived simulations, not Nigerian operator telemetry. The full corrected-v7/v7c confirmatory model matrices and independent operator/field validation were not completed. Host-machine results do not establish intended edge-device performance or production readiness.</div>
+<footer><p>Researcher: Ekemini Thompson · Nnamdi Azikiwe University, Awka, Nigeria · <a href="https://orcid.org/0009-0006-0072-3905">ORCID</a></p><p><a href="index.html">Project home</a> · <a href="https://github.com/EkeminiThompson/NADiSSP-Corpus">Repository</a></p></footer>
+</body></html>

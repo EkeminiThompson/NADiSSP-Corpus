@@ -38,3 +38,8 @@ These boundaries define what the evidence can support. They do not diminish the 
 Thompson, E. (2026). *NADiSSP-Corpus (NADiP): Transfer Learning and Domain Adaptation for Predictive Maintenance in Nigerian Oil and Gas Assets* (v0.1.0). Zenodo. https://doi.org/10.5281/zenodo.24972020
 
 ORCID: https://orcid.org/0009-0006-0072-3905
+
+
+## Serving prototype integration validation — 8 December 2026
+
+The seed-42 trained checkpoint was exported and tested through the full native serving runtime, including the stage-five XGBoost ensemble. Genuine sensor windows from NASA CMAPSS FD004 (50 observations × 21 channels) and Petrobras 3W WELL-00001 (50 × 7) were exported with the repository's canonical loaders, then submitted through the browser application and live FastAPI endpoint. Both requests passed schema and data-quality checks and returned fresh ensemble predictions. The CMAPSS window produced a model-estimated fault probability of 0.6094, neural-only probability of 0.7279 and estimated RUL of 26.06 cycles. The 3W window produced ensemble fault probability 0.1774 and neural-only probability 0.0199; no RUL was returned. The API and interface identified the full Transformer–Weibull–XGBoost model scope. This is software integration and inference-path evidence, not independent predictive-performance validation: the displayed probabilities are not observed failure outcomes, the two dataset scores are not a controlled comparison, and neither dataset is Nigerian operator telemetry. The prototype remains uncertified and has not undergone intended edge-device or production qualification. The detailed validation record and reproduction procedure are in `docs/serving/REAL_BENCHMARK_CSV_INFERENCE_VALIDATION_20261208.md`.
