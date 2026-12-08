@@ -70,7 +70,7 @@ def create_app(
     threshold: Optional[float] = None,
     runtime: Optional[str] = None,
 ) -> FastAPI:
-    runtime = (runtime or os.environ.get("NADIP_RUNTIME", "onnx")).strip().lower()
+    runtime = (runtime or os.environ.get("NADIP_RUNTIME", "full")).strip().lower()
     if runtime not in {"full", "onnx"}:
         raise ValueError("NADIP_RUNTIME must be 'full' or 'onnx'")
 
