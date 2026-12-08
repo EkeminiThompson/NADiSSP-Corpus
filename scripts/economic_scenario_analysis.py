@@ -80,7 +80,7 @@ def main():
   "npv_ngn":{"p05":pct(npvs,.05),"p50":pct(npvs,.5),"p95":pct(npvs,.95),"mean":sum(npvs)/len(npvs),"probability_positive":sum(v>0 for v in npvs)/len(npvs)},
   "tco_saving_ngn":{"p05":pct(savings,.05),"p50":pct(savings,.5),"p95":pct(savings,.95),"probability_positive":sum(v>0 for v in savings)/len(savings)},
   "payback":{"probability_within_horizon":len(paid)/len(rows),"median_year_if_paid_back":median(paid) if paid else None},
-  "status":"scenario analysis only; not operator-calibrated or an investment-grade forecast"}
+  "status":"scenario analysis only; not operator-calibrated or an investment-grade forecast","positive_npv_interpretation":"The positive-NPV share is conditional on the selected lower-bound reduction assumptions; it is not a probability of commercial success."}
  (out/"economic_summary.json").write_text(json.dumps(summary,indent=2)+"\n")
  with (out/"economic_mc_draws.csv").open("w",newline="") as f:
   w=csv.DictWriter(f,fieldnames=["simulation"]+list(rows[0])); w.writeheader()
@@ -99,7 +99,7 @@ def main():
  f"- Positive TCO-saving share: **{summary['tco_saving_ngn']['probability_positive']:.1%}**.",
  f"- Payback within {a.horizon} years: **{summary['payback']['probability_within_horizon']:.1%}**.",
  f"- Median payback among simulations achieving payback: **{summary['payback']['median_year_if_paid_back']} years**.","",
- "These probabilities are conditional on the chosen input distributions; they are not the probability that the real framework will achieve the assumed operational effects.","",
+ "These proportions are conditional on the chosen input distributions; they are not probabilities that the real framework will achieve the assumed operational effects. The positive-NPV share is especially assumption-bound: the model lower bounds already assume 30% downtime and 30% maintenance reductions, so 100% positive NPV is a property of this scenario envelope, not evidence of guaranteed returns.","",
  "## Method","",
  "- Baseline TCO = maintenance expenditure + downtime contribution-at-risk.",
  "- NADiP TCO = initial implementation/training + residual maintenance expenditure + recurring platform/support costs.",
