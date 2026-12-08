@@ -264,7 +264,8 @@ export default function App() {
                 </div>
                 <Row gutter={[12, 12]} className="metric-row">
                   <Col xs={12}><div className="metric-tile"><Statistic title="Estimated RUL" value={prediction.rul_available && prediction.rul_cycles !== null ? prediction.rul_cycles : "—"} precision={prediction.rul_available ? 1 : undefined} suffix={prediction.rul_available ? "cycles" : ""} /></div></Col>
-                  <Col xs={12}><div className="metric-tile"><Statistic title="Missing readings" value={prediction.missing_fraction * 100} precision={1} suffix="%" /></div></Col>\n                  {prediction.xgboost_ensemble_included && prediction.neural_fault_probability != null && <Col xs={12}><div className="metric-tile"><Statistic title="Neural-only risk" value={prediction.neural_fault_probability * 100} precision={1} suffix="%" /></div></Col>}
+                  <Col xs={12}><div className="metric-tile"><Statistic title="Missing readings" value={prediction.missing_fraction * 100} precision={1} suffix="%" /></div></Col>
+                  {prediction.xgboost_ensemble_included && prediction.neural_fault_probability != null && <Col xs={12}><div className="metric-tile"><Statistic title="Neural-only risk" value={prediction.neural_fault_probability * 100} precision={1} suffix="%" /></div></Col>}
                 </Row>
                 <Descriptions size="small" column={1} className="prediction-details">
                   <Descriptions.Item label="Asset">{assetId}</Descriptions.Item>
