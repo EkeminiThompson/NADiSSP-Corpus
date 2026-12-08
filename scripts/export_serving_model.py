@@ -94,6 +94,21 @@ def main() -> None:
         model_path.unlink(missing_ok=True)
         raise RuntimeError(f"ONNX parity check failed; model was not accepted: {parity}")
 
+    # Smoke-test the complete native inference path, including stage-five XGBoost.
+    import numpy as np
+    dataset_ids = np.zeros(len(probe), dtype=np.int64)
+    native_output = trained.predict(probe, dataset_ids)
+    native_probability = np.asarray(native_output["fail_prob"])
+    native_rul = np.asarray(native_output["rul"])
+    native_ok = (
+        np.isfinite(native_probability).all()
+        and np.isfinite(native_rul).all()
+        and ((native_probability >= 0.0) & (native_probability <= 1.0)).all()
+    )
+    if not native_ok:
+        model_path.unlink(missing_ok=True)
+        raise RuntimeError("Full native neural + XGBoost inference smoke test produced invalid outputs.")
+
     # Copy the complete checkpoint bundle for the full PyTorch + XGBoost API runtime.
     shutil.copy2(run_meta_path, output_dir / "run_metadata.json")
     shutil.copy2(neural_path, output_dir / "stage4_weibull.pt")
@@ -108,7 +123,7 @@ def main() -> None:
         "source_run_directory": str(run_dir.relative_to(root)) if run_dir.is_relative_to(root) else str(run_dir),
         "source_git_commit": run.get("git_commit"),
         "protocol_version": run.get("protocol_version"),
-        "format": "ONNX",
+        "format": "ONNX auxiliary graph + PyTorch/XGBoost native checkpoint bundle",
         "model_file": model_path.name,
         "metadata_file": meta_path.name,
         "window": window,
@@ -122,6 +137,7 @@ def main() -> None:
         "xgboost_checkpoint_loaded_and_verified": True,
         "parity": parity,
         "parity_rows": int(len(probe)),
+        "native_inference_smoke_test": {"status": "passed", "rows": int(len(probe)), "xgboost_included": True},
         "model_sha256": sha256(model_path),
         "metadata_sha256": sha256(meta_path),
         "run_metadata_sha256": sha256(output_dir / "run_metadata.json"),
