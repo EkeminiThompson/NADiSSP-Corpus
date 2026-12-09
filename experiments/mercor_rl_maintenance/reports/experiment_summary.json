@@ -1,0 +1,24 @@
+{
+  "generated_utc": "2026-12-09T22:52:20.183268+00:00",
+  "training_episodes": 600,
+  "evaluation_episodes": 600,
+  "policies": [
+    "rule_based",
+    "q_learning_domain_adapted",
+    "q_learning_without_adaptation"
+  ],
+  "domains": [
+    "source",
+    "shifted"
+  ],
+  "metrics": [
+    "maintenance_cost",
+    "downtime",
+    "failures",
+    "safety_violations",
+    "inspections",
+    "maintenance_actions"
+  ],
+  "report": "/Users/mushabz/Projects/NADiSSP-Corpus/experiments/mercor_rl_maintenance/reports/technical_report.md",
+  "interpretation": "simulated prototype; not field validated"
+}

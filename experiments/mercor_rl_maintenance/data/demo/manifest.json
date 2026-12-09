@@ -1,0 +1,17 @@
+{
+  "input_file": "experiments/mercor_rl_maintenance/data/demo/sensor_demo.csv",
+  "output_file": "experiments/mercor_rl_maintenance/data/demo/sensor_windows.csv",
+  "assets": 2,
+  "sensor_columns": [
+    "vibration",
+    "motor_current",
+    "pressure",
+    "temperature"
+  ],
+  "window_size": 50,
+  "stride": 25,
+  "windows_created": 6,
+  "window_records_written": 300,
+  "data_source": "synthetic_demo",
+  "field_data_verified": false
+}
