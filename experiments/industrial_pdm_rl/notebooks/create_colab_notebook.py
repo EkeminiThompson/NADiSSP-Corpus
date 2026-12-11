@@ -21,7 +21,7 @@ def code(source):
 
 markdown("""# Domain-Adaptive Predictive Maintenance and RL
 
-**Project:** Mercor Project Dawn — Task boo14095
+**Project:** Industrial PdM RL Demonstration — Task boo14095
 
 This reproducible proof-of-concept demonstrates:
 1. Synthetic heterogeneous sensor time-series generation.
@@ -48,7 +48,7 @@ np.random.seed(SEED)
 torch.manual_seed(SEED)
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-OUT = Path("/content/mercor_rl_maintenance_outputs")
+OUT = Path("/content/industrial_pdm_rl_outputs")
 OUT.mkdir(parents=True, exist_ok=True)
 
 print("PyTorch:", torch.__version__)
@@ -338,7 +338,7 @@ policy_payload = {
 (OUT / "q_learning_policy.json").write_text(json.dumps(policy_payload, indent=2))
 
 metadata = {
-    "project": "Mercor Project Dawn — boo14095",
+    "project": "Industrial PdM RL Demonstration — boo14095",
     "data_source": "synthetic_demo",
     "field_data_verified": False,
     "domains": ["source", "shifted"],
@@ -373,7 +373,7 @@ Before operational use, the pipeline requires representative, authorized industr
 notebook = {
     "cells": cells,
     "metadata": {
-        "colab": {"name": "mercor_domain_adaptation_rl.ipynb", "provenance": []},
+        "colab": {"name": "domain_adaptation_rl.ipynb", "provenance": []},
         "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
         "language_info": {"name": "python", "version": "3.11"},
     },
@@ -381,7 +381,7 @@ notebook = {
     "nbformat_minor": 5,
 }
 
-destination = Path(__file__).with_name("mercor_domain_adaptation_rl.ipynb")
+destination = Path(__file__).with_name("domain_adaptation_rl.ipynb")
 destination.write_text(json.dumps(notebook, indent=2), encoding="utf-8")
 print(f"Created: {destination}")
 print(f"Notebook cells: {len(cells)}")

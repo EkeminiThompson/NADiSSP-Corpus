@@ -182,19 +182,19 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--checkpoint",
-        default="experiments/mercor_rl_maintenance/checkpoints/colab_dann/dann_encoder_checkpoint.pt",
+        default="experiments/industrial_pdm_rl/checkpoints/colab_dann/dann_encoder_checkpoint.pt",
     )
     parser.add_argument(
         "--policy",
-        default="experiments/mercor_rl_maintenance/checkpoints/colab_dann/q_learning_policy.json",
+        default="experiments/industrial_pdm_rl/checkpoints/colab_dann/q_learning_policy.json",
     )
     parser.add_argument(
         "--windows",
-        default="experiments/mercor_rl_maintenance/data/demo/sensor_windows.csv",
+        default="experiments/industrial_pdm_rl/data/demo/sensor_windows.csv",
     )
     parser.add_argument(
         "--output",
-        default="experiments/mercor_rl_maintenance/results/colab_dann/local_recommendations.csv",
+        default="experiments/industrial_pdm_rl/results/colab_dann/local_recommendations.csv",
     )
     args = parser.parse_args()
 

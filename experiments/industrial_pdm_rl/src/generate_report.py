@@ -146,9 +146,9 @@ def main():
         "From the repository root, with Python 3.11:",
         "",
         "```bash",
-        "python experiments/mercor_rl_maintenance/src/train.py",
-        "python experiments/mercor_rl_maintenance/src/evaluate.py",
-        "python experiments/mercor_rl_maintenance/src/generate_report.py",
+        "python experiments/industrial_pdm_rl/src/train.py",
+        "python experiments/industrial_pdm_rl/src/evaluate.py",
+        "python experiments/industrial_pdm_rl/src/generate_report.py",
         "```",
         "",
         "Training and evaluation metrics are stored under `results/`; policy "
@@ -176,7 +176,7 @@ def main():
         "policies": policies,
         "domains": ["source", "shifted"],
         "metrics": metrics,
-        "report": str(report_path),
+        "report": report_path.relative_to(ROOT.parent.parent).as_posix(),
         "interpretation": "simulated prototype; not field validated",
     }, indent=2))
 

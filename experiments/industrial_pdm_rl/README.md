@@ -19,7 +19,7 @@ The project is organized into the following components:
 - `src/colab_inference.py` — local inference using the exported Colab DANN encoder and Q-learning policy.
 - `src/generate_report.py` — technical report generation.
 - `src/finalize_evidence.py` — integration checks, artifact hashes and evidence report.
-- `notebooks/mercor_domain_adaptation_rl.ipynb` — Colab experiment using a domain-adversarial neural encoder and RL policy.
+- `notebooks/domain_adaptation_rl.ipynb` — Colab experiment using a domain-adversarial neural encoder and RL policy.
 - `tests/` — automated pipeline tests.
 
 ## Demonstration data
@@ -41,6 +41,15 @@ telemetry and has not been field-validated.
 The Colab notebook trains a domain-adversarial feature encoder on synthetic
 source and shifted sensor sequences, then trains a Q-learning policy using
 the learned representations.
+
+The regenerated policy contains 38 saved Q-table states. The local inference
+run processed six demonstration windows, with all six matching known states
+in the saved policy. These are synthetic demonstration recommendations,
+not operational maintenance instructions.
+
+This Colab DANN experiment is separate from the local statistical
+moment-alignment baseline described in `reports/technical_report.md`.
+Their training configurations and evaluation results must not be conflated.
 
 Exported artifacts are stored under:
 
@@ -78,8 +87,8 @@ failure prevention.
 From the repository root, run:
 
 ```bash
-python -m unittest discover -s experiments/mercor_rl_maintenance/tests -v
-python experiments/mercor_rl_maintenance/src/finalize_evidence.py
+python -m unittest discover -s experiments/industrial_pdm_rl/tests -v
+python experiments/industrial_pdm_rl/src/finalize_evidence.py
 ```
 
 ## Limitations and next validation steps

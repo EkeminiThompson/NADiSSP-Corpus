@@ -21,6 +21,7 @@ telemetry or verified industrial field data was used.
 - Shifted-domain examples: 1,200.
 - DANN training: 8 epochs.
 - Q-learning training: 2,500 episodes.
+- Saved Q-table states: 38.
 - Evaluation: 100 episodes per policy and domain.
 - Policies: rule-based baseline and DANN-embedding Q-learning.
 

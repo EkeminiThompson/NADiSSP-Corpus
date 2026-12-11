@@ -1,6 +1,6 @@
 {
-  "input_file": "experiments/mercor_rl_maintenance/data/demo/sensor_demo.csv",
-  "output_file": "experiments/mercor_rl_maintenance/data/demo/sensor_windows.csv",
+  "input_file": "experiments/industrial_pdm_rl/data/demo/sensor_demo.csv",
+  "output_file": "experiments/industrial_pdm_rl/data/demo/sensor_windows.csv",
   "assets": 2,
   "sensor_columns": [
     "vibration",

@@ -1,0 +1,7 @@
+window_id,asset_id,policy_state,recommendation,q_value,known_policy_state,data_source,operational_authorization
+asset_A_window_000000,asset_A,"(np.int64(2), np.int64(4), np.int64(3))",monitor,-27.6353321588071,True,synthetic_demo,False
+asset_A_window_000001,asset_A,"(np.int64(0), np.int64(0), np.int64(0))",maintain,-34.98520222146945,True,synthetic_demo,False
+asset_A_window_000002,asset_A,"(np.int64(0), np.int64(0), np.int64(0))",maintain,-34.98520222146945,True,synthetic_demo,False
+asset_B_window_000003,asset_B,"(np.int64(2), np.int64(3), np.int64(2))",monitor,-29.287454201565144,True,synthetic_demo,False
+asset_B_window_000004,asset_B,"(np.int64(0), np.int64(0), np.int64(0))",maintain,-34.98520222146945,True,synthetic_demo,False
+asset_B_window_000005,asset_B,"(np.int64(0), np.int64(0), np.int64(0))",maintain,-34.98520222146945,True,synthetic_demo,False

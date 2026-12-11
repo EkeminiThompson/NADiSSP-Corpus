@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 
-ROOT = Path("experiments/mercor_rl_maintenance")
+ROOT = Path("experiments/industrial_pdm_rl")
 CHECKPOINTS = ROOT / "checkpoints/colab_dann"
 RESULTS = ROOT / "results/colab_dann"
 REPORTS = ROOT / "reports"
@@ -33,12 +33,21 @@ with (CHECKPOINTS / "rl_evaluation_summary.csv").open() as f:
 
 assert len(evaluations) == 4
 
+with (CHECKPOINTS / "q_learning_policy.json").open() as f:
+    policy = json.load(f)
+
+q_table = policy.get("q_table", {})
+if not isinstance(q_table, dict) or not q_table:
+    raise ValueError("Saved Q-learning policy has no valid states.")
+
+q_table_state_count = len(q_table)
+
 hashes = {}
 for path in required:
     hashes[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
 
 manifest = {
-    "experiment": "Mercor Project Dawn — boo14095",
+    "experiment": "Industrial PdM RL Demonstration",
     "data_source": "synthetic_demo",
     "field_data_verified": False,
     "dann_checkpoint_loaded_locally": True,
@@ -49,13 +58,14 @@ manifest = {
     ),
     "local_recommendations": len(recommendations),
     "evaluation_rows": len(evaluations),
+    "q_table_state_count": q_table_state_count,
     "sha256": hashes,
 }
 
 manifest_path = RESULTS / "integration_manifest.json"
 manifest_path.write_text(json.dumps(manifest, indent=2))
 
-report = """# Colab DANN and RL Local Integration Report
+report = f"""# Colab DANN and RL Local Integration Report
 
 ## Experiment scope
 
@@ -78,6 +88,7 @@ telemetry or verified industrial field data was used.
 - Shifted-domain examples: 1,200.
 - DANN training: 8 epochs.
 - Q-learning training: 2,500 episodes.
+- Saved Q-table states: {q_table_state_count}.
 - Evaluation: 100 episodes per policy and domain.
 - Policies: rule-based baseline and DANN-embedding Q-learning.
 

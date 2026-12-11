@@ -1,6 +1,6 @@
 # Reinforcement-Learning Predictive Maintenance: Experimental Report
 
-Generated (UTC): 2026-12-09T22:52:20.182529+00:00
+Generated (UTC): 2026-12-11T01:10:57.397419+00:00
 
 ## 1. Objective
 
@@ -47,9 +47,9 @@ Evaluate a lightweight Q-learning maintenance policy under source-like and shift
 From the repository root, with Python 3.11:
 
 ```bash
-python experiments/mercor_rl_maintenance/src/train.py
-python experiments/mercor_rl_maintenance/src/evaluate.py
-python experiments/mercor_rl_maintenance/src/generate_report.py
+python experiments/industrial_pdm_rl/src/train.py
+python experiments/industrial_pdm_rl/src/evaluate.py
+python experiments/industrial_pdm_rl/src/generate_report.py
 ```
 
 Training and evaluation metrics are stored under `results/`; policy and adapter checkpoints are stored under `checkpoints/`.

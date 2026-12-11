@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-09T22:52:20.183268+00:00",
+  "generated_utc": "2026-12-11T01:10:57.398479+00:00",
   "training_episodes": 600,
   "evaluation_episodes": 600,
   "policies": [
@@ -19,6 +19,6 @@
     "inspections",
     "maintenance_actions"
   ],
-  "report": "/Users/mushabz/Projects/NADiSSP-Corpus/experiments/mercor_rl_maintenance/reports/technical_report.md",
+  "report": "experiments/industrial_pdm_rl/reports/technical_report.md",
   "interpretation": "simulated prototype; not field validated"
 }

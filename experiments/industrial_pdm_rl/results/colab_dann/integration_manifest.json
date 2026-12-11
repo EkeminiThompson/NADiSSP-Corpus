@@ -1,0 +1,20 @@
+{
+  "experiment": "Industrial PdM RL Demonstration",
+  "data_source": "synthetic_demo",
+  "field_data_verified": false,
+  "dann_checkpoint_loaded_locally": true,
+  "q_learning_policy_loaded_locally": true,
+  "local_windows_processed": 6,
+  "local_known_policy_states": 6,
+  "local_recommendations": 6,
+  "evaluation_rows": 4,
+  "q_table_state_count": 38,
+  "sha256": {
+    "experiments/industrial_pdm_rl/checkpoints/colab_dann/dann_encoder_checkpoint.pt": "9c1549b6cf1b513b45baa1bb194b3954cb60bff25489506bc0f81bcad4118e03",
+    "experiments/industrial_pdm_rl/checkpoints/colab_dann/q_learning_policy.json": "542abf50b191136c87fc13aac8892a9283b3b9e10c6524b5fa49b5ba661a1bcd",
+    "experiments/industrial_pdm_rl/checkpoints/colab_dann/experiment_metadata.json": "474eb303a2302d360d99a260bc9b7290c610d41ad87d4888463f85e19d002ea1",
+    "experiments/industrial_pdm_rl/checkpoints/colab_dann/dann_training_history.csv": "0d006edee840678f9ea3a7be2b36a1e78c3eee47dd1792e1a18cd61545b5cc00",
+    "experiments/industrial_pdm_rl/checkpoints/colab_dann/rl_evaluation_summary.csv": "1175de980a05698075be44f641e0374efa248a4c95d099a000c64082c990f41c",
+    "experiments/industrial_pdm_rl/results/colab_dann/local_recommendations.csv": "e9e10f51da73fc1d2db8a3a3bcf726cdad2cb1a4ba33a759b257ba0ab946d559"
+  }
+}
